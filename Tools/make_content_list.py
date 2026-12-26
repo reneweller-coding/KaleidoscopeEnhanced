@@ -44,7 +44,13 @@ PACKS = [
     ("stations", "models-v4", "KaleidoscopeModels-stations.zip", "Models"),
     ("objects", "models-v5", "KaleidoscopeModels-objects-1.zip", "Models"),  # the objects that were in v4 already
     ("objects", "models-v5", "KaleidoscopeModels-objects-2.zip", "Models"),  # those of Tools/workshop
+    ("ships", "models-v6", "KaleidoscopeModels-ships-2.zip", "Models"),      # the freighter of the long route and where she goes
+    ("objects", "models-v6", "KaleidoscopeModels-objects-3.zip", "Models"),  # the workshop's second round
 ]
+# An archive of PACKS that is not published yet, and the models that belong into it whatever the others have.
+NAMED = {"KaleidoscopeModels-ships-2.zip": {"BerthLantryTwentySeven.glb", "HaulerOttolineDray.glb", "HaulerOttolineDrayEmpty.glb",
+                                            "HoldTolliversTurn.glb", "PassageOttolineDray.glb", "StationTolliversTurn.glb",
+                                            "TugCorrieBell.glb"}}
 # Earlier editions of the models.  What is in them and in none of PACKS is what an update leaves behind.
 OLD = [("ships", "models-v1", "KaleidoscopeModels-ships.zip"), ("stations", "models-v1", "KaleidoscopeModels-stations.zip"),
        ("objects", "models-v1", "KaleidoscopeModels-earthbound.zip")]
@@ -144,15 +150,15 @@ def wanted_models():
 
 
 def make_packs():
-    """The archives that are not published yet: of KEPT what the named older archive had and is still wanted, of the last
-    one all that no other archive has."""
+    """The archives that are not published yet: of KEPT what the named older archive had and is still wanted, of NAMED the
+    models it lists, of the last one all that no other archive has."""
     new = [p for p in PACKS if p[3] == "Models" and published(p[1], p[2]) is None]
     rest = wanted_models()
     for _, tag, name, folder in PACKS:
         if folder == "Models" and (_, tag, name, folder) not in new:
             rest -= set(published(tag, name)["files"])
     for _, _, name, _ in new:
-        files = rest & set(published(*KEPT[name])["files"]) if name in KEPT else rest
+        files = rest & (set(published(*KEPT[name])["files"]) if name in KEPT else NAMED.get(name, rest))
         rest = rest - files
         path = os.path.join(ROOT, "dist", name)
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

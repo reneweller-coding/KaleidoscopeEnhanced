@@ -743,14 +743,14 @@ private:
     int          m_fxState = 0;                              ///< Combine state machine phase: 0 = Solo, 1 = Fade.
     bool m_fxRunOn = false; ///< The overlay on screen runs on for the length of the fade it did not need (fxRunsOn()):
                             ///< m_fxFadeDur holds that length; the next overlay is rolled at its end.
-    float m_texInterp = 1.f;                                 ///< Effect cross-fade blend factor.
-    float m_fxInterp = 1.f;                                  ///< Combine cross-fade blend factor.
-    float m_lastFade = 6.f;    ///< Length of the last fade of a scene, seconds (fadeAhead()).
-    float m_plannedSolo = 0.f; ///< The solo planned for the scene that is fading in, seconds; 0: none (soloOf()).
+    float        m_texInterp = 1.f;                          ///< Effect cross-fade blend factor.
+    float        m_fxInterp = 1.f;                           ///< Combine cross-fade blend factor.
+    float        m_lastFade = 6.f; ///< Length of the last fade of a scene, seconds (fadeAhead()).
+    float m_plannedSolo = 0.f;     ///< The solo planned for the scene that is fading in, seconds; 0: none (soloOf()).
     unsigned int m_plannedFor = 0;                           ///< Which scene that is.
-    float m_plannedTiming = 1.f;                             ///< The music's timing scale it was planned with.
-    float m_soloTiming = 1.f;                                ///< The one of the solo on screen (soloTiming()).
-    float m_texFadeDur = 10.f; ///< Duration in seconds of the effect slot's CURRENT phase: the solo span while
+    float        m_plannedTiming = 1.f;                      ///< The music's timing scale it was planned with.
+    float        m_soloTiming = 1.f;                         ///< The one of the solo on screen (soloTiming()).
+    float        m_texFadeDur = 10.f; ///< Duration in seconds of the effect slot's CURRENT phase: the solo span while
                                ///< m_texState == 0, the fade span while m_texState == 1 (one dual-purpose field, as in
                                ///< the old inline code).
     float              m_fxFadeDur = 10.f;                   ///< Current Solo *or* Fade duration for the combine slot.
@@ -936,9 +936,9 @@ private:
      * @param t  Frame inputs (the timing scale). (in)
      *
      * @return
-     *   The music's timing scale; at least 1 for a scene that tells something (tells()).  Over a drone the scale is about
-     *   0.3: a pass of 90 seconds was planned for 300, the next section of the music ended it after 80, and the ship had
-     *   not come into the picture yet (26.12.2026).
+     *   The music's timing scale; at least 1 for a scene that tells something (tells()).  Over a drone the scale is
+     * about 0.3: a pass of 90 seconds was planned for 300, the next section of the music ended it after 80, and the
+     * ship had not come into the picture yet (26.12.2026).
      **/
     float timingOf( unsigned int i, const Tick &t ) const;
     /**  How long a scene's solo will be.

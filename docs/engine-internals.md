@@ -17517,3 +17517,2022 @@ installer has worked like this for some weeks.)
   `make_content_list.py --check` (in CI) says whether every model of the presets is in an archive, `--check --online` whether the archives are
   published: before a release that has to be true.
 * `make_model_pack.ps1` is gone; it cut the archives anew each time.
+
+## 25.12.2026 (120): the scene as an instrument -- the voices of the music play its knobs and constants
+
+The analyser knows the drums one by one, the tune, the chords, the timbre, the panorama and the form of a piece.  Counted
+over the shaders and the presets' formulas, 134 of 2529 scenes used more than three of these (beside pace, loudness and
+the colour of the key), and 533 used none.  At the same time the modulation ((74)) can move knobs and constants of 1907
+of the 2136 flat scenes in at least four places without a jump, and moved them by chance.  So the places go to the music.
+
+**Voices** (`Source/MusicPatch.h`, `Voices`).  What is heard, twenty-two values, each continuous and with a speed limit of
+its own, in the piece's own range, and each with a measure of how alive it is just now.  Clear speech counts as silence, and
+the user's reactivity setting scales them all:
+
+| voice | with a beat | in calm music | speed |
+|---|---|---|---|
+| kick, snare, hat | the drum | a change of the harmony, a note that begins, a change of the timbre | fast (calm: medium) |
+| melody | where the tune stands in its own range | the same | medium |
+| fifths x, y; thirds x, y | the chord as a place on two circles, so that a chord that returns returns to its place | the same | medium |
+| run-up | rises over the last bar and a half of a phrase, lets go at the change | -- | medium |
+| timbre, rough, panorama, width, swell | in the piece's own range | the same | slow |
+| phrase, build-up | the way through eight bars, the way toward a drop | -- | slow |
+| bass | where the bass stands in its own range, if it is sure | the same | medium |
+| layer 1 to 5 | how loud each layer of the sound is, learnt from its last forty seconds | the same, and first of all | slow |
+
+**The audition** (`EffectShader::stepAudition()`).  What a constant does to the picture cannot be read from the source, so
+it is measured: from the first second of an activation on the scene's own program draws itself tiny and out of sight (240 x
+136) with one place moved a little up and a little down, and the two pictures are read four frames later without a stall.
+`measure()` tells from them
+
+- how much of the picture changes, over its own contrast;
+- how far things move, in screen heights: the change along the picture's gradient, half of the change on edges is slower
+  than this;
+- whether that is one shift, turn or zoom of the whole picture.  The fit is a robust one (reweighted least squares over
+  four unknowns), from near and from afar, with what stands still in front of the picture left out as a layer of its own: a
+  photo that is zoomed behind rings that stand still is zoomed all the same, and an ordinary fit saw nothing of it.  What
+  counts is the share of the change it explains times how much of the picture goes along;
+- whether it is only light.
+
+A second pair, moved as far as the music may ever go, tells whether the picture holds there, against a third picture at rest
+of the same moment; a place that empties it goes half as far.  A bound that is drawn in that way glides, like the depth.  Later one place every two seconds is looked at again, every second time one that plays, for the photo and the
+scene's own course change what it does.  What grows counts at once, what shrinks only little by little, and what the
+measuring run has seen (below) counts from the start: a picture that was black for a moment does not open the way.
+
+**Which places** (`Source/PlaceProbe.h`, `Tools/place_table.py`, `Engine/places.tsv`).  The scan of (74) reads the shader and
+holds back whatever it cannot prove harmless: a noise's lattice, a tile's number, an angle.  That was a third of all
+numbers, in some scenes every one that shapes the picture (ChainKaleidoTunnel: the six it offered belong to styles the
+scene no longer has).  Now they are measured.  With `KALEIDO_PLACES=<file>` every number of a scene that no clock is
+multiplied with becomes a uniform, a number that stands in several places one uniform, and out of sight (480 x 272) one of
+them at a time is moved from one end of its way to the other in 12 to 128 steps, a step about as large as what the music
+does in a frame at the most; at three moments of the scene with other knobs and another part of the piece, at five if it
+has knobs that switch something.  A knob is moved over its whole range, for it is rolled anew each time.  `sweep()` says of
+each
+
+- **whether something jumps**: an area that changes in one step while the steps before and after change nothing within five
+  texels of it.  Something fast does that too, so such a step is drawn again in eight parts, and the parts are judged like the
+  steps: a bar that shoots across the picture changes other texels in each of them.  A jump is known to a sixteenth of a step.
+  A number's way ends before it; a knob, whose range may hold several, keeps off each of them;
+- **whether dots blink**: a spot of a few texels that stands out of everything round it and has nothing like it near by in
+  the picture of the step before.  A star whose brightness is a number compared with a hash comes and goes that way, too
+  small to be an area;
+- **whether it is another picture every time**: a sixteenth of a step may not leave more than a third of the change (a
+  number inside a hash).
+
+What jumps nowhere may still be wrong, so the shader is compiled for the measuring run with handles (`Scan::rewrite()`):
+
+- **seams**: `atan( y, x )` jumps by a whole turn left of the centre, and a pattern of twelve arms does not show it, one of
+  12.4 arms does.  The handle moves the jump to the right of the centre; a picture that says something else then has a seam;
+- **rounds**: a clock in `fract()`, `mod()`, `floor()` starts a new round at every whole number, and what it feeds has to end as
+  it began.  The handle lets the shader write that value instead of a colour, so the clock can be driven to the end of the
+  round (a secant search), and the picture three milliseconds before is compared with the one three milliseconds after;
+- **what the program starts anew**: the beat, the bar, the phrase, the day, the circle of the melody, a new part.  Each is driven
+  over its end, too.
+
+Both also tell of the scene as it is, without any number moved (`place_table.py --faults`).
+
+Then the numbers chosen for a scene are **proved** (`--prove`): all of them move together, as they do in the show, in four
+directions at each moment, and at either end the seams and the rounds are looked at again.  Two edges of one ramp, each
+harmless by itself, turn it inside out when they cross; a number that closes a cycle tears it.  If something happens, the
+smallest set of places that makes it happen is searched; what takes part goes less far or stays, and the proof is run again
+until nothing jumps.  The knobs stand in the proof as they stand in the show: rolled first, then moved in from the ends of
+their range by the room the music and the drift need.
+
+**3D scenes** have two stages with numbers.  Where the shape is computed in the vertex stage, a generator or a tessellation, the
+corners' numbers take part (`v0.35` in the table); of a scene with a loaded model only the surface does, for a model whose
+measures move is a toy.  A clock is followed from the corners into the fragments (`Scan::clockOuts()`), what turns or moves the
+eye is told by the names of the camera's variables, and the geometry of a generator is built anew for each moment of the bench.
+91 of the 390 shaders have several entries in the preset, with other models and other ranges of their knobs: each entry is
+measured and the worst counts.  Besides, a 3D scene is let run on in the proof, 6.4 seconds either way in steps, with the places at the ends of
+their ways: what tears only while it moves is found there.
+
+**How many.**  2,390 scenes are measured, 357 of them 3D.  The table takes a line only once its proof has passed: all of
+them have since 26.12.2026.  92 have nothing that may move; of the others half have ten numbers or more (twelve is the most
+kept) and one knob.
+
+The table holds one line a scene, with the hash of its source (all stages): up to twelve numbers and the knobs, each with the
+way it may go, the best first -- those that show most, that bend and move things rather than light them, and that do something
+no better one does.  Music and drift both keep to it.  A flat scene that has changed since falls back to the scan, a 3D scene
+rests until it is measured again.  A number that is multiplied with the bare coordinate of a photo lookup, a ray's focal length
+and whatever ends in a variable named as the camera are marked (`Scan::movesView()`): the slow drift may have them, the music
+never.  Scenes that read their own last picture (`texPrevFrame`) and those drawn in two passes are not measured: a trial would
+disturb the one, and half of it is missing of the other.
+
+**The wiring** (`Patch`).  Living voices get the places that show them best, by luck where several would do: first one hit, one
+note or chord, one slow voice, so that a beat, a tune and something slow are seen side by side; then whatever suits best.  In
+calm music the layers of the sound go first: they tell 57 to 84 % of what a drone does in the next seconds, its loudness 1 to
+6 %.  A voice the scene shows by itself (its shader reads the uniform) comes last, and so does the harmony's second axis.  Two voices do not
+get places that do the same: every place has a mark, the change of all texels added up with random signs into 256 numbers
+(a count sketch), and two marks tell how much two places have in common.  How deep a route
+goes follows from the audition, so that a hit, a note, a swell are equally visible whatever the scene is made of, and
+never more than
+
+| | things move at most | the picture as a whole | its light |
+|---|---|---|---|
+| fast | 1.5 % of the height | 0.25 % | 10 % |
+| medium | 3.5 % | 0.6 % | 12 % |
+| slow | 13 % | 1.2 % (swell and build-up 3 %) | 25 % |
+
+A place that mostly shifts, turns or zooms the picture gets no voice: no camera follows the music.  Every part of the piece has
+a wiring of its own; a part that returns brings its own back.  Seven seconds into a part it is thought over once with the same
+dice, so that drums that came in with the part get a place; a route that is on has to be beaten by a third, so the others keep
+theirs.  A voice that has stood still for a while gives its place away, and one that pauses gets none.  Routes come and go over five seconds.  The drift of
+(74) goes on, at two fifths of its depth where the music plays, and in proportion to what the table allows.  Switched off
+in the menu, everything goes back within a second.
+
+**What the bench found on the way: scenes that tear by themselves.**  Before a number is moved, the scene is drawn as it is
+with the jump of `atan()` turned to the other side of the picture, and with every clock at either end of its round.  Where that
+changes the picture, the scene has a seam or a jump of its own.  77 scenes were reported, 1 to 43,000 texels each; reading
+them sorted out those where only cells are numbered anew, or where the seam lies behind the camera or is blended over already.
+43 were real and are repaired, and seven more that a search for the same spellings turned up among the
+scenes not measured yet, by few means that are worth knowing:
+
+- *An angle has to come back.*  Petals, ribs, lines, fringes and flutes go round in whole numbers; a count that changes with
+  the music or the time is two whole counts, one fading into the other.  Noise is not read at the angle but on a circle
+  (`cos`, `sin`).  What is numbered round the middle takes its number modulo the count, or the piece at the seam is two halves.
+- *A photo has to go there and back*, `1 - abs(fract(x / 2) * 2 - 1)`: `fract(x)` alone puts the picture's right edge beside its
+  left one.
+- *A round has to end as it began.*  Rings, packets, lanterns and sparks start and end outside the picture, or at strength
+  nought; a mode takes its pace from its own number, so that it does not change it when it moves from one slot to the other.
+- *`floor(x) + 1` is not the next step's `floor(x)`* once the driver has folded the sum into a hash: the step is a whole number.
+- *`abs(atan(y, x))` is `atan(abs(y), x)`*: the same angle both ways round, and no jump for anybody to find.
+- *What is summed over the nearest whirls, signs or lamps has to be gone where the count ends*, or the end is an edge that
+  moves through the picture (`KarmanVortexStreet`), and what the eye passes has to stay until it is passed (`NeonSignAlley`).
+- *A colour goes by the depth, not by the number of the octave* (`InfinitePhotoZoomAbyss`): the number is a step, and beyond
+  the cut of a spiral it is another one.  A zoom of nested layers has its finest at strength nought when it comes in.
+- *What has no head repeats after half a turn.*  Whatever follows a director or an axis is a function of twice its angle
+  (`LiquidCrystalOptics`).
+
+**The photo's edge, looked for everywhere.**  The next 415 flat scenes brought 41 reports, 28 of them real, and beside them
+something no bench had asked for: about 300 scenes laid the photo edge to edge.  The photos' textures are
+`GL_MIRRORED_REPEAT` and run back by themselves beyond an edge; only a `fract()` or a `mod()` in the shader cuts them there.
+All of them go there and back now, the ones round an angle over a whole turn.  Within the photo nothing has changed.
+`Tools/check_photo_edges.py` keeps it so (release check and CI): it follows a lookup's place back to a `fract()`, takes the
+folds and the random numbers out, and compares what is left with `Tools/photo_edges_baseline.tsv`, 56 places where the number
+is one for a whole tile, a ring or a bead.  Nine kaleidoscopes and crowns had a broken number of mirrors, so that one sector
+was cut off; a search for a full turn divided by an unrounded knob found them.
+
+**75 more** (26.12.2026).  The rest of the reports, read one by one, and what a search for the same spellings found: marks
+that were all wiped at once (they come and go one by one now), tiles and grains whose count was not whole at the seam, a layer
+that began at full strength, two halves of a scene that took a different step at the same moment, and hashes that saw a
+rounding.  `Tools/check_next_step.py` looks for the last kind and for counts that are not whole.  All 75 are measured
+anew and proven: nothing jumps in any of them.
+
+**Switches.**  The presets' `modAmount` scales the music as well as the drift.  `musicPlay=<0..2>` in
+`kaleidoscope_settings.ini` scales the music alone (0: the drift as before), `KALEIDO_MUSIC_PLAY=<factor>` for one run,
+`KALEIDO_MOD_DRIFT=<factor>` the drift alone.  `KALEIDO_MOD_LOG=1` prints what the audition found (`PLACE ...`) and what plays
+what (`MUSIC ...`), `KALEIDO_VOICE_LOG=<file>` the voices frame by frame.  The labs, the overlays and the transitions
+are not played; the editor and the frozen comparison runs neither.  A program that was compiled while the modulation was
+off has no numbers to move and is compiled again when it comes on.
+
+## 25.12.2026 (121): the analysis in stages -- processBlock and the conditioner taken apart, and not one bit moved
+
+`AudioAnalyzer::processBlock` was one function of 2283 lines, `AudioConditioner::update` one of 936.  Whoever wanted to
+hear one thing more had to find a place in the middle of them, and could not know what they moved by it.  They are
+thirteen and fifteen stages now, each with its own state, and there is one place where a new listener goes.  Nothing
+that comes out has changed, to the last bit.
+
+**Why it had failed before.**  An earlier try to lift ten stages out was undone: it moved three of the 23 published
+features, first by 3.4e-6, then, through the feedback, by up to 35 %.  Its verdict was that it takes a context struct or
+a pinned floating-point model.  This time it was the struct: `AudioFrame` (Source/AudioFrame.h) carries the block from
+stage to stage, and a stage is a class with `process( AudioFrame & )`.  The compiler's model needed no pinning:
+`/fp:precise` on SSE2 contracts nothing.
+
+**The analyser** (`Source/`, one file pair each, free of Qt and OpenGL; `processBlock()` is their list):
+
+| stage | what it finds |
+|---|---|
+| `BandLevels` | six bands, level, gain, the descriptors of the sound's colour |
+| `BeatDetector` | kicks, onsets, the visual pulse, beat or drone, a new track |
+| `BeatGrid` | tempo (`TempoTracker`), beat phase, the bar's "1", how rhythmic |
+| `MoodModel` | arousal, valence, the pace of the show |
+| `SpectrumAnalysis` | FFT, 32 bands, the onset functions, rolloff, spread, roughness |
+| `DrumHits` | kick, snare, hat: band groups and `DrumSeparator` |
+| `SectionDetector` | where a section begins, and whether it was heard before |
+| `HarmonyTracker` | chroma, key, mode, the harmonic change, the harmony's hue |
+| `SpeechGate` | music, or somebody talking, or silence |
+| `DropDetector` | build-up, drop, the DJ's stop |
+
+After them the tapped tempo or the external clock is laid over (`followClock()`), and then come the listeners,
+`AudioAnalyzer::listen()`: `MelodyTracker`, `StereoImage`, `Waveform`.  **A new one goes there.**  It gets the whole
+frame -- samples, spectrum, bands, onset functions, hits, tempo and beat phase, chroma, form, the block's length in
+seconds --, writes fields of its own into `AudioFrame::out`, and nothing in the analysis reads them: it cannot change
+what was there before.  It takes a class, a member, a line in `listen()` (one in `beginSong()` if it forgets with a new
+song), and its fields in `AudioFeatures`.
+
+**The order is part of the result.**  Nothing in the frame is cleared between two blocks, and in a dozen places a stage
+reads what a later one left there in the last block: a beat is judged by how ambient the music was a moment ago.  Those
+places say "the last block's".  Move no stage without looking for these words.
+
+**The conditioner** (`AudioConditioner.h`): fifteen private stages, `Bands, MusicGate, Clock, CalmMusic, Swell,
+MelodyRing, Symmetry, Motion, Harmony, Pulses, Chase, Descriptors, Drop, Camera, Direction`, each with its state and a
+`step( Step & )`; `Step` holds the raw features, the context, the working copy and the few values the stages hand on
+(gate, beat phase, calm, swell, kick ...).  What can be read from outside is unchanged.  A newly published value gets
+its speed limit in the stage it belongs to, or in one of its own.
+
+**The proof** is a new mode of `Tools/analyzer_regress.py`:
+
+    python Tools/analyzer_regress.py --against OLD.exe [--wav FILE ...] [--only TEXT] [--times N]
+
+Both builds write everything they put out, for every block, as raw bytes (`PresetEditor --features-raw`): every field
+of `AudioFeatures` as the analyser publishes it and as the conditioner hands it on, and the seventeen signals the
+conditioner has outside of it, in a plain show and in an eventful one; the four trace files and all printed lines are
+compared too.  The fields are read from `Source/AudioFeatures.h`, so none can be forgotten.  Where two builds part, the
+fields are listed in the order of time, and the first one is the cause.  Fields that never moved are named: equal
+silence proves nothing.
+
+The numbers: 29 inputs -- the synthetic tracks of the project; a made-up one that goes through the analyser's branches
+(silence, groove, build-up, drop, stop, chords under a melody, syllables, clipping, single clicks, a swung groove) in
+stereo, in mono and in six channels at 96 kHz, and once more with each of the 14 switches of the environment; four
+ambient and four beat pieces of two to three minutes --, 311,170 blocks, 518 columns (121 fields twice and 17 signals,
+in two shows), 476,090,100 values: identical to the last bit, the traces and the printed lines as well.  One field never
+moved, `sectionThreshold`: it is a constant.  That the comparison sees a difference was tried too: with
+`KALEIDO_OWN_RANGE=0` for the new build alone it names 25 columns, the first of them different by 2e-7.
+
+Not in it, because they hang on the wall clock or on a device: the tapped tempo, the external clock (the self test has
+some of it), recording, the live input.  Their code moved as it stood, and no stage reads a field that the clocks
+overwrite before it has written it itself.
+
+**What it costs.**  A block of 10 ms takes about 150 us as before: old and new build in turns, 0.7 to 2.2 % more (+-2;
+the old build against itself differs by up to 1.3 %), the conditioner 0.9 instead of 0.8 us.  The first form lost more.
+A loop over the samples that keeps its filter in a member reads and writes the member at every sample, because the
+compiler has to assume that the output it writes through a pointer may be that member.  Six such loops (the bands, the
+channels' bands, the three rings, the replay) hold their state in locals and put it back at the end; the bits are the
+same.
+
+**Found on the way, and repaired in a step of its own: a counter that grows coarse.**  `BeatGrid` counted the sample
+frames in a `float`.  From 2^29 frames on (3.1 hours at 48 kHz) a block of 480 counted as 512, and the kick intervals
+came out 6.7 % too long; from 2^33 on (49.7 hours) the counter stood still, and no interval was measured any more
+(blocks of 441 frames: wrong from 0.8 hours on, at rest after 54).  The show is meant to run for days.  Now the frames
+are counted in 64 bits, seconds and intervals are doubles, and only the small difference is a float; below 2^29 frames
+not a bit moves.  The self test starts the counter at 4 and at 60 hours and wants the tempo, the kicks and the beat of
+the first minute, block by block; with the old counter it read 120.1 and 0 BPM where 128 were played.
+
+**Its brothers**, looked for in every stage, in the conditioner and in what the two feed:
+
+* The phrase (`AudioConditioner`) summed the beats since the last drop in a `float`.  At 120 BPM and 60 frames a second
+  it ran 5.5 % too fast from 4.6 hours without a drop on, at 144 frames 12.5 %, and stood still after 36.  A double; the
+  self test plays ten hours without a drop, and the phrase ends when it should (0.001 s off; 6.6 s with the float).
+* The camera's drift and shake (only with `calmMotion` off) were sines of seconds in a `float`: at 39.7 rad/s the shake
+  moved in steps of a thousandth of a turn after half an hour and of a tenth after a day and a half.  The turn is taken
+  off in double now.
+* The clocks of the log lines of `DropDetector` and `SectionDetector` stopped at a million blocks, after 2.8 hours.
+* A recording of more than 6.2 hours wrote a wrapped size into its WAV header.  It writes the largest one now, and what
+  goes by the file's length finds all of it.
+
+Looked at and left, for they are bounded, only compared with something small, or good for a hundred days and more: the
+silence and gap counters, the own ranges, the per-beat and per-section integers, the millisecond clocks of the tapped
+beat and the external clock (`qint64`), MIDI ticks; `FeatureDelay`, `TempoTracker`, `AudioFrame::time` and the
+conditioner's three accumulators were doubles already, and `DrumSeparator` has nothing that grows.
+
+### A listener: the pattern of the bar (`GrooveTracker`)
+
+Everything the analysis told so far answers a hit after it has been heard.  Dance music repeats its bar, so most hits
+can be known beforehand, and a movement can ARRIVE with the hit instead of starting with it.  The class lays sixteen
+places over the bar and learns for three registers (35-150, 300-2500, 7000-14000 Hz: kick, snare, hats) how strong and
+how frequent a hit is at each of them.  The conditioner turns the time to the next hit that is due into a ramp
+(`grooveRamp`): soft up over at most 0.75 s, at its highest with the hit, down within 0.14 s, as high as the hit is
+sure, at most 11.5 a second.
+
+*Does it foresee?*  Thirteen pieces (nine demos of the own generators, four of the user's):
+
+| | hits foreseen | foretold and not come |
+|---|---|---|
+| low | 87 % | 24 % |
+| middle | 88 % | 18 % |
+| high | 83 % | 22 % |
+
+Half of the hits come within 6 ms of the time foretold, nine tenths within 27.  What it says of a hit's odds is true:
+where it said 0.95, 0.94 came, 0.85: 0.85, 0.65: 0.68, 0.35: 0.38.  Chance is right for 35 to 56 % of the hits and
+wrong for 48 to 69 % of what it says.
+
+*Do the ramps arrive?*  Analyser and conditioner at 60 frames a second, the blocks in bursts, a minute of eight
+pieces: in the four with a beat 74 to 100 % of the ramps' peaks lie on a hit (within 50 ms), the median 2 ms early to
+10 ms late, nine tenths within 25; mean height 0.81 to 1.0.  In three of the four calm ones the ramps rest for 99 to
+100 % of the time; the fourth has a slow beat, and they come at half height for half of the time.
+
+*Its confidence* comes from two measures, and either is enough.  That the bar goes up and down where the pattern does
+(the correlation) is not: a piece whose sixteen places all have hits shows nothing there, and the goa demo, with 93 to
+97 % of its hits foreseen, stood at 0.47.  So it also counts how exactly the hits that were due came -- chance would
+spread them evenly between two places.  Together: the goa demo 0.83, all thirteen 0.58 to 0.98, drones 0.08 to 0.11
+(99 % of the time below 0.46); the ramps open between 0.35 and 0.6.  When the music stops, the pattern is counted on
+for a beat or two and dies.
+
+*Departure* is the last beat's distance from the pattern against the piece's own habit (its mean over 25 s): 0 for
+more than nine tenths of the time, 1 in a fill or a break.  Density, syncopation (Longuet-Higgins and Lee 1984, within
+the beat) and swing are read off the pattern.
+
+*Its grid* is its own: a pattern needs one that stands still under it and that its own hits steer.  It is no better
+than `BeatGrid`'s -- on 18 songs with tapped beats 78 against 75 % of the beats, both with the right tempo for 94 % of
+the time --, so nothing else was changed over to it.  Place 0 is a beat; the phrase finder
+(below) turns it to the bar's first.
+
+*Tried for the onsets* (how well the hits are foreseen, F): the widened rise of `superFlux` 76, `groupOdf` 70, the rise
+of the log spectrum between two blocks 82, over two blocks 82; the third is three sums beside a loop that runs anyway.
+Turned down by 20 and 34 dB the same pieces give 81 and 80.
+
+*Cost:* 4 to 9 us of the block's 150, most of it a look for the grid every half bar (about half a millisecond).
+
+*Seen on the way:* drums alone read as speech.  The self test's made-up bar of kick, snare and hats took the music
+gate down to 0.05 while the pattern stood at a confidence of 1.  Mended: "Drums alone are music" below.
+
+### The phrase finds its place (`PhraseFinder`)
+
+The clock of bar and phrase counted from the first beat it heard, and a detected drop set it right.  Against 15 demos
+with a score and 18 songs with annotated sections: **the bar's first beat was right in 31 % of the demos' bars and in
+24 % of the songs' -- a guess is right in 25** --, a section began on the phrase's line in 18 % (demos).
+
+Now every beat line is measured for eight kinds of change (bands, chords, the three registers, before and after it); how
+unusual each is among the last 160 lines says how much more likely the line begins eight bars, four, two or one.  (How
+much, is learnt from the same 33 pieces; judging each with what the others had taught gave the same.)  A hidden Markov model whose states are the 32 beats counts along and collects it.  A
+drop speaks for the lines beside it, another count has to be half as likely again as the one that is shown, and the sum
+over the counts of one place in the bar tells the bar's first beat even where the phrase is not known.  From 0.5 on (0.65 for the bar) the clock goes
+by it, down to 0.35 (0.5); below, it counts as before, on from where it was.  A score that is played along goes before
+all of it.  The way to a new count is `glideClock()`'s: no jump, never backwards, at most twice the pace.
+
+*Bar lines right, before and with it*, the whole way from the samples to the shader's `audioBarPhase`, the first 130
+seconds of four demos and four songs (per cent; a guess: 25): 79 -> 93, 41 -> 100, 29 -> 95, 14 -> 15; 27 -> 27, 20 -> 20,
+17 -> 83, 21 -> 41.  On average 43 -> 69 and 21 -> 43, no piece worse, not one step backwards.  Where nothing has
+changed, the finder has not been sure in these two minutes: it takes the time of two or three phrases.
+
+*The phrase* at the sections' beginnings, over all of the 33 pieces: the finder names the right one of the 32 counts in
+46 % on the demos (the right half of the phrase in 58 %, the bar in 69 %), the clock before it in 18 (19, 39); chance 3.
+On the songs 26 against 23, chance 15.  **So the phrase is a gain on music of strict eights and hardly one on songs;
+the bar is a gain on both.**
+
+With the finder sure of the bar, the downbeat pulse and the pattern of the bar follow it too, and `phraseSecsLeft`
+comes from the pattern's tempo: the phrase is right even where `BeatGrid` counts at half or double the tempo.
+
+*What still goes wrong:* half a phrase (sixteen beats) too early or too late is the commonest error -- the music
+changes at both --, and in two trip-hop demos the bar is one beat off for good.  The songs' annotations are uncertain by
+whole beats, so their numbers say less than the demos'.
+
+### The layers of the sound (`SoundLayers`)
+
+Fixed bands cut a pad in two and add a bass to a drum.  Five layers are learnt instead from the last forty seconds
+(four spectra a second, 40 bands, dB over each band's floor; HALS: Cichocki and Phan 2009).  Learning goes on from
+where it stood, so a layer keeps its number; one that carries less than 3 % or doubles another fades out in 1.5 s, and a
+new one fades in over 3 s where the others explain the sound worst.  The spectrum is the chroma's long one: no FFT more.
+
+*How much of the next five seconds five numbers explain* (learnt before, judged on what comes; per cent):
+
+| | ambient 1-4 | beat 1-4 |
+|---|---|---|
+| five learnt layers | 81 73 58 56 | 84 67 78 65 |
+| five fixed bands | 17 63 24 29 | 73 61 54 49 |
+
+Two layers' levels are little alike (correlation 0.18 to 0.35).  In a made-up sound of five sources each source had a
+layer that followed it with 0.96 to 1.00 once forty seconds had been heard, 0.6 to 0.9 before.  Eight places are
+published, for a generator that names its own layers; the program's fill five.  5 to 6 us a block, in it a step of a third
+to half a millisecond four times a second.
+
+### The bass (`BassLine`)
+
+The note is read from the lows with YIN (de Cheveigne and Kawahara 2002) at 2400 samples a second and counts when it
+holds for four blocks, so that a kick, whose pitch falls, is none.  Judged on ten finished mixes against their separated
+basses: **right for 77 % of the time**, an octave off for most of the rest.
+
+**The beginnings of its notes do not carry.**  Of the changes it told only 36 % were some, and it met half of the true
+ones; read once per sixteenth of the pattern's grid it met 17 to 23 %; the best of four readers (every pitch followed at
+once, a Viterbi without a look back) had the note right for 83 % and its changes no better.  So there is no pulse for
+them: what is published is where the bass is (`bassPitch`, gliding), where that lies in the piece's own range
+(`bassLean`, 0 while none sounds) and how much of the last seconds had a clear note.  Whoever wants the bass's hits has
+the low register's pattern.
+
+### All four at once
+
+Eighteen pieces, the first 130 seconds, analyser and conditioner together: no value that is not finite; five layers at
+work in every piece, their levels at most 3 a second and little alike (mean correlation -0.16 to 0.25), where they lie at
+most 0.7 a second and only behind a birth; the bass sure for 66 to 100 % of the time and in its own range at most 2.6 a
+second; the ways to the next hits present for 82 to 100 % of the time in the pieces with a beat, 0 to 3 % in three of the
+four calm ones (the fourth has a slow beat) and 0 % in a ritual demo without a bar.
+
+**For the shaders** there are nineteen inputs more in `Source/AudioInputs.def` (the handbook's table has them), fourteen
+of them for formulas too: `audioKickNext`, `audioSnareNext`, `audioHatNext`, `audioGroove[48]`, `audioGrooveBar`,
+`audioGrooveSure[3]`, `audioGrooveConf`, `audioFill`, `audioDensity`, `audioSyncopation`, `audioSwing`, `audioBarConf`,
+`audioPhraseConf`, `audioSoundLayerLevel[8]`, `audioSoundLayerBright[8]`, `audioSoundLayerTonal[8]`, `audioBassPitch`,
+`audioBassLean`, `audioBassConf`.  In a scene that reads none of them, the
+bar, the phrase and the downbeats are what changes.
+
+### Drums alone are music (`SpeechGate`)
+
+The gate adds up four traits: pauses and the middle register speak for a voice, a repeating level and lows for music.
+Drums alone pause like a voice.  The pattern's confidence is no way out by itself: words spoken to a beat reach 1.0, as
+sure as any drum.  Two things a voice cannot do tell them apart:
+
+| | voices (4 texts, 7 rows of words to a beat) | drum tracks of ten pieces | made-up kits (5) |
+|---|---|---|---|
+| share of the level at 30-60 Hz | 0.01-0.04 | 0.31-0.90 with a kick, 0.02 without | 0.39-0.43 with a kick |
+| sounds that set in within one block of 10 ms, in any 6 s | 0-0.25, mostly 0 | up to 1.0; the one without a kick 0.70 | 0.6-1.0 |
+
+Either of them keeps the gate at 0.5 at least, and with a sure pattern (`grooveConf` from 0.4 to 0.7) at 1: from 0.5 on
+the picture answers.  It reads the pattern of the block before, since the groove listens after the gate.  Silence is
+still no music.
+
+In `analyzer_regress.py`'s made-up `structure128` the gate dips less in the breaks (mean 0.991, now 0.998, the
+lowest value 0.88): too little for that check to call it moving, and the baseline says so.
+
+*The gate's value after 10, 20 and 30 seconds:*
+
+| | before | now |
+|---|---|---|
+| hand drums without a kick (the one drum track of ten that failed) | 0.11 0.38 0.40 | 0.53 1.00 1.00 |
+| made-up: kick, snare and hats | 0.19 0.12 0.06 | 0.93 1.00 1.00 |
+| made-up: one kick and one snare a bar | 0.11 0.03 0.00 | 0.56 0.70 1.00 |
+| made-up: strokes on a rim | 0.11 0.01 0.00 | 0.56 0.95 1.00 |
+| made-up: hats only | 0.27 0.42 0.34 | 0.53 0.99 1.00 |
+| the other nine drum tracks, lowest of the three | 0.83 | 0.94 |
+| the eleven rows of speech | | the same to the last digit |
+
+Not mended, and as before: words that a machine repeats exactly on the beat read as music by their repeating alone.  The
+voices are synthetic ones; the recordings that `Tools/speech_gate_corpus.md` was made with are not kept, so a real
+recording has not been through the new rule.
+
+### Clocks that only grow (`LoopClock.h`)
+
+A float that only grows gets coarser.  After 18 hours the show's seconds move in steps of 1/128 s, after three days in
+steps of 1/32: what turns with them moves in jerks.  The clocks are kept in double now, and a shader gets either the
+finished value or one that starts over where nobody can see it:
+
+* `loopClock()` starts over after 2000 pi (1 h 44 min as seconds).  Every rate in the shaders concerned is a whole
+  multiple of 0.001, so each of them is then at a whole number of turns.  Until then it is the old value, bit for bit.
+* `loopDrift()` starts over after a whole number of cells, for a noise that drifts.  Such a noise is not periodic, so the
+  shader's lattice repeats with it (`loopCell()`).  The first 900 cells are the old noise, bit for bit; at the seam the step
+  is below 0.00003, where the old noise would have jumped by up to 0.96.
+
+| use | was | is |
+|---|---|---|
+| Present.frag: lamps, mirror ball, stars, warp | seconds in a float | `loopClock()` |
+| Present.frag: the artist picture's frayed edge | noise at 0.05 x seconds | `loopDrift()`, a uniform of its own (`edgeDrift`) |
+| the two lights' direction | sine of a float | computed in double |
+| Smoke3DSim, PhysarumAgents | seconds and `audioAdvance` in floats | `loopClock()` of the double ones |
+| FluidSim's flow | the same, through noise | `loopDrift()` |
+| the trails' ripple and flow | sums in floats | sums in double, `loopClock()` |
+| compute effects: flame, particles, boids, fluid jet, cloth | sums in floats | sums in double, `loopClock()`; the particles' curl `loopDrift()` |
+| boids: two rates that are no multiples of 0.001 | derived in the shader | a phase each (`tiltPhase`, `kickTurn`) |
+| compute effects that wait ("every 45 s"), idle ones to be freed | differences of floats | differences of doubles |
+| AudioConditioner's day phase and test pattern | started over after 77.8 h | after 2 h 20 min, a multiple of both |
+
+## 25.12.2026 (122): the instrument says which notes sound -- two messages, and a state that cannot jump
+
+What (114) had left weak: a single quiet note over a drone moves the picture by 2.5 to 4.5 %, because it moves the spectrum by as little.  The
+generators know the note.  They can say so now, live and in the files beside a rendered track: `/<prefix>/note` (id, pitch, velocity, voice)
+and `/<prefix>/layer` (number, level, brightness, name), in the same words from every one of the family.  `docs/score-notes.md` is the page for
+whoever sends them; this section is about the receiving side.  What the picture makes of it is the next section's matter.
+
+**Where it goes.**  The decoder (`ScoreCues.cpp`) is as strict as for the other cues, and also holds the numbers to their ranges.  A note or a
+layer goes past the scheduler and past the beat: with nothing but notes coming in, `ScoreCues::Frame::live` stays false and a scheduler tick
+comes out byte for byte as the audio made it.  It waits for the feature delay like every cue.  `ScoreCues::notes()` is the state.
+
+**The state** (`Source/ScoreNotes.h`, free of Qt and OpenGL): 24 slots for the notes that sound and those that still glow, eight for the layers.
+Whatever is later weighted with the level of its note cannot jump:
+
+* A note keeps its slot from its first moment to its last, and a slot takes another note only when it is dark; then its pitch, age and voice
+  change at once.  A note that finds all taken gets the slot of the faintest one, as soon as that is out.
+* A level goes to what was played through two equal low-pass stages, solved exactly for each step.  One stage has a corner where a note
+  begins; two solved exactly have none, do not overshoot, and give the same light at 30 and at 240 pictures a second.  Up in 0.2 s; after the
+  note's end half of it is left after a second, 4 % after three.
+* `presence()` says how far the notes speak for the music, over some seconds in both directions: the crossfade for the second step.
+
+**Embers make room.**  An ember lives for five seconds, and with 24 slots a sequence would soon find none free.  Three rules keep a note from
+waiting, and from costing another one its place:
+
+* An ember fades faster the more notes sound or have begun after it: at its own speed with up to fourteen others, fifteen times as fast from
+  twenty on.
+* The ember whose slot is wanted goes the faster the fainter it is, so that the steepest step stays that of a bright one (15 % in a frame).  One
+  of a few percent is out within the frame.
+* When every ember is promised to a waiting note, the waiting notes are weighed with the others: one that is over by now gives way first, then
+  the softest.  So a rush costs no held note its place as long as no more than 24 sound at once.
+
+Two minutes of notes at random times, 0 to 0.4 s long, and of chords struck evenly (a replica of the class in Python, 60 frames a second):
+
+| notes a second, over held ones | a frame or more late | the latest | light left to an ember |
+|---|---|---|---|
+| 4, eight held | none | | 86 % |
+| 9, six held | none | | 65 % |
+| 16, four held | 0.2 % | 2 frames | 49 % |
+| 24, four held | 7 % | 4 frames | 32 % |
+| 37 in chords of four, four held | 80 % | 15 frames | 22 % |
+| 56 in chords of six, four held | 76 %, and 14 % never | 20 frames | 8 % |
+
+Tried and dropped: to count only the notes that began later (six held notes under nine a second: 504 of 522 found no slot free); to clear every
+slot in the same third of a second (that looked right for as long as the notes came evenly spaced; at random times half of them waited at
+sixteen a second, up to 0.28 s); and to push out the softest note that sounds once every ember is promised.  With the last one the chords of six
+drove the held notes from their places 44 times a minute, with ten notes sounding at once at most.  The self test came upon it by a figure
+that was too large.
+
+**Changed against the plan**, each for a reason that the page gives to the senders as well:
+
+* *What sounds is said again every five seconds, and every note lives for itself.*  The plan let a note live as long as its sender
+  says anything.  But a datagram can get lost; if it was the one that ended a note, the note would hang in the picture for as long as the
+  synth plays on.  Now a note goes 30 s after the last word about *it*, and a drone that began before Kaleidoscope was started appears
+  within five seconds.
+* *`note -1 0 0 all` ends every note of its sender*: at its start, at a stop, a panic, a jump of the timeline.
+* *A file of its own.*  Kaleidoscope up to 1.23.0 refuses a whole cue file for one address it does not know, and the video is not made.  Notes and
+  layers therefore lie in `track.notes.tsv` beside `track.cues.tsv`; `-k` reads it by itself, and the older versions never look at it.  A
+  file says each note once: while it has lines to come, its notes live.
+* *Percussion is read and dropped*: the analysis hears the drums better than a list can show them.
+
+**Found on the way.**  With a latency below zero the cues of a *file* in a live run waited twice: `ScoreCueFile` held them back by the feature
+delay, and `ScoreCues` held them back again; and a file's beats reached the beat clock late, which those from the socket never did.
+`ScoreCueFile::setDelay()` is gone, there is the one delay in `ScoreCues`.  (Exports and scene plans have no feature delay, nothing changed for
+them.)
+
+**Without a synth.**  `Tools/score_notes.py` (standard library only) plays a made-up piece of two minutes as a sender should (`play`; `--die 40`
+falls silent without a word), writes it as a cue file (`write`), and holds other senders to the page's rules (`check` a file, `listen` to a
+port).  `capture` writes its datagrams and what the program should print for them: 1732 messages with each of the five prefixes,
+and not one line differs; nor in the piece's two files (1583 and 34 lines).  `KALEIDO_CUE_DECODE` reads cue files as well now.
+
+**Checked** in `Kaleidoscope.exe -q`: 334 passed, 44 of them new.  The decoder: the 40 bytes of the page's example built by hand,
+every length a datagram can be cut to, wrong type tags, padding, prefixes and ranges, NaN and infinity.  The way through: a note and a layer over
+the real socket, the scheduler's tick byte for byte what it was, the feature delay, the file beside the file, a file that starts over, a faulty
+line that refuses both.  The state: a note comes up from a tenth to nine tenths in 0.17 s and is dark 4.9 s after its end, with the same light at
+30, 60, 120 and 240 pictures a second; a drone that is repeated stands for five minutes without a ripple; a sender that dies, an end that got
+lost; 200 seconds of notes, 2 to 200 a second, with 15 % as the largest step in a frame; and what the shaders will get.
+
+Beyond it: the scene plans of half an hour (`--schedule` with a generator's cue file; Club, Ambient, Allround: 233 changes) are byte for byte those of
+1.23.0, and stay so with 4749 lines of notes and layers beside the cues.  1.23.0 itself loads a cue file with the notes beside it as ever, and
+stops at once if the same lines stand in it.  The check that no held note loses its place fails with the rule that was dropped.  Not tried yet:
+a real synth as the sender, a live window, an export.
+
+
+## 25.12.2026 (123): the picture takes the notes at their word
+
+What an instrument says about its notes and layers (the section before) now reaches the picture: harmony and tune of every scene, places for the
+single notes, and the layers.  Where no instrument says anything, the values the scenes had before stay as they were.
+
+**Harmony and tune from the notes** (`Source/ScoreHarmony.h`).  The conditioner lays them over the analyser's snapshot before its first stage reads
+it, by `ScoreNotes::presence()`: `chroma` (and what follows from it: `chromaVis`, `chromaSlow`), `harmonicChange`, `chromaHue`, `melodyPitch`,
+`melodyConf`, `melodyNote`.  The stages behind it treat them like heard ones, on the same scales and with the same slews, so no scene had to be
+touched and every value is as continuous as before.  The crossfade takes three seconds in, five out, and begins to go eight seconds after the last
+note; then it is exactly 0, and the analysis has the word to the last bit.
+
+* *Which notes sound* (`chroma`) counts every voice alike.  A quiet note over a drone has a share of its own there, where the analysis gave it a few
+  per cent.
+* *The harmony* (its change, its hue) is what the chords say.  A line spells its harmony note by note, so the bass's notes count on for a second,
+  those of a tune for three, and a tune counts a quarter.  The change itself is the detector the analyser uses, at the same calibration: two
+  triads a fifth apart 0.8 to 1.0, one voice of a chord moving 0.4; a sixteenth arpeggio over one chord 0.02, a bass riff 0.09, a sequence over a
+  drone 0.05, a lead over a drone up to 0.12.  Under a held drone the chords change less of the whole: in the self test's piece `harmAdvance` goes on
+  by 0.5 a change instead of 1.
+* *The tune* is the lead's note, or else a bell's, or else the top of the chords; a voice may pause two seconds before the next kind takes over.  The
+  analyser's scale ends at 1200 Hz: a voice above it is shown some octaves down and stays there.
+* *The two pulses of calm music* (`kickVis`, `snareVis` where no drums play) do not take a threshold on noise from the notes, but the change of the
+  chord and the beginning of a note themselves, each against the strongest of the last minute.
+* *The music gate* opens: an instrument that says its notes is playing music, however soft.
+
+What stays the analysis's word: the scheduler (it reads the raw snapshot: scene plans do not change), `dominantPitch`, `keyClarity`, `musicalMode`,
+roughness, mood, and everything about loudness, timbre and rhythm.
+
+**One place for the formulas** (`Source/ToneSpace.h`).  How a tone is filed under the twelve classes, where they lie on the circle of fifths, the
+detector of the harmonic change and the melody's scale were private to `HarmonyTracker` and `MelodyTracker`, and one of them stood in the
+conditioner a second time.  Both readers take them from there now: the same operations in the same order.  The comparison with the build before it
+(`Tools/analyzer_regress.py --against`) has not been run on this step.
+
+**The analysis as a sender of its own** (`Source/NoteGuess.h`).  A scene that gives every note a place would be empty over most music.  So while no
+instrument speaks, the analysis says which notes seem to sound: up to four pitch classes, and the tune's note.  They take the same slots with the
+same easing, but `presence()` counts instruments only.  It would rather say nothing than flicker: a class must have had twice its fair share of the
+whole for 0.6 s, on an average over most of a second, and is a note for two seconds at least; a tone of the tune must have held still for a fifth of
+a second.  They are quiet (at most 0.6) and give way as `presence()` rises.  The octave, which a chroma does not know, is the lowest one in which the
+spectrum is nearly as loud as in the loudest.  The thresholds are chosen on made-up snapshots, not yet on recordings.
+
+**The layers** (`soundLayerLevel`, `soundLayerBright`, `soundLayerTonal`, eight places).  The conditioner's last stage lays an instrument's layers over
+whatever is there, by a crossfade of their own (`layerPresence()`: a sender may say layers and no notes).  How tonal a layer is follows from its
+name: a word for percussion, noise or effects is noise, a word for any other voice is tone, any other name lies in between.
+
+**What the shaders get**: `audioNotes[24]` (vec4: pitch over seven octaves, level, age, voice plus how far it has faded), `audioNoteCount`,
+`audioSoundLayerLevel[8]`, `audioSoundLayerBright[8]`, `audioSoundLayerTonal[8]`.  They are rows of `Source/AudioInputs.def` like the others; the vec4 array is a kind of
+its own there (`AUDIO_VECTORS`).  `Tools/scenegen/note_lib.glsl` reads a note (`notePitch()`, `noteVoice()`, `noteLight()`, `noteEmber()`), and the
+generator adds it to a scene that calls one of them.  The modulation of a scene's numbers leaves these four alone (`ShaderModScan::helperFunc()`: names that
+begin with "note"), for a pitch scale is no knob.  The editor's preview has made-up notes and layers, and for a WAV those the analysis guesses.
+
+**The scene: `ChordConstellation`.**  An exact kaleidoscope (three mirrors round a piece of the photo, `mirror_lib.glsl`) whose corners are the net of
+tones: a step up is a fifth, up to the right a major third, up to the left a minor third.  So every tone has a star of its own, high tones lie high, and a
+chord's tones lie side by side.  The same star returns at the same height a little over six steps to the side, and along that line the field glides on for
+ever.  A note lights its star and the star opens; threads of light run along the mirrors between neighbours that sound; a note that has ended glows on in
+the photo's brightest grains.  Above 0.45 of its knob `secondP` a star opens the view on the second photo.
+
+**Checked** in `Kaleidoscope.exe -q` (351 checks), with made-up notes: over a held drone every change of a chord is one pulse and every note of a tune one
+stroke (7 of 7, 15 of 15); an arpeggio and a tune above a held chord move the harmony by 0.00; one quiet note over a drone has a share of 0.19 of the
+chroma.  An instrument that begins, stops dead and begins again moves no value by more than 0.041 a frame, and some seconds later the analysis has the
+word again, to the bit.  Without notes everything the conditioner hands on is the same to the bit.  The test found two faults before anybody saw them:
+the brightness of a layer's place jumped by 0.33 when the place became free, and the analysis showed each note of a tune a second time, as a chord.
+Not tried yet: a real synth, a live window, an export of the scene with a cue file, the guesses on recordings.
+
+## 25.12.2026 (124): real kaleidoscopes -- the mirrors come last, and what tells one from mush
+
+The user, about the labs: kaleidoscope patterns are not unwanted as such; unwanted is an ever shifting, ever similar mush with visible
+edges.  Real ones are loved, they were the first shaders in here and gave the program its name.  So: what makes a real one, a library of
+exact mirrors, fourteen scenes, and a pass for the 2D lab that no runner draws yet.
+
+**What makes a real one.**  54 stills of the 2D lab's mirror chains were sorted by eye (16 beautiful, 38 mush) before anything was measured.
+
+* **The mirrors are the last map before the eye.**  Then the picture is its own mirror image whatever lies behind them.  A warp in front of
+  them bends the axes, and those are the "visible edges": the photo itself is hardly ever torn (at most 0.16 % of a still's pixels, and the
+  three stills with the most of it are beautiful ones).
+* **Behind the mirrors the photo is only shifted, turned and zoomed.**  Its things stay sharp and can be recognised.
+* **Something recognisable turns slowly in the chamber**, and the eye follows the pattern as it opens and closes.
+* **A mirror takes a little of the light**, so the images far from the middle lie deeper.  The colours are the photo's.
+* The photo's own border never shows.
+
+**The library** is `Tools/scenegen/mirror_lib.glsl`; `gen.py` appends it to a source that calls it and leaves out what is not called.  A place
+on the screen is a ray of four numbers: where it has come to, how much a small step has grown on the way, how many mirrors it met.  All maps
+keep angles, so the one number for the growth *is* the photo's mip level.  No derivative is taken, and none can break at an axis.
+
+* `mirrorWedge()` two mirrors, `mirrorFan()` two mirrors with petals being born, `mirrorTriangle()` the three triangles that close to a field,
+  `mirrorBox()` four, `mirrorWorld()` the triangle groups of the ball, the plane and the hyperbolic plane, `mirrorRibbon()` the hyperbolic
+  plane as an endless ribbon, `mirrorWell()` and `mirrorTwoWells()` a field rolled up round one point or spanned between two, `mirrorRing()`
+  round mirrors that touch, `mirrorBall()` the facets of a tube that narrows.  The angle is folded and never cut, so `atan()` leaves no seam.
+* `mirrorChamber()` is the object chamber: a round piece of the photo that turns, wanders and never reaches the border.
+* The photo decides how much of it a chamber shows.  Half a photo of splinters in a small chamber is noise, a corner of a watercolour is
+  nothing: `mirrorPiece()` takes about as much as the chamber is large on the screen, less of a photo of small things, more of one of broad
+  masses (`mirrorGrain()` looks at six places), and `mirrorWiden()` more where the photo is plain or dark.
+* `mirrorVoices()` puts the voices of the music (kick, snare, hi-hat, melody, stereo, build-up, bar) into the chamber, not onto the screen: every
+  star shows them, and the picture stays its own mirror image while the music plays.  The entry has `voiceP` = 1 for it.
+* The names hold "mirror" on purpose: the modulation leaves such functions alone (`ShaderModScan.h`), mirrors at moved angles close to nothing.
+
+**The scenes.**
+
+| scene | the mirrors | what the music moves |
+|---|---|---|
+| `KaleidoSectorBirth` | two; petals open out of an axis like a fan: 4, 6, 8, 12, 9, 6, 5, 10, 8 without a seam or a cut | the walk over the petals |
+| `KaleidoMirrorTube` | three (the three triangles), or four whose sides breathe | a new section opens the next tube in the middle |
+| `KaleidoWithinKaleido` | two, looking at the field of three: rosettes of 5, 7, 9 ... out of a field that cannot have them | the way of the near tube over the field |
+| `KaleidoMirrorWell` | the field of three rolled up round the middle, growing out of it without end | the way out of the well |
+| `KaleidoGeodesicGlide` | three in the hyperbolic plane, seen along a straight line | the glide; each row its bands of the spectrum |
+| `KaleidoCurvedWorlds` | three on a ball, in the plane, in the hyperbolic plane, one opening in the other | chords push from world to world |
+| `KaleidoTouchingCircles` | round ones that touch, on a ball that turns | the ball |
+| `KaleidoTaperedBall` | three that run together: a ball of 120 facets in a dome | the ball turns, chords move its cut |
+| `KaleidoShardChamber` | two or three in front of 15 shards that sink through oil | the chamber turns; shards flash on kick and snare |
+| `KaleidoStarGlass` | three; three straight cuts through the chamber become stars and strapwork | the cuts turn and slide |
+| `KaleidoGlassBeads` | three with a glass ball in every corner, each touching the others | the view rolls through the beads |
+| `KaleidoTwinWheels` | three in front of two wheels, the near one of round glasses | the wheels; a register for each ring |
+| `KaleidoTwoWells` | the field of three between two points: out of the one, into the other | the stream |
+| `KaleidoPetalBloom` | two, in every whorl of an endless opening flower | it grows, and opens wider with the swell |
+
+In all of them the music also turns the photo behind the mirrors (`audioPhase`), in nine it carries the chamber on when the harmony changes
+(`audioHarmAdvance`).  All of it runs on integrated clocks; camera, zoom and mirrors never follow a level.
+
+**What the pictures and the bench found on the way.**
+
+* The chamber leapt.  `mirrorWiden()` read fine mip levels at the wandering place, a star passing under it changed the size by up to 2.4 times in
+  a fifth of a second, and the bench called it 13 jumps with a loud piece and 3 with a calm one.  It looks at seven places from one radian of the way
+  behind to one ahead now, in broad fields only: at worst 0.64 a second (in the logarithm) instead of 4.03, and the same widening on the mean.
+* The dust between round mirrors.  At 6 to 15 % loss the endless small images stayed as bright as the large ones and the picture was grey
+  noise; at 16 to 30 % they sink into the dark, and the large circles stand out.
+* Even photos.  Felt, steel wool or plaster is one texture, and mirrors make a texture of it again: exact, and no star to see.  `mirrorForm()`
+  raises what little broad light and shade such a photo has (0.3 to 1.3 times the light, the colours stay); photos with masses or a strong
+  drawing of their own are left as they are.  Felt with an even, coarse grain stays the weakest case.
+* White fields.  The mirrors repeat what the chamber shows over the whole picture, so a white patch of the photo became a white screen: over 48
+  photos at random more than a fifth of the picture was burnt out in 17 % of the stills of `KaleidoStarGlass` and in 14 % of `KaleidoGlassBeads`
+  (`Kaleidoscope`: 6 %).  `mirrorShine()` has a soft shoulder now, `mirrorWhite()` holds broad white fields back (small highlights keep their
+  light), and a picture of several chambers is exposed for what all of them show (`mirrorGlance()`): 3.5 % and 0.7 %, the others 0 to 3.5 %.
+* A photo read only when it shows.  The library asks the photo almost fifty times a pixel; both slots of a cross-fade each time doubled that.
+
+**Checked.**  A pixel against its image in each mirror of the system: the plane's systems are off by 0.00023 thousandths of the chamber on
+the mean, the round worlds by 0.0015, touching circles by up to 1 near the points where they touch.  Whole pictures against themselves flipped:
+0.0002 to 0.0008 levels of 255 on the mean and 99.99 % of the pixels within one level for nine scenes, 0.008 for the
+touching circles.  `Tools/jump_screen.py` with the piece that holds every event, once loud and once calm: no jump, no stepping, no flicker and no
+standing frame; this run was made before the last change to the light of white fields and was not repeated.  GPU time at 1080p 0.04 to 0.10 ms,
+`KaleidoShardChamber` 0.24 (the labs' median: 0.51).  The mean light on the bench is 44 to 67 of 255, as the kaleidoscopes that were there
+(59 to 79).
+
+**Kaleidoscope or mush, in numbers** (`Tools/picture_symmetry.py`, area under the curve on the 54 stills; 0.5 is guessing, 1 is certain):
+
+| measure | area | beautiful | mush |
+|---|---|---|---|
+| the picture under its own best symmetry | 0.87 | 0.85 | 0.43 |
+| how fine its finest drawing is | 0.81 | 0.38 | 0.25 |
+| both on one line | 0.90 | keeps 14 of 16 | catches 29 of 38 |
+| photo stretched more than 3 times (share of the frame) | 0.61 | 0.07 | 0.17 |
+| more than 20 texels in a pixel | 0.48 | 0.004 | 0.004 |
+| a texel over more than 3 pixels | 0.69 | 0.000 | 0.005 |
+| the photo torn away from a mirror axis | 0.56 | 0.000 | 0.000 |
+
+What had been expected to tell them apart, the sampling and the seams, does not: a hyperbolic kaleidoscope is full of coarse, squeezed cells and
+beautiful.  The symmetry does, with two limits.  It cannot see whether the motif is worth it: a wallpaper of bare plaster is as symmetric as one of
+petals.  And it knows only straight mirrors: over the fourteen scenes the straight ones have 0.98 to 0.99 (medians), the curved worlds 0.96 with
+single stills at 0.46, wells, balls and round mirrors 0.36 to 0.75 although they are as exact, so a judge built on it would throw those out.
+
+**Where the lab's mush comes from.**  A chain's four stages (warp, mirrors, conformal map, waves) come in one of 24 orders, rolled evenly, so the
+mirrors stand nearest to the eye in a quarter of them.  The same two films, same seeds, with only the orders that have them there: the median
+of the symmetry rises from 0.52 to 0.73, the stills above 0.8 from 21 of 81 to 37 of 82, and by eye 32 are good instead of 16.  These films were
+sorted before their numbers were looked at, and the rule holds on them too (area 0.90; it keeps 31 of the 32 and catches 17 of 30).  What stays
+mushy with the mirrors in front are the folds along fractal curves (stage B: 9 Koch, 12 Pythagoras tree, 23 dragon, 24 Gosper): 1 of their 13
+stills is good, of the other folds' 35 it is 26.  Counted over the stills that lie clearly within one world; five worlds against fifteen, so a
+direction and not a law.  The lab follows it: a world that is a mirror chain takes only the six orders with the mirrors in front, and
+those four folds are left out of it, and the cat map, which shears the photo into long streaks (`ChainSource::isPlain()`, the mark
+`// @chainplain chainBP`); behind other maps they still come.
+
+**A world of its own in the 2D lab** (`KaleidoKind`, the tenth of `kWorldName`).  `Engine/ChainPass/Kaleido.frag` (from `kaleido_lib.glsl` and
+the same mirrors) maps the screen through one of eight sets of mirrors to a place on the photo and hands on the light and the share of the
+second photo; the chain's stages stay empty in such a world, for a warp behind the mirrors smears the pieces and one in front bends the mirrors.
+`ChainLab::rollGlass()` rolls it: the eight sets from a bag, so none returns before the others came (the round mirrors every other time; a roll
+the judge of the worlds does not like keeps its mirrors and changes the rest), the seed
+of all ways, the size of the pieces, the mirrors' loss, four knobs, and the chamber: the photo (60 %), cut into four panes (20 %), or with the other
+photo in one of them (20 %).  `ChainPasses::drawGlass()` draws it; its light goes to the last pass the way the pieces' does.  The depth looks of the
+lab rest in such a world: the first film had the photo's subject standing uncut before three kaleidoscopes in turn, cut by the photo's edge and so
+there twice.  In the other worlds that look (5) now keeps its frame inside the photo at the top and bottom, ends at its sides, and stays away where the
+photo's left or right edge cuts the subject (`photoWhole`, counted from the depth map when the photo is loaded).  Three rules keep the
+star whole: its mask is always the soft circle round the middle of the picture (mask 10 without a tunnel), it never shares the picture with a
+second world, and it does not join into the whole photo (`isFlatOnly()`, as the tunnel).  The knob `mirrorP` of `ChainLab2D` is for the app alone:
+how many of the worlds are kaleidoscopes; 0, one kind among ten, everywhere but in the preset below, where it is 1.  `KALEIDO_ACT_KINDS=9` shows
+nothing else.  0.10 to 0.12 ms at 1080p.
+
+**Thirteen more kaleidoscopes**, on the same library: `KaleidoShipChamber` (a real ship or station turns between the mirrors, twelve models),
+`KaleidoFiligree` (gold wire with enamel between), `KaleidoCutPaper` (layers of paper, their shadows), `KaleidoRelief` (the photo as chased metal under
+a wandering lamp), `KaleidoLongTube` (one looks down the tube), `KaleidoBrilliant` (a cut stone), `KaleidoDeepSky` (stars and gas shells of the photo's
+light), `KaleidoPoolLight` (the net of light on the floor of a pool), `KaleidoLanternHaze` (beams in the haze), `KaleidoChordGlass` (twelve panes, one per
+pitch class), `KaleidoBrocade` (silk in satin stitch), `KaleidoPolarised` (crystals between crossed filters), `KaleidoRhythmRings` (the bar as gems: a
+state field keeps what the drums played on each step).  0.06 to 0.48 ms, the ship 0.49 to 0.58.
+
+**Mirrors in front of any scene.**  `FxKaleidoscope` had bent the finished picture; now it is the library with the scene in the chamber: two mirrors
+whose petals are born by the walk of `KaleidoSectorBirth`, or one of the three triangles, the chamber always inside the frame, the picture's light
+kept.  Not every scene bears it: `SceneScheduler::suitsMirrors()` lets it onto 3D scenes and onto 2D scenes with something to see, never onto labs or
+onto what is a kaleidoscope already, and `keepMirrorsToTheirScenes()` takes it off softly when the scene under it changes.  How often it comes is
+the table `MIRROR_OVERLAY` in `Tools/make_genre_configs.py`.
+
+**Sixteen older kaleidoscopes rebuilt** with the library, each keeping its idea and its name: ConformalKaleidoBloom, CrystallographicKaleido3D,
+GoldbergKaleidoShell, KaleidoMoebiusBand, KaleidoSphereChain, KaleidoTorusFlight, MobiusInversionKaleidoscope, OrigamiMirrorKaleidoscope,
+ParallaxKaleidoStack, PigmentNebulaKaleido (0.31 ms, was 2.26), QuasicrystalPenroseKaleido, SlicedKaleidoReel, SpiralArmKaleido, NestedMandalaInfiniteDive,
+OctagrammicMirrorVault, CliffordTorusStereographicKaleido.  They have sources in `Tools/scenegen/src` now.
+
+**The preset `Kaleidoscopes`**, the eleventh genre preset.  Its scenes are named one by one: the column `kaleidoscopes` of `Tools/preset_fit.tsv`, and
+`CHOSEN_ONLY` in `make_genre_configs.py` (no filling up, no rule by mood, no scene finds its home there).  118 scenes and the 2D lab with a fifth of the
+time, all of its worlds kaleidoscopes; stays of 40 s and more on the mean, fades of 14 to 28 s, the soft transitions and those along the motif, no
+overlay.  The ratings are by eye from stills.
+
+**The jump run** over the 29 (every event, loud and calm): 27 without a finding, two leaped.  In `KaleidoChordGlass` the panes grew with the raw
+`audioChroma`, which turns within a few frames; they follow `audioChromaSlow` now.  In `ConformalKaleidoBloom` every kick shoved the pattern: the music
+had been given a number of it that only says where on the photo the chamber begins (6.28, a turn in short; the scan knew 6.2831853 alone, and 6.28,
+3.14, 1.57 stand 440 times in the shaders).  `modscan::Scan::interestingValue()` leaves a turn and its parts out in every spelling now.  The middle of that
+scene, one speck of the photo blown up to a blurred patch, made the shove large; a small star of its own stands there.
+
+**Dropped.**  The narrowing tube with the cube's 48 facets (too large to make a pattern), the measured share of sampling and seams as a judge, and a
+stronger widening that followed the photo's fine drawing (the leaps above).
+
+## 25.12.2026 (125): the laboratories in classes of their own -- and a song that gives the same video twice
+
+`EffectShader` is one scene: a program, its uniforms, its clocks.  Two thirds of its 6964 lines did something else: they directed the
+laboratories -- the walk with the music, the worlds and the acts, the passes, the looks out of sight, the camera of the 3D labs --, and its
+header held their state for each of the 3350 entries of `Komplett.xml`, though 35 shaders use it (five with a chain, five 3D worlds whose camera
+it flies, the 25 labs in acts).  A new kind of world meant a search through all of it.
+
+* **Three steps, each proven by itself**: the drawing out of sight as a class (`OutOfSight`), every lab function moved word for word into
+  files of its own by a script, then the classes.  `EffectShader.cpp` has 2355 lines now, its header 1510 (it had 2348).
+
+| File | What it is | Whose it is |
+|---|---|---|
+| `Source/LabScene.h` | the scene in one frame as a lab sees it (program, size, clocks, music, knobs); how fast the music's clocks run (`LabPace`) | made by `EffectShader::labScene()` for every call |
+| `Source/ChainSource.h/.cpp` | what a lab's shader file says about its classes, and what was measured about them | one per file, for the session (`ChainSource::of()`) |
+| `Source/ChainWalk.h` | what is on screen, as plain data: `ChainWorld`, `ChainWalk`, `ChainCam`, the stages and kinds of world | the lab's |
+| `Source/ChainLab.h` | `ChainLab`: `ChainLab.cpp` the walk and the camera, `ChainActs.cpp` the worlds and how one follows the other, `ChainTrial.cpp` the worlds tried out of sight | the scene's, made when its program takes a walk or a flight |
+| `Source/ChainPasses.h/.cpp` | the chain drawn as one small pass per transform; two of them in a lab: for the screen, and tiny | the lab's |
+| `Source/ChainVariants.h/.cpp` | the program with only the classes on screen built in (KALEIDO_SPEC=1, off by default) | the lab's |
+| `Source/ChainMemory.h/.cpp` | what the viewer has seen of the classes, and liked | one for all labs |
+| `Source/ActLab.h/.cpp` | the 25 labs that play in acts by themselves (section 117) | the scene's, made when its program has `labClock` |
+| `Source/OutOfSight.h/.cpp` | a look at the bound program, 240 x 136, unseen, read back four frames later | whoever looks |
+| `Source/IdleTextures.h` | textures that go after 25 s without use | base of both labs |
+
+* **What passes between a scene and its lab** is little: the host calls `activate()` when the scene comes on, `step( labScene() )` in every
+  frame that shows it, `leave()` when the picture is empty, and asks `walks()`, `info()`, `bumpTaste()`; `variants()` says which program the
+  frame takes.  A lab knows nothing of `EffectShader`.  A look out of sight used to exchange the walk, the camera, the size, the clock and the
+  textures of the scene and put them back; now it draws a copy of the walk with passes of its own.
+* **The flat and the 3D labs had a runner each**, 490 and 505 lines with the same lambdas in them.  They share the passes now, and
+  `Tools/check_pass_uniforms.py` has one place to look at.
+* **A new kind of world** is an entry of `kWorldName` (ChainWalk.h) and a case of `ChainLab::rollWorld()`.  What a world has to show before
+  it may come is decided in `ChainLab::judgeNext()` -> `WorldJudge` (PictureGuard.h); a further measure of a look belongs beside
+  `OutOfSight::structure()`.
+
+Old names, for whoever comes from an earlier section or from a comment in a shader:
+
+| Was (`EffectShader::`) | Is |
+|---|---|
+| `stepChainWalk`, `resetChainWalk`, `carryChainOver`, `simulateWalk` | `ChainLab::stepWalk`, `resetWalk`, `carryOver`, `simulate` |
+| `setWorld`, `shownWorld`, `buildWorld`, `buildTube` | `ChainWalk::show`, `ChainWalk::shown`, `ChainLab::rollWorld`, `ChainLab::rollTube` |
+| `stepActs`, `beginAct`, `stepRest`, `nextSkin`, `stepSkin`, `glidePieces`, `nextWorldKind` | the same in `ChainLab` |
+| `stepTrial`, `drawLook`, `takeWorld`, `judgeNext`, `judgeForm`, `comingWorld` | the same in `ChainLab` (ChainTrial.cpp) |
+| `stepChainCam`, `flyChainCam`, `uploadChainCam` | `ChainLab::stepCam`, `ChainCam::fly`, `ChainLab::putCam` |
+| `runChainPasses`, `runChain3D`, `worldBuilt`, `geomProgram` | `ChainPasses::drawFlat`, `draw3D`, `built`, `geometry` |
+| `parseChainSource`, `m_chainClasses`, `m_chainOrd`, `chainWantsSS`, `sourceHasWalk` | `ChainSource`: constructor and `parseLine`, `classes`, `branches`, `sparkles`, `walks` |
+| `classTasteKey`, `classTaste`, `classNoveltyAt`, `M_ClassTaste`, `M_ClassSeen`, `M_ClassNovelty` | `ChainMemory`: `key`, `odds`, `M_...` |
+| `specDefines`, `dropVariants` | `ChainVariants::defines`, `release` |
+| `stepLabActs`, `drawActLook`, `judgeActLook`, `putLabActs` | `ActLab::step`, `drawLook`, `judge`, `show` |
+| `M_ChainRunner`; `M_ChainScale`, `M_ChainSS`; `M_CalmFadeMin`, `M_Cue...`, `noCarryOver`; `retireIdleChainTextures` | in `ChainSource`; `ChainPasses`; `ChainLab`; `IdleTextures::retire` |
+
+* **A song exported twice gave two videos.**  The proof needs an export that repeats, and none did: with a fixed seed all of nine test
+  videos differed from their own repetition.  Two causes are mended.  The scheduler's and the transitions' clocks started in
+  `RenderPipeline::init()`, on the wall's time; the frame clock only took over when the export began, and how long the program had loaded until
+  then was in every one of them.  The export's clock starts first now.  And the photos come from a loader thread in real time, while an export
+  runs some hundred times faster: which frame got the next photo was a race.  On the frame clock the pipeline waits for its photo.
+* **A third cause is left**: the first time a 3D lab shows a combination of space, fold core and body on a machine, a helper process builds
+  its geometry program, and an export does not wait for it; the world is fog for some frames.  The second export of the same song finds the
+  program in the cache: only then the videos are the same.  (`shaderForgeGet()` could wait while `EngineClock::isVirtual()`, as
+  `exportStep()` does after the frame; not done, for the wait would count as cost of the frame in KALEIDO_COST_LOG.)
+* **The proof.**  Nine exports at 480 x 270 and 30 frames a second, with seed, music and photos fixed: the flat lab in a lively and in a
+  calm preset, the tunnel, the flight, the slices, ExposureLab and DefectLab (two to two and a half minutes each), twelve labs with fades,
+  an overlay and five kinds of transition, and the sweep of the classes.  After each of the three steps the MD5 of all 36,000 raw frames, the
+  1532 lines of the logs (715 of them ACT, WALK, TRIAL, LOOK ...) and every knob of every frame are what they were.
+  Seven more for what those leave out (every kind of act over five minutes, the pans of the 3D camera, the slices in a calm preset, an
+  overlay that takes a chain over, the labs' own shaders without the passes, a frozen frame, KALEIDO_SPEC=1; 33,660 frames): no frame and no
+  knob differs, in the logs two lines about waiting times and four judgements of a trial, by 0.001 to 0.002 (the old program's run had to
+  build five geometry programs first which the new one's found in the cache).  Eight scene plans of six hours are the same to the byte.
+* **Not recorded**: a world that comes back with its section, photos that show nothing in any world, and the labs live, where their programs
+  are built in the background (an export builds on use): there old and new code were compared by reading.  `Tools/chain_regress.py` was not
+  run: the runner's frames are the old runner's.
+* `EffectShader` takes 4824 bytes instead of 7680.
+
+**Seen on the way, left as it was**, for a refactoring changes nothing:
+
+* **The class names of three labs are wrong for most of their knob.**  `gen.py` writes "// @chainclasses" from `subset_names()`, which since
+  the forty additional classes of the flat labs also names those only the 2D lab's shader has; "// @chainord" and the shader's `pickStage()`
+  have fewer.  For the stages A, B, C, D the 3D labs name 69, 28, 26 and 26 classes and draw 58, 20, 18 and 20; the tunnel lab 34, 15, 26, 19
+  and 29, 12, 18, 14; FxChain 72, 33, 26, 28 and 58, 23, 18, 20.  Both lists are spread over the knob's whole range, so the name the app gives a
+  value is the drawn class for 11, 36, 14 and 49 % of the range in the 3D labs (tunnel 23, 63, 14, 56 %, FxChain 12, 49, 14, 43 %).  The log
+  and the overlay (key v) name another class than the one on screen, likes and the memory of seen classes go to the wrong one, and so
+  do the rules by name or position (`@chainopening`, `@chainss`, `@chainplain`).  ChainLab2D is right.
+* **The first frame of a visit**: `m_advanceAtReset` is set after the lab has drawn, so in that one frame `sceneAdvance` is some 1e9 for its
+  passes, and the way through a tunnel among the flat worlds as well (read in the code, not looked at).
+* **`tiltP` has no effect in the 3D labs** when their chain runs as passes: only the flat labs' runner reads the knob.
+* **An act lab frozen for more than 25 s in the middle of a trial** loses the looks drawn so far with its tiny picture, and judges them as
+  empty: one more roll, nothing to be seen.
+* Comments in the shaders (and in the generators that write them) still name `EffectShader::stepChainCam` and others: with the next
+  regeneration, for a comment in a geometry shader changes the key of its cached program.
+
+## 25.12.2026 (126): photos without an edge -- the labs look on beyond the photo instead of into its mirror image
+
+Every pass of a chain lab, and every look at the photo, folded a coordinate beyond the photo back into it (`mirrorUV()`).  So the photo's own
+border became a mirror axis that no transformation had asked for, and it wandered through the picture with every map: with a green frame round
+the photo it lay in the picture 44, 51 and 67 % of the time (three runs of five minutes, measured before this package).  Mirrors that a
+transformation means, the kaleidoscopes, are in its own mathematics and stay.
+
+**The tile** (`Source/PhotoQuilt.h`).  Each photo gets a square of 2 x 2 photos that repeats without a seam: the photo itself in one quarter,
+round it twelve patches of it, each from the place that fits best what lies there already, joined along the path where the two differ least
+(image quilting, Efros and Freeman 2001) and blended scale by scale (Burt and Adelson 1983).  The period is two photos, the mirror's own: a
+map whose angle closes with a step of two photos closes on the tile as it did under the mirror.
+
+* **A photo with one subject** must not become wallpaper.  `PhotoDepth` knows the subject (the outline with a confidence of 0.4 and more, else
+  its middle from 0.5): patches that hold it cost more, so it stands once in the four quarters.  Where it leaves too little of its
+  surroundings, or the patches fit badly, the whole photo repeats and only its edges are joined, in a band.
+* **Tried**: the joints of neighbouring patches ended where they liked, and a corner showed a short straight edge; now a path has to end where
+  the next one begins (`Place::limits`).  One blend width for everything either showed the joint in the light or doubled the detail: three
+  bands.  Patches for every photo: petals and honey came out as a collage, hence the choice of the layout by how much its joints differ.
+* **Where it is made** (`Source/EndlessPhotos.h/.cpp`): on a thread of low priority, 0.4 to 1.0 s for a photo of 1024 x 1024.  The render
+  thread uploads 128 rows (1 MB) a frame, then the mipmaps, then the tile's share rises over two seconds (`endlessAmt`).  A photo is hidden for
+  many seconds before it fades in, so only the program's first photo is ever seen changing.  Every slot (the photo on screen, the next one, the
+  second photo's two) has a tile that changes places with its photo, so the crossfade between two photos is what it was.  An export waits for
+  the tiles.  16 MB each in main memory while one is made, some 22 MB with mipmaps on the card, 90 MB for the four.  A live input has no tile and
+  stays mirrored.
+* `KALEIDO_NO_ENDLESS=1` shows every photo mirrored at its edge, for comparisons.
+
+**The chain** (`FOLD_UV` in make_chainpass.py, `ChainPasses::foldOf()`).  A coordinate that is only wrapped by the last look must get there
+unfolded, but the maps were made for an input in the photo.  What each of them does far away was measured by drawing the raw coordinates:
+
+| Classes | What they do | Fold |
+|---|---|---|
+| most | continuous, wherever the input lies | as it is at the end; between two stages mirrored one photo further out (-1 .. 2), which keeps the next map from grain |
+| `TURN` (12 of stage A, 2 of C: spirals, tunnels, unwrapped angles) | jump by whole tiles where the angle closes | no seam on the tile; mirrored into the photo before the next stage |
+| `MIRROR` (lemniscate coordinates) | only the mirror closes their seam | mirrored |
+| `NEAR` (31 of A, 1 of B, 5 of C: poles, iterations) | far from the photo one colour, or grain | read their input mirrored |
+
+The lists are in Tools/scenegen/chain_classes.py and reach the program as `// @chainturn`, `// @chainmirror`, `// @chainnear` in the labs' files.
+A new class is taken for continuous: draw it with an angle in it and look for a cut.
+
+* **Fades of a stage** mix two coordinates.  Where one of the two jumps, the mix has a seam at the jump, so the fade goes through the mirror:
+  in its first 15 % the photo's surroundings fade into the mirrored photo, the maps change in the middle, in the last 15 % the surroundings
+  come back (`ChainPasses::turningStage()`, uniform `mirrorW`).
+* **The way to the whole photo and back** does the same: on its first fifth the surroundings become the mirror image, then the coordinate goes
+  over (`ChainLab::stepRest()`).
+* **The slopes** for the light and the mip level came from the mirrored coordinate, which has a kink at every edge; they come from the raw one,
+  and a step of two photos counts as none (`wrapGap()`).
+* **The palette's hue** swings by +-0.13 turns over the photo's place, as a sine with a slope at the edge: under a mirror that was a crease of
+  its own.  It is a cosine now, level at every edge, in all four labs.
+
+**The names of the classes** (seen in part 1).  gen.py writes `// @chainclasses` from the branches the shader has: 58, 20, 18 and 20 names in the 3D
+labs, 29, 12, 18 and 14 in the tunnel, 58, 23, 18 and 20 in FxChain, as many as there are classes to draw.  Likes, novelty, the overlay and
+key v name what is on screen; `// @chainpos` tells where FxChain's classes stand in the flat labs' table of poor chains.  The self test counts
+names against branches for the five files.  What was liked or seen under a wrong name in those three labs stays there.
+
+**Left as it was**: the labs' own shaders without the passes (`KALEIDO_NO_CHAINPASS`, the editor's preview), FxChain (it bends a finished
+scene, not a photo), every other scene with `mirrorUV()` (the older labs followed, see below), the mirror along a tunnel's length.  A flat lab that does not play
+in acts fades stages and orders as it likes: it mirrors one photo further out, at -1 and 2.
+
+**Looked at**: the tiles of 22 photos; the flat and the flying 3D lab for 84 s each with two photos of an area and two of a subject, mirrored and
+endless with the same seed; all classes of the stages A and C at rest; a spiral coming in 3D and a lens over it; the tunnel for a minute.  Spirals and
+tunnels run round without the axis at which they turned back before, and none of the 14 `TURN` classes shows a cut.  In the 3D lab the two
+kinds of picture hardly differ: its bodies seldom reach the photo's edge.  The largest step from one frame to the next stands at the same places and is
+as high as before (four pairs of recordings).  Left to see: a short square joint in a photo whose two sides differ much (green stone on white),
+and one in a dried flower head at strong magnification.
+**Not measured**: the green frame (the tile holds the photo, frame and all, so its border no longer tells mirror from picture), the time on the
+card, the slice lab.
+
+**The 26 labs in acts** (the 25 older ones and `MemoryLab`) followed on the same day.  They all take their photo through one place, so
+`beyond_edges()` in Tools/scenegen/gen.py gives every source that calls `labActs()` the lookups of `endless_lib.glsl`; the program sets the tiles
+for any scene that declares them.  Mirrors that belong to a picture stay: the folds of FoldLab, the billiard, the rooms of mirrored wedges and
+rectangles.  By hand:
+
+* `PhaseLab` and `SelfMapLab` read the photo's broad masses with a filter of their own: it reads the tile as well (`softTap()`).
+* `TimeChainLab` folded the place back into the photo between its stages.  It folds one photo further out now, and only behind the spiral and the
+  tunnel into the photo; those two have four or eight arms instead of four, five or six, for only whole photos close round the centre.
+* `AtlasLab` mirrored one half of the globe onto the other.  The photo lies on one half and its surroundings on the other now.
+* **Three seams that had always been there** came to light while looking for new ones.  `DefectLab` promised that its flaws close like those of a
+  crystal, but the step round a dislocation was multiplied by the lattice's size and by the music's strength, and the turn round a disclination
+  did not lie on a centre of the lattice: a cut from the flaw to the picture's edge.  Now the step is a whole translation of the lattice and the
+  turn one of its own (a third in the lattice of triangles, a quarter in the square one), and between two grains the lattice bends.  In `StripLab`
+  the spiral of moments was a ramp round the centre and is a wave; in `PartitionLab` the spiral of cells ended in cut ones.
+
+A smooth pattern without any mirror symmetry in place of the photo, 37 looks each of 25 labs (all but `MemoryLab`), once on the tile and once
+mirrored: whatever shows an edge on the tile alone is a border the lab draws in both pictures (cells, bands, the rims of spheres, the corners of a
+tunnel), with other colours beside it.  No new seam.  On photos the pairs of mirrored figures are gone from the pictures.
+
+## 25.12.2026 (127): a laboratory with a memory -- eleven processes that work on one photo, and a study of one picture for a whole piece
+
+Every lab so far computes a frame from photo, clock and music, and forgets it.  **MemoryLab** carries a field with it that says what has
+happened to the photo until now.  A process works on what the last one has left; what nobody works on goes back, slowly, to the photo as it
+was.  All it shows are the photos' own colours.
+
+**The processes** (slot A of `labActs()`; an act lasts about 26 s with music, 48 s in silence):
+
+| | what happens | what a hit does | by what |
+|---|---|---|---|
+| rivers | rain runs together, carves the photo -- its brightness is the land -- and carries its colours down | wets a place | shallow water between virtual pipes; the current cuts, pigment travels with the water |
+| frost | ice grows in ferns and stars, shows the photo pale and broken, melts where it is oldest, and new ice finds room there | sets a germ | a phase field with its warmth (Kobayashi), six or four axes |
+| moss | the photo below grows over the one on top in cushions or leaves, dies back from its oldest part and comes again | sets a germ | a front that prefers dark places and grows old |
+| marble | drops of both photos spread in rings; then a comb or turns are drawn through them | a drop, a stroke | the exact maps of marbling, one step at a time |
+| sand | the wind blows the photo into ripples that wander, split and join | loosens a place | a wave equation of crests (Swift and Hohenberg) |
+| fire | the paper glimmers away and lets the photo below through; what has burnt rests, then burns back: rings of the two run after each other | lights a place | heat that spreads, an ember, a rest (an excitable medium) |
+| tide | waves wash over it, smooth what stands and leave the photo that did not lie there, the next one the other again | -- (the waves have a clock of their own) | an edge that runs up and back, foam that stays |
+| skin | spots, corals or mazes of the photo below break out, as fine as the photo is there | a germ; once the skin stands, it clears a place, and that closes again | reaction and diffusion (Gray and Scott) whose stride follows the photo's detail |
+| cracks | cracks run, the pieces turn, tilt and drift apart; lacquer in the photo's brightest colour joins them; they close, and others run (21 s) | a crack, later the lacquer | the way a crack still has to run, passed on from cell to cell |
+| threads | threads find their own ways, meet in nets, carry the colours along | new threads; once the net stands, it tears a place, and a new net forms there | a slime mould (Physarum), one tip to a cell |
+| stream | the photo below rises as a relief, and the colours of the one on top run around its shapes and home again | wets a place | the matter follows the turned slope of the light of the photo below |
+
+The other three slots are the view (the whole photo, near by, a land under a tilted camera, turned, a scope of three to ten petals, a lattice of
+three mirrors), the light (raking, soft, wet, a lantern, grazing) and the order of the places a hit works at (the photo's edges, a line, a
+ring, the rim, two poles, the score: from left to right, as high as the tune).  A hundred variants stand behind each class.  A third of the
+acts -- never two in a row, never more than four apart -- begin with a healing edge that goes over the canvas in five seconds and brings the photo back; the others begin on what is there.
+
+**The field.**  One state pass (`// @state 1920 721 240 32`): six tiles of 640 x 360 cells and one row of numbers.  A tile is the whole canvas.
+*Matter*: where the colours of a cell come from, the relief, the water.  *Cover*: cushions, their age, what is burnt away, paint.  *Pigment*: the
+colour that water and threads carry.  Two tiles for the process at work.  *Light*: the height of everything, its slope, and how much light the
+heights around let through.  Matter, cover and pigment go on from act to act, and each heals by itself: the colours swim home (22 s), the relief
+sinks (40 s), water dries (3 s), pigment fades (16 s), the cover gives way from its edges.
+
+The row of numbers holds what a shader cannot remember otherwise: the process at work and its age; the camera, its zoom, its tilt and the mirrors
+on springs, so that one view becomes the next without a cut; the lamp; the last eight hits and the last eight great ones with their places.
+
+**Steps.**  240 a second of the scene's clock, shown between the last two (`stateFrac`), so a video export walks like the program on the screen.
+At 30, 60 and
+120 frames a second one walk shows the same acts, views and stages at the same times; the details of what has grown differ, because a hit falls into
+another step.  At 30 frames a second eight steps fall on a frame, the most `stepState()` allows for a field of this size; below that the lab runs slower, it does not
+jump.
+
+**What music does.**  A hit sets something at one place, never anything on the whole picture; it needs half a second or longer to come up, and the
+great ones stand at least 1.1 s apart.  Great are the kicks; where the snare plays alone, one of its hits every 2.4 s.  Ice, moss and fire are set where they do
+not stand yet.  Without hits a clock of the lab's own sets them every 1.6 to 3.2 s: a drone gets germs as well.
+The swell sets the pace, the chord turns slope, wind and waves within seconds, the tune says how high the places lie in one of the orders.  The chords' mood (`audioValence`
+through a follower of 3 s) chooses the species: dark, the skin is spots and worms, ice grows in plates, the net has wide meshes; bright, the skin joins to corals and nets, ice
+branches finer, the meshes are small.  All four kinds of skin were looked at with the mood held at both ends: nothing dies out.
+The camera hears nothing.
+
+**What it took** -- each of these was seen on contact sheets or found by a trace of the picture's change from frame to frame:
+
+* *Mirrors that come into the frame.*  A petal scope is the whole photo with its mirrors out of sight, so a view can become another one by letting
+  them come in.  The camera keeps what the frame sees on the canvas; when a mirror touched the frame's corner that box began to move from one frame
+  to the next, five times the change around it.  The box is taken for eight places of the mirrors at once, each four percent further out, and averaged.
+* *Things that change only while nobody sees them*: the number of petals, the kind of triangle.  Changed out of sight, the number still moved the picture
+  fourfold in one frame: the distance at which the mirrors meet depends on it.  It is rescaled in the same step.
+* *The last moment of a process.*  Its look faded with the act, its field did not: pieces jumped back over an open crack, the ice was gone within half
+  a second, the tide's last wave dissolved into the first photo.  Now the look is scaled by the act wherever it moves a place, ice melts from its
+  edges in two seconds, and what the last wave has brought stays.
+* *A direction that turned slowly* let the tide's first wave sweep over the picture like the hand of a clock.  In the first step of a process it is set at once.
+* *What is carried step by step loses its edges, or gains false ones.*  Marbled borders blurred with linear reads and grew ripples with cubic ones.  Catmull-Rom,
+  clamped to the four cells around the place, keeps them; a drop is not advected at all: its rim is computed.
+* *The eye wants a slow look.*  Skin and threads are shown through a follower of 0.3 s; the ember is a rim that breathes, not one that sparkles; foam was knitted
+  wool, then a mosaic, until it had fine bubbles on a smooth body.
+* *What had grown stood still.*  A measure of the share of the frame that differs from the bare photo, second by second, showed what three-minute sheets had not: the
+  fire died out on bright photos (20 to 30 % burnt, then nothing for eight seconds), ice and moss covered the frame after 12 s and stood there for ten more; skin and
+  threads were a wallpaper for the rest of the act, and hits did nothing to them any more.  Now each goes on: old ice melts, old moss dies wherever it is, what has burnt
+  burns back, a hit clears the skin and tears the net, cracks close and others run.  The fire takes the light and dark around a place, not the brightness of the
+  photo.  Next to nothing on the photo: 23 -> 8 % and 15 -> 10 % of the time in two walks of five minutes.
+* *A breakbeat has few kicks.*  Great hits came from the kick and the clock alone, and the clock is still while the snare plays: gaps of up to 26 s without a germ, 77 % of the
+  time in gaps over three seconds; now 4.6 s and 6 %.
+* *A photo that flows along its own contours does not change*: the colour is the same along them, that is what a contour is.  The stream showed next to nothing on a plain
+  photo until it took the second photo's contours and raised its light as a relief: now plain photos are its best.
+* *A canvas the second photo covers hid the next process.*  Rivers, frost and skin worked on the first photo only, so after a tide or a fire they were a faint relief for up to a
+  hundred seconds.  Now every process works on the photo that lies on top, whichever it is, and brings up the one below; paint, cushions and burnt places each turn it over (`topOf()`).
+* *The first frame* read the step before the seed, which nobody had written.  Right after the seed the picture takes the new state alone.
+
+**Tried and dropped.**  Leaves that each show a piece of their own of the second photo: they looked more like leaves, and the photo fell to pieces.  Strokes through
+the marbling of 1.8 s that overlapped: two at once tore the lines; a stroke takes 1.05 s now, less than the way between two great hits, so one works at a time.
+Threads whose tips die where they have no room: the net thinned out in every crowd; a tip keeps its cell now and turns.  Light on running water from two smooth
+wave fields: stains; it is streaks along the current now.  High relief (ice 4.0, skin 5, sand 2.1 cells): handsome in the light, but the photo was gone under it; ice 1.3, skin 3, sand 1.15.
+A burnt hole seven cells deep: its wall showed as stripes in the land view; three.  A skin that comes to rest: after ten seconds it was a wallpaper; its kind
+now goes to and fro in slow waves, so holes close and open and mazes join.
+
+**Measured.**
+
+In the harness only (640 x 360, 30 frames a second, `voiceP` 0), one variant and one run each, and before the change to the photo on top: frost, moss, fire, stream, cracks, skin and
+threads alone, a frame against the change around it at most 1.1 to 1.6 times once the brightness of the whole picture is taken out (that is `finish()` following `audioLevel`), a tile's
+brightness up and down again at most 1.1 to 4.1 grey levels.  After that change one free walk of 210 s: 1.7 times, tiles 3.6 at p99.9 but 17.5 at most; where and why was not looked into.
+
+**Cost.**  In the harness at 2880 x 1620, before the change to the photo on top: state 0.13 to 0.19 ms and picture 0.42 to 0.65 ms a frame (the five labs of (111) in the program: 1.3 to 1.7 ms).  The program is long: the driver needs about 7 s of processor time for it (the five labs of (111) 1.1 to 1.5 s, ChainLab2D far more), of which the control
+row takes a third.
+
+**The modulation** (`ShaderModScan`) finds nothing to move in it: `--modslots` lists no constant.  The two it had found cropped the trial picture.
+
+**Not covered.**  The bench in the program (`jump_screen.py`), exports, GPU time in the program, a long run alone, contact sheets of all processes after the last changes, the voices' roles, and the
+self test and the static checks after the last changes of the shader (only its format was checked).
+
+### One picture for a whole piece -- a study
+
+*The wish* (proposal A3): over ten to sixty minutes one single picture comes into being instead of many that change.  Every section adds a layer, its place on the canvas
+follows the form of the piece, and the end shows the whole.
+
+**What the engine does today** (read in the code, not assumed):
+
+* A scene that is alone in its preset is never set back (83): `SceneScheduler` rolls new times and lets it run on.  Its field lives as long as the preset.
+* In a mixed preset every visit begins with the seed step (`m_stateReset` in `EffectShader::resetParameters()`), new knobs and `sceneTime` 0.  The field's textures
+  outlive the visit; only the seed overwrites them.
+* A shader knows the section's number (`audioSectionId`, eight are remembered), its age and how familiar it is.  It is not told that another piece has begun --
+  `RenderPipeline::newSong()` reaches the scheduler and the chain walk, no uniform -- nor how long the piece is or how much of it is over.
+* What the music did while a scene was away leaves no trace that reaches back further than the 90 s of the self-similarity texture.
+
+**What works within that: OnePicture** (`Scene2D/OnePicture.frag`), and it is built.  Every section plants a patch on the canvas.  The patch grows from its seed as a
+front (the eikonal equation, solved upwind, one step in a sixtieth of a second), slower and faster by the place, in crystals face by face; a cell keeps the
+photo's colour of the moment the front reached it, and with it how far the front had come, when, and after how many hits.  From these the picture draws the
+patch in the manner of its section: a pane of glass, agate, crystals, scales, brush strokes, an engraving, a mosaic, a weave.  A great hit leaves a ring, as a year does in
+a tree, and sets a bud before the front.  A new section begins where the last one grows, in the direction the chord gives; one that returns, beside its first patch and in the same
+manner.  The photo goes on changing on the bare ground only.  The camera stays near the edge that grows for 25 s of every 46 and shows the whole for the rest.
+The front takes the pace that fills the canvas in the time the knob gives; when it is full, a new patch may cover one of the oldest.  Three seconds of silence end the picture:
+the camera shows all of it, and when the music comes back the canvas is washed clean.
+
+In the mixed presets this is a picture for one visit of 2 to 4.5 minutes (`paceP` 0 .. 0.25).  Alone in its preset it is one picture for a whole piece: `Presets/OnePicture.xml`
+(`paceP` 0.35 .. 0.65: the canvas is two thirds full after 3.5 to 5.5 minutes and full after 7 to 11), hidden, started with `-c OnePicture`.  Whether it gets
+a place in the menu is a decision for the user.
+
+What that took:
+
+* *Clusters of tiny patches* sat in the oldest ones.  Whether a patch might cover others hung on the measured share of the canvas, which stood right at its threshold once nothing bare
+  was left: allowed, forbidden, allowed, and every ban ended a patch.  Now a patch knows from its planting on whether it may, and an old patch becomes free as a whole.
+* *The edge that grows* was a staircase of cells, the one place where the camera looks.  Towards bare ground the picture now takes the front itself: a plane through the
+  patch's cells says how far it still is, so the rim is smooth and moves between the cells.
+* *Bright dots along dark borders*: a linear read next to the border mixes in the neighbour's colour.  On the border the cell counts alone, and bare cells follow the photo, so the front
+  has its colours before it arrives.
+* Buds anywhere on free ground looked like measles; they stand some twenty cells before the front now.
+
+In the harness at 2880 x 1620: state 0.038 ms and picture 0.108 ms a frame; 180 s of beat music: a tile's brightness up and down again 0.8 grey levels at p99, 1.3 at p99.9.  Not run in
+the program: the bench, a whole piece, half an hour.
+
+**What chapters in a mixed programme would need** -- the picture begins, other scenes follow, it comes back and has grown.  None of this is made; it is C++:
+
+1. `keep` as a word of the `// @state` line: `EffectShader::resetParameters()` leaves the field alone if it exists and the piece is the same (about ten lines).  The scene keeps its seed
+   and its knobs in its own row of numbers already.
+2. Two uniforms: `audioSongAge` (seconds since `newSong()`) and `audioSongPos` (0 .. 1, -1 unknown; an export knows the length of its file, live playback only what the
+   player tells).  With them a new piece without a silence before it gets a clean canvas too, and the pace of the front can aim at the end.
+3. A log of the sections (32 numbers: section, beginning, mean swell, chord), so that the scene draws what it has missed as a time lapse of 6 to 10 s when it returns.  The alternative, to go on
+   stepping the field off the screen, costs 0.038 ms a frame all the time and holds 59 MB.
+4. A planner after the model of `VoyagePlanner`: the first visit within the first two minutes of a piece, returns with every second or third new section, at least three minutes apart, for
+   40 to 90 s, past the memory that keeps a scene from coming back; the last chapter, the whole, when `audioSongPos` passes 0.93 or `audioFadeOut` begins.
+
+A limit to know: `stateFrame` is a float and stands still after 2^24 steps, 77 hours at 60 a second (MemoryLab: 19 at 240); no preset runs a scene that long without setting it back, except one
+that holds it alone.
+
+**Other canvases thought of**: rings of a tree (one centre, so every section lies around the one before: the form of the piece is there, the photos are bent beyond recognition); a landscape that
+is built from left to right (the place says when, but nothing ever comes back to a place); a plant (branches as sections; most of the canvas stays empty).  The patchwork won, because every
+patch shows its photo, a returning section has a neighbourhood, and the whole is a picture at any time.
+
+### Worlds of the laboratory (KaleidoPlanetFlight)
+
+A plain Scene2D scene, no state: analytic balls, no marching.  The eye flies straight along z and looks about 43 degrees aside, so a world comes up as a small crescent far ahead, passes
+close by and leaves while the next one is large already.  `worldAt(k)` makes world k from its number alone: eight kinds in turn (icosahedron, rosette, ice, octahedron, mosaic, marble,
+gas, tetrahedron), the photo of the slot and the next one by turns.  Six are looked at, near to far, each laid behind what is there (`behind()`); the loop ends where nothing shines through.
+
+* **No pole and no seam**: a place on a ball is a direction.  Mirrors fold it (`mirrorSolid()`, `mirrorWedge()`), plates and floes are cells of points in space, the gas giant's winds turn
+  it round its axis in two turns that take over from each other, so nothing winds up.
+* **Nothing pops**: the farthest world grows from a point (`born`), a world is given up 1.15 gaps behind the eye, out of sight with rings and moon.  The first version had both wrong by
+  reading: the growth was always 1, and a near world was dropped while its limb still showed.
+* **Room**: worlds with rings are never neighbours and their rings end at 1.85 radii; a world with a moon stands so far aside that the moon passes beside the eye, never through it.  A moon
+  may still cut the rings of the next world; the order of drawing is fixed there, so it does not jump.
+* **Light**: one sun for all (`sunP`); the relief is a second look at the surface a little further towards the sun; moon and rings throw soft shadows from formulas.
+
+In the harness at 2880 x 1620: 0.66 and 0.79 ms a frame at two places.  Jump run at 30 a second and the fastest pace: silence 120 s, worst step 1.0 times its surroundings; beat music 200 s, 1.9 times at one
+hit (1.5 without the whole brightness).  A tile's brightness up and down again: 1.8 grey levels at p99.9 in silence, 9.9 with the beat, which is the kick and the voices' light.
+
+## 25.12.2026 (128): the ships' stories -- a journey is a chapter
+
+The journeys of (110) stand alone: a ship casts off, leaps and is somewhere strange, and an hour later the same ship
+casts off again.  In the presets that hold the scenes for it her next journey goes on now where the last one ended.
+
+**Seven chapters** (`Source/VoyagePlanner.h`, `Chapter`), each with its turning point, the scene a drop goes to:
+
+| chapter | its scenes, in order | a drop goes to |
+|---|---|---|
+| departure | the dock, her berth, under way | the first scene under way |
+| passage | under way, the leap, the far end | the leap |
+| abroad | under way, two to four strange places | the first strange place |
+| trouble | under way, the storm or the debris, dark decks, the hull adrift | the accident |
+| repair | the yard, people outside, the slipway, her first way out | the yard |
+| homeward | a last look, under way, the leap back, under way | the leap |
+| arrival | under way, the harbour, her berth, the lights ashore | the berth |
+
+A chapter has three (20 %), four (40 %) or five scenes (40 %).  Its recipe names five places with a rank: those of rank 0
+it needs, the others are filled in their order until it is long enough.  At most one scene shows no ship, of five two.
+Trouble is an accident: a storm, a field of debris.  Nobody is attacked.
+
+**Which story goes on.**  Of the stories that run the one that has waited longest; at least two other ships' journeys lie
+between two chapters of one ship.  Up to five run side by side (half the ships of the preset, at least two), and when one
+has ended another ship casts off.  A ship that has come home rests until others have come home, and may then begin a new
+story.  A chapter counts as told when its turning point has been on screen; one that was broken off before it (a jump by
+hand) is told again.  A chapter the preset has no scenes for is passed over: Noir has no leap, there the ship is at the
+strange place after the departure.
+
+**The first evening.**  At first the stories began one after the other.  The plan of Cinematic showed what comes of it: five
+departures in the first hour, five leaps in the second, five ships in trouble in the fourth -- each story goes one chapter
+on before the first has its turn again, so they stay in step for good, and all want the same few scenes at the same time.
+Without a memory the stories are under way already now, at chapters as far apart as possible: the first ship casts off,
+the next one is at the strange place, one is on her way home, one leaps, one lies in the yard.
+
+**Meetings.**  A chapter looks for another ship whose story runs and who is neither at home nor adrift, and for a scene that
+shows the two: it takes the place of a scene under way.  There are few such pairs, so a meeting stays an event; at least
+four journeys lie between two of them.  The ship met has the next turn, so one sees soon where she was going.  Two scenes
+can show two ships: StormPassage, one leading the other through the clouds, and ObservationLounge, a ship passing the
+liner's windows (not from the lounge's second camera place: along the glass one sees the room and the planet, never the
+ship; those entries are the liner's own now).
+
+**The no-repeat rule keeps priority.**  A chapter takes a scene only if at least forty others were on since (a journey
+that stands alone: twenty-four), of several the one that was on longest ago, and if a scene it needs was on more recently,
+the next ship's story goes on instead.  Nothing here makes a scene longer or shorter, and the gap of six scenes between
+two journeys, their rate (`voyages`) and the music's part are those of (110).
+
+**The memory.**  Whenever a chapter has been told, the stories go to the settings file, one line per preset in the group
+`[stories]` in the form of the scheduler's other memory: `HaulerTamsinGray:abroad|LinerCasselmoor:rests|...`, the longest
+wait first.  A ship or a chapter the preset does not know (any more) is left out when it is read, and a run by a test tool
+neither reads nor writes it.  `shipStories=false` in the settings file (default on) or `KALEIDO_SHIP_STORIES=0` lets every
+journey stand alone again.
+
+**What the entries say** (`Tools/ship_stories.py`).  `voyage=` in `Komplett.xml` stays as it was, the place in a journey
+that stands alone.  `story="stage:Ship"` beside it says what the scene is in a story, where that differs or where it has a
+part only there; the new stages are `trouble`, `adrift`, `repair`, `arrive` and `meet:A+B`.  An approach to a dock, for one,
+is how a lone journey begins, and in a story it is the arrival.  Entries that only a story calls have `probability="0"`:
+nothing rolls them.  The tool writes both, and running it again changes nothing.
+
+**The presets** (`make_genre_configs.py`).  For SpaceAmbient, Cinematic, Ambient, Noir and Allround the generator puts
+`story=` in the place of `voyage=` and adds what a story needs beyond the six variants a scene has there, all with
+probability 0, for the ships of which the preset can tell most chapters (at least five).  The ordinary show does not change:
+the entries that are rolled are the same ones in the same order with the same times and probabilities.  Club, Electronic,
+Psytrance and Psychedelic are byte for byte what they were; Downtempo has three more lines in five entries (the window
+below).
+
+**What each stage has** (`ship_stories.py --count`: ships in entries/scenes, those that show no ship counted among the
+entries and scenes):
+
+| | depart | way | jump | far | trouble | adrift | repair | arrive | meet | ships with a story |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Komplett, Allround | 18 in 97/11 | 18 in 97/12 | 18 in 36/2 | 18 in 79/14 | 18 in 36/2 | 18 in 42/6 | 18 in 64/7 | 18 in 103/12 | 18 in 34/2 | 18, seven chapters |
+| SpaceAmbient | 18 in 90/10 | 18 in 97/12 | 18 in 36/2 | 18 in 79/14 | 18 in 36/2 | 18 in 42/6 | 18 in 64/7 | 18 in 96/11 | 18 in 34/2 | 18, seven |
+| Cinematic | 13 in 79/11 | 16 in 80/12 | 12 in 24/2 | 18 in 69/14 | 15 in 27/2 | 12 in 36/6 | 12 in 44/6 | 13 in 85/12 | 15 in 21/2 | 12, seven |
+| Ambient | 10 in 28/4 | 9 in 33/5 | 8 in 8/1 | 17 in 60/12 | 12 in 12/1 | 8 in 22/4 | 8 in 8/1 | 10 in 43/7 | 8 in 9/2 | 8, six (no repair) |
+| Noir | 12 in 29/4 | 16 in 66/9 | -- | 14 in 35/5 | 14 in 26/2 | 12 in 36/6 | 13 in 29/4 | 12 in 29/4 | 15 in 21/2 | 12, five (no leap) |
+
+Before, no scene was marked as trouble, adrift, repair, arrive or meet.  A ship by herself has three scenes of departures,
+three to five under way, two leaps, three to six strange places, two accidents, one in which she drifts, two or three in a
+yard and three arrivals.
+
+**New pictures from scenes that were there.**  *ShipDocking* gets the knob `leaveP`: 0 the ship comes alongside, 1 she casts
+off -- she starts exactly where the approach ends, drifts clear of the hub in half the scene's time, then goes ahead on an
+arc and out of the picture on the right.  Her way was measured against the models (their points, at sixteen turns of the
+station): two refineries sweep long arms across it, and a ship came within 0.2 and 1.2 units of them.  Where a ship casts
+off there they are a fifth smaller now, she is as large as before, and eleven units stay between them (seventeen and more at
+the other stations).  With a lattice yard instead of a station it is the slipway of the repair chapter.
+*DeadDrift*, one dead freighter with one window still lit until now, shows any ship: `paneXP`, `paneYP`, `paneZP` say where
+the window is on her hull (`ship_stories.py --panes` looks for the best window of a model: lit in the texture, facing
+outwards, near the bow).  *MothballedStation* and *OrbitalDebrisField*, *StormPassage* and *StarshipPlanetaryOrbit* have an
+entry for each ship they had none for.
+
+**A window that left its light behind.**  DeadDrift turned the ship by 0.014 radians a second in its vertex stage and the
+light of her window by 0.008 in the fragment stage: after a minute the glow stood twenty degrees beside the window.  Both
+turn with 0.014 now; it shows in every preset that has the scene.
+
+**What the evenings look like** (`check_schedule.py`: twelve hours without music and six with the structured track at 128
+BPM, seed 1; no violation of any rule in the ten presets).  The second row is of the final program; the other plans were
+made one build before the last two changes, the lounge's entries (above) and the roll's pool (below).
+
+| | scene changes (before) | journeys (before) | stories that reach home | meetings | hours between two chapters of a ship |
+|---|---|---|---|---|---|
+| SpaceAmbient, 12 h without music | 496 (486) | 32 (31) | 5 | 4 | 1.7 (1.1 to 2.8) |
+| SpaceAmbient, 6 h of the track | 403 (418) | 26 (24) | 3 | 4 | 1.3 (0.8 to 1.7) |
+| Cinematic, 12 h without music | 478 (502) | 32 (27) | 5 | 5 | 1.8 (0.8 to 2.7) |
+| Cinematic, 6 h of the track | 527 (525) | 31 (34) | 3 | 4 | 1.0 (0.5 to 1.9) |
+| Ambient, 12 h without music | 510 (463) | 18 (24) | 2 | 3 | 2.7 (1.7 to 4.7) |
+| Ambient, 6 h of the track | 445 (457) | 19 (16) | 3 | 2 | 1.4 (0.6 to 2.1) |
+| Noir, 12 h without music | 618 (569) | 20 (22) | 4 | 1 | 2.9 (2.1 to 4.8) |
+| Noir, 6 h of the track | 677 (687) | 19 (19) | 5 | 3 | 1.2 (0.6 to 2.0) |
+| Allround, 12 h without music | 484 (444) | 21 (20) | 2 | 3 | 2.8 (2.2 to 4.0) |
+| Allround, 6 h of the track | 555 (555) | 15 (17) | 2 | 3 | 2.7 (0.9 to 3.5) |
+
+The goal was one to three hours between two chapters of a ship in SpaceAmbient.  With music the scenes change more often,
+and a chapter follows after about an hour.  A whole story, from casting off to home, is longer than an evening: it takes
+nearly twelve hours in SpaceAmbient and Cinematic without music, 5.6 in Noir with it, and the six hours with music hold none
+in the other presets.  Those that reach home there were under way when the evening began; the memory carries the others into
+the next one.  `python Tools/check_schedule.py --evening SpaceAmbient` prints an evening as a list; so it begins:
+
+```
+   0:06  the hauler Northward Line        departure  Space Walk > (Navigation Light) > Solar Transit > Storm Passage; meets the freighter Adele Marrow; a drop took it there
+   0:16  the freighter Adele Marrow       homeward   Observation Lounge > Engine Heart > Jump Arrival
+   0:24  the ore carrier Black Seam       abroad     Comet Harvest > Sun Forge > Dark Mass
+   1:02  the hauler Tamsin Gray           passage    Solar Transit > Chart Room > Ship Flyby > Jump Arrival > Ring Plane Crossing
+   1:15  the survey ship Quiet Reach      repair     Ship Docking > Nebula Shipyard > Observation Lounge
+```
+
+**Tried and dropped.**  *Entries of the stories among the six variants a scene has in a preset*: 39 entries of Cinematic
+changed places, and the solo times of SpaceAmbient moved by up to three seconds, because the show value is shared out over
+all scenes of a preset -- so everything a story needs beyond the ordinary show has probability 0 now and counts for nothing.
+*Ships taken in turn*, as (110) does it for the lone journeys: Cinematic got seventeen, five of them with half a story; now
+the ships with the most chapters come first, and of those the ones that travel there anyway.  *Stories begun one after the
+other*: see the first evening.  *The stories' entries in the pool of the roll*: with probability 0 nothing rolls them, but
+each took a try of the search, and it ran out of the no-repeat memory more often (SpaceAmbient, twelve hours without music:
+28 of 290 rolls brought a scene that was still remembered, 15 of 274 before); they are in no pool of `pickScene()` now.
+
+## 25.12.2026 (129): one photo through several labs
+
+Each laboratory takes a photo apart in a way of its own, but the photo changed about as often as the lab, so nobody could
+see that it was the same picture in five ways.  Now a visit to a lab becomes a journey now and then: three to five labs
+follow each other with the same photo, and one hands it to the next at the moment it stands whole.
+
+**The plan** (`Source/LabJourney.h`, no GL and no clock, like the VoyagePlanner).  When the scheduler rolls a lab, one
+visit in five sets out (`labJourneys` in the preset's head, 0.25 where it is absent, 0.4 in Psychedelic; never within five
+scenes of the last journey).  No lab comes twice, and never two of a kind in a row: `kindOf()` sorts them by what one sees
+-- mirrors, cells, sheets, smears, lenses, maps, prints; a lab outside the table is a kind of its own.  Of those that fit
+one of the half that was on longest ago is taken.  A visit takes 34 to 54 % of what a lab stays alone, 38 to 110 s.  The time
+counts as lab time (`LabClock`), so the preset's `labShare` holds: after a journey the show leaves the labs longer.
+
+**Who can take part.**  The scheduler asks each scene once (`EffectShader::canStandWhole()`, without GL): the 25 labs in
+acts whose picture is made of the looks of `labActs()`, and the flat chain lab that plays in acts.  Not the 3D labs and the
+tunnel, where the photo is a world and not a picture, and not the MemoryLab, whose picture is what it remembers.
+SpaceAmbient has two such labs and therefore no journeys; Noir has three, and always the same three.
+
+**What a lab is asked** (`LabStand` in `Source/LabScene.h`): *together* (you are a stop: your whole photo is the first one,
+no second photo, no tunnel), *home* (go to the whole photo and stay; if you come on with this, begin there), *way* (in so
+many seconds) and *clock*, on which the whole photo drifts.  The answer is `standsWhole()`.  How a lab gets there is its
+own business:
+
+- The labs in acts turn every look down by the new uniform `labRest`; without a look `labActs()` shows the photo.
+- The chain lab uses its rest between two worlds (section (108)): the world joins, stands, and -- this is new -- breaks up
+  again as the same world, since what follows is another lab and not another world.
+
+Both had their own idea of where a whole photo lies: 0.92 of it with the labs in acts, 0.9 with a slow turn and drift with
+the chain lab, up to three percent of the height apart, which a cross-fade shows as a double picture.  On a journey they
+share the chain lab's place, on the journey's clock (`labPhotoPlace()`); off a journey every lab shows what it showed.
+
+That was not enough: the first film had double outlines at the rim at its first hand-over.  Fitted against the photo
+file, SeparationLab had it about 2 degrees further round than BandLab, turned after the scene was drawn.  It is the rig
+`flat` of nearly every flat scene, a slow roll of up to 2 degrees with a phase of its own in each.  A lab's rig now fades
+out as the lab goes back to the photo and in again as it leaves it (`EffectShader::labWholeness()`).
+
+**The hand-over** (`SceneScheduler::handsOver()`).  The lab is asked for the whole photo when its visit is over, or from 60 %
+of it on when the music turns: a section, a drop, an abrupt new harmony, or a phrase that begins in the few seconds it
+takes to get there.  Once the photo has stood for 0.8 s, a plain cross-fade of 2.5 s (calm presets: 4 s, below their floor
+for scene fades, since only the tones differ) goes to the next lab, which begins whole and stays so until 0.8 s after
+the fade.  A lab that has not got there after 22 s hands over as it is.  Musical cuts wait for the whole photo; a jump by
+hand, the remote and the picture guard do not, and a held look (pin) stays in its looks.  The photo's own clock waits
+from the fade into the first lab until the last one leaves (`holdsPhoto()`); a photo asked for by hand still comes.
+
+**What lies over it.**  The first film of a journey showed a kaleidoscope where the BandLab had its photo whole: the
+overlay FxChain, which walks chains of its own over the finished picture.  From the first lab's fade until the last lab leaves only overlays that leave the picture where
+it is may lie over it (the list that already guards the models), and one that does not leaves with the first lab.  One
+chosen by hand stays.
+
+**Checks.**  The self test plays 20000 scene changes (8 checks).  `--schedule` writes a line `labtrip`, and
+`Tools/check_schedule.py` has the rule of the same name; `--evening` prints the journeys with their times.  The plan run now reads the chain labs with their
+passes, as the show does; without them the flat one never took part.
+
+An evening of two presets (6 h of silence, 3 h of the 128-BPM structure track; no violation):
+
+| preset | music | journeys an hour | of the visits to labs | labs a journey | a visit | share of the labs |
+|---|---|---|---|---|---|---|
+| Psychedelic | silence | 2.8 | 33 % | 4.2 | 70 s | 50.2 % of 50 % |
+| Psychedelic | 128 BPM | 4.3 | 27 % | 3.9 | 50 s | 50.3 % of 50 % |
+| Ambient | silence | 1.0 | 19 % | 4.0 | 89 s | 34.5 % of 35 % |
+| Ambient | 128 BPM | 0.7 | 12 % | 4.5 | 65 s | 34.8 % of 35 % |
+
+## 25.12.2026 (130): two machines -- a particle detector as a rose window, and a wind farm in a sea of fog
+
+The scenes that draw a thing of this world as a silhouette do not fit the others in style, the user said on 25.12.; with a real model, large,
+dark, with haze and small lights like the ships' scenes, the same subjects are welcome.  These are the first two of that kind.  Both models are
+this project's own designs (`Tools/workshop/machines.py`, `detector.py`), computed like the rest of the workshop.
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **CollisionCathedral** | DetectorSector, CavernBay | 21,432 + 16,526 | 12 times each: twelve sectors, twelve bays | 4.4 + 5.8 MB |
+| **WindHarvest** | TurbineTower, TurbineRotor | 8,940 + 6,063 | 72 times each | 3.6 + 1.0 MB |
+
+**CollisionCathedral.**  A detector of twelve equal sectors stands open at the end of a cavern: petals of silicon round the beam's pipe, a ring
+of crystals, brass cells with milky windows, the coil, three rings of red iron with chambers and cables between them.
+
+* One sector is drawn twelve times and turned by its number; the hall is one bay in a row.  The end wall is part of the bay's file, 60 m
+  off, and only the first instance keeps it.
+* **The tracks are geometry.**  Twelve ribbons of forty pieces lie in the sector's file, in a plane where no part of the machine is.  The
+  vertex shader recognises them by that plane, lays them along the helices of a collision and turns them to the eye.  So a track costs no
+  pixel but its own, passes behind the machine's parts where it should, and is smooth (the engine's multisampling, see
+  below).
+* Three collisions are under way at a time: the last beat's, the one before, and one of a slow clock of its own that takes over in calm
+  music, where no beat is known.  With one collision in 3.6 s on that clock, four of twelve pictures over a quiet piece showed an empty
+  middle; now its two pairs of tracks take turns, half a turn apart, and there is always something under way.
+* The twelve sectors are the twelve pitch classes: their tracks and the lamps in their chambers.  The cells in the bowl are the spectrum,
+  the bass outside; where a track ends, the cells round its end light up.
+* `aim()` and `collision()` stand in both stages, for the vertex shader bends the tracks and the fragment shader lights the cells they
+  end in.  Every number the two share is a `const` at file scope with the same name in both: a literal changed in one file alone would lead
+  the lit cells away from their tracks.
+
+**WindHarvest.**  Seventy-two turbines, 140 m to the hub, in a sea of fog or in the sea, by the moon, in the last light of the day or at sunrise.
+
+* Every tower and every turning blade throws a shadow over the fog, and the beacons light it red.  Both are worked out per pixel: a shadow
+  needs only where the light's ray meets the rotor's plane and the angle there.
+* On every beat one row of beacons flashes and dyes the fog red, on the next the row behind it; over a drone, whose bar stands still, a row
+  in 1.75 seconds.  First a smooth wave ran through the rows, one a bar: pretty, but no flash fell on a beat, and the scene stood at the
+  bottom of the catalogue's reactivity (rank 0.02).  The rotors turn with `sceneAdvance`, so music with more in it turns them faster, never
+  by a jump.
+* The lamps at the tips of the blades and half way up the towers and the lanterns at sea are the spectrum, every lane of the farm a band,
+  the bass on one side; the towns under the fog are bands too.  In silence all of it only glimmers.  The reactivity
+  was not measured again after this change.
+* The fog is a height field with a soft skin: up to seventeen long steps to the first crest, two of Newton's to the skin itself, sixteen
+  slices through the vapour behind it, its height worked out for every second one.
+* The puffs of the fog and the thin cloud in the sky come from a noise on a lattice of *triangles* (`roundNoise()`): its slope is as cheap as
+  that of the noise on squares, and nothing lines up with the axes.  On squares the near fog lay in rows and the clouds ended in blobs.
+* **Rings in the fog.**  Fine concentric lines ran over its near slopes.  Neither more of Newton's steps nor a stronger filter of the waves
+  took them away; thinner slices only made them finer.  The crease between two puffs was the cause: there the slope turns over within a
+  few centimetres, and with it the light, so every slice that passed a crease brought a step.  The crease is as wide as a slice now
+  (`root` in `crest()`), and the lines are gone at the old cost.
+
+* **What is narrower than a pixel.**  By the moon a far tower is three pixels wide, and the light falls on less than one of them: that strip
+  broke up into a row of dots, and each step of the camera moved them.  Four things together ended it: the normal is taken where the
+  triangle covers the pixel (`centroid in`), for beyond a triangle's edge it points anywhere; the inner faces are dropped and the near
+  plane lies at two metres, so a tower's back no longer shows through its front far away; the light fades on a surface that is seen
+  edge-on, where it would be thinner than a pixel; and the small things on a nacelle's roof sink into it between 600 and 900 metres.  A
+  wider highlight, the remedy that calmed the detector (`turn` in its shader: how far the surface turns within a pixel), made it worse
+  here: the light grew wider than the blade, and its edge blinked instead.
+* **Its time.**  Lamps, shadows and reflections went over all seventy-two turbines, three times for every pixel.  `beside()` names those
+  that can matter for a line over the ground: the two next to it in every row it crosses, or in every column if it runs rather that way
+  (the towers stand up to 60 m from their place in the grid, and still none nearer than 120 m is missed); `stretch()` leaves out the rows
+  the line does not reach, for no lamp shows from behind the fog's surface, and no shadow comes farther than the light is steep.  The
+  search for the first crest takes steps of ten metres at least: seen from below, every pixel of the sky had taken seventeen of them over
+  forty metres.  The sky is worked out only where neither fog nor water hides it.  Each step was compared with the one before in the same
+  views: water and sky differ by two levels of 255 at most, the fog by 1.5 in the mean (its red light comes from the nine nearest beacons
+  only, and its noise takes its slopes from two parabolas instead of cosine and sine).
+  Noise worked out per pixel: from above 51 -> 38 calls, along a lane 39 -> 29, from below 67 -> about 20, at sea 5 -> 1.  The scene alone,
+  seen from above at 2880 x 1620, went from 6.5 to 2.7 ms in one turn at the card, under foreign load, so only the ratio counts.
+* Under the fog the foundations fold away (`DEEP`): a quarter of the tower's triangles that nobody can see.
+
+**The bench** (`Tools/workshop/bench.py`) learned to paint light.  A lamp close to a wall cannot be computed per pixel for sixty lamps, and
+the hall needs them.
+
+* `rays.py` casts rays at the model with Embree, the library Blender brings along (`embree4.dll`, by `ctypes`; about 7.5 million rays a second
+  on one thread).  For every texel `bake()` works out how much light of the object's `lamps` gets there past everything else, with one
+  bounce, and stores its root in the *alpha* of the base colour; the blue of the normal map, which the shader can compute from the other two,
+  holds the share of the points in `eyes` that a place sees: the shadow of the light in the middle, soft, for nothing.
+* A base colour with alpha is written as WebP (`EXT_texture_webp`; the loader reads it since the first model packs), a JPEG has none.
+* `part( fine=, group=, casts= )` gives a part more or less paint than its size would get, and says whose shade falls on whom.
+* Objects without lamps come out as before, byte for byte: MetronomeRod, Candle, Domino, RackCabinet and CompassJelly built with the old
+  bench and with the new one have the same SHA-1.
+
+**The edges of all 3D scenes.**  The engine draws them into a target with four samples a pixel, and still the edges came out of an export as
+stairs.  OpenGL starts with `GL_MULTISAMPLE` on, but every QPainter without the antialiasing hint switches it off and leaves it so (the
+window's overlays, the fade between two presets, an export's status line), and nothing switched it on again.  `ensureMsaaTargets()` does
+now, before every 3D draw.  The same eighteen clips with the program before and after: in every one fewer pixels blink from frame to frame
+(CloudHarbour 8.7 -> 3.4 of 10,000, ChartRoom 211 -> 143, ParticleGalaxy 702 -> 523, CollisionCathedral 307 -> 228), the picture is as bright
+as before (within 1 %; NebulaCloud, made of points, 3.5 % darker), and the time is the same (scene alone at 2880 x 1620: ChartRoom 3.91 ->
+3.83 ms, CloudHarbour 4.09 -> 3.80, SleeperHold 2.73 -> 2.65).
+
+**Measured**: the whole frame at 1920 x 1080 takes 0.42 ms with CollisionCathedral and about 1.05 ms with WindHarvest (from the ratio above;
+the version before the last clean-ups), where the median of the scenes with models is 0.57, ChartRoom stands at 1.98 and CloudHarbour at
+2.20.  The continuity bench, with music and with the event piece, found no jump, no stepping and no flicker; it ran on the shaders before
+the row of beacons per beat and the lamps at the blades' tips.
+
+**Looked at**: twelve moments of eight wind farm entries and of all seven of the detector in the running program, the ninth (the nacelle over the
+moonlit sea) only in a preview on the processor. Tried and dropped: a pale sunrise (the automatic exposure turned the bright sky down until the sun
+was a grey disc; now sky and water are dark, the disc is golden and has a corona); an even haze in the hall (it lifted the blacks to 0.10-0.15 of
+white, where the ships' scenes have 0.00-0.07; now the air thickens with the square of the distance, and near things stay crisp); white lamps in the
+racks along the hall (they drew the eye away from the machine).
+
+## 25.12.2026 (131): a bridge as a harp, a flotilla of balloons
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **FogHarp** | BridgeTower, BridgeBay | 19,968 + 2,376 | 90 times: six towers, the bays before and behind the camera | 5.1 + 2.0 MB |
+| **EmberFlotilla** | HotAirBalloon, KarstTower | 11,848 + 18,770 | 48 balloons, eleven rocks | 1.6 + 4.7 MB |
+
+Both stand over the sea of fog of WindHarvest, under its three skies, and are meant to replace SuspensionBridgeCables and HotAirBalloonDawn,
+which are drawn from silhouettes; the old ones are still there.  Builders: `Tools/workshop/bridge.py`, `aloft.py`.
+
+**FogHarp.**  A suspension bridge without an end; its towers stand 480 m apart, a hanger every 12 m.  The hangers are the strings of a harp:
+the long ones beside the towers belong to the bass, the short ones in the middle of a span to the treble, and each shines from the roadway up
+as far as its band is loud.  On the beat a light runs down the cables from the towers to the middle.
+
+* One bay of the deck with its hangers and one piece of cable is in the file; the vertex shader puts the bays in a row and lifts every piece
+  of cable to its place in the curve.
+* The strings' light on the fog, the lamps along the cables and the traffic are worked out along the ray, without a triangle.
+
+**EmberFlotilla.**  Forty-eight balloons on a jittered grid drift among towers of rock.  A balloon belongs to a pitch class, its burner glows
+as loud as that sounds, and on every beat a quarter of the flotilla fires: the cloth shines from within like a lantern, and the fog below
+catches it.  Six patterns of panels are drawn by the shader over the gores of one model; there are no people in the baskets.
+
+**Looked at**: the four views of each under the three skies, on the processor (Mesa), with quiet and with loud music.  Not measured: GPU
+time, continuity, the reaction to real music.
+
+## 25.12.2026 (132): an orrery as large as a hall, and the inside of a music box
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **BrassHeavens** | OrreryWheels, OrreryFrame | 83,578 + 35,088 | once | 9.8 + 6.9 MB |
+| **PinnedMelody** | MusicBoxBarrel, MusicBoxWorks | 25,252 + 17,500 | once | 3.5 + 5.3 MB |
+
+They are meant to replace OrreryBrass and MusicBoxCylinder; the old ones are still there.  Builders: `Tools/workshop/heavens.py`, `tune.py`.
+
+**BrassHeavens.**  Eight geared wheels, one above the other, carry eight planets round a lamp that is the sun; two hoops, the ecliptic and the
+horizon's ring stand round them, and all of it stands in a hall whose vault is painted with stars.  Every wheel lies in a storey of its own of
+the model's file, so the vertex shader knows it by its height and turns it at its own pace; the blue pinions at the wheels' rims turn with
+the ratio of the teeth, and their teeth lie between those of the wheel.
+
+* The lamp is the only strong light.  A pixel asks for every planet and every wheel whether it stands in the way (a wheel is a rim, spokes and a
+  hub, worked out as such), so the shadows of the spokes wander over the table.  The vault keeps no shadows: a planet's, sixty metres off,
+  was a round, soft, dark spot there, and looked like a stain.
+* Music: 64 lamps on the table's rim are the spectrum, the planets glow by pitch class, on the beat a wave of light runs outwards from the sun.
+
+**PinnedMelody.**  A barrel of brass, twenty metres through, with 331 pins; a comb of 48 steel teeth, the bass on the left.  The pins are a tune
+(broken chords, a bass, a melody; `score()` in `tune.py`), and the same table stands in the shader as bits.  So a tooth is bent up by exactly the pin that
+one sees coming, slips off it, trembles and lights up in that moment.  How brightly a tooth glows is its band of the spectrum; the lamps in the
+dark behind the works, out of focus, are the pitch classes.  The case's lid of walnut with a sun of brass stands open behind them (worked out, not
+in the model).
+
+* **Turned, not sawn.**  A ring of 17 m radius made as a plate puts a chart of 35 x 35 m on the sheet, empty in its middle: the frame had 28
+  texels a unit and used 12 % of its sheet.  The same rings as bodies of revolution: 63 texels a unit, 60 % used.
+
+**Looked at**: the four views of each, on the processor.  Not measured: GPU time, continuity, the reaction to real music.
+
+## 25.12.2026 (133): a forest of kelp, and an observatory that opens to the stars
+
+| scene | models | triangles | drawn | files |
+|---|---|---|---|---|
+| **KelpSanctum** | SilverFishRow, GiantKelp | 7,296 + 26,760 | 90 times: 2,160 fish, 90 plants | 6.6 MB |
+| **StarAperture** | OpenDomeHall, HexEyeTelescope | 47,812 + 17,660 | once | 9.6 MB |
+
+KelpSanctum is meant to replace BaitBallVortex, which is still there; the observatory is new.  Builders: `Tools/workshop/kelp.py`, `vault.py`.
+
+**KelpSanctum.**  Three shoals of 720 fish wind through a forest of giant kelp, thirty-six metres high, by day, in the evening and by moonlight.  The
+surface is seen from below as it is: a bright window straight above, a mirror of the dark beside it, both broken by the waves.
+
+* Twenty-four fish lie side by side in the model, each painted differently; the vertex shader takes the row apart.  A fish's place in its shoal comes from
+  the golden ratio, so they keep their distance without looking for each other, and all turn about the shoal's line at one pace.
+* The plants' places are a table, thrown so that none stands in the shoals' way or in the camera's.
+* A blade has eighteen rows of points from float to tip, a midrib, and rims that wave; its float is a pear.  The first version had eight rows, and close to
+  the camera it was plainly a polygon.
+* Music: the shoal is a spectrum from head to tail (a row of lights along every fish), on the beat a turn runs through it and flank after flank flashes,
+  the kelp's floats glow by pitch class.
+
+**StarAperture.**  The hall of an observatory by night: red lamps under the gallery, a telescope with a mirror of sixty hexagons, and a dome whose two
+doors slide apart in the first fifteen seconds.  Then the Milky Way stands in the slit, or the moon, whose light falls as a shaft through the haze
+and wanders over floor and ribs.
+
+* Dome, doors and the telescope's tube lie in storeys of their own and are turned, slid and lifted by the vertex shader.
+* The mirror is the instrument: the hexagons in a spiral, the bass in the middle, each as bright as its band, and a column of their light over it.
+
+**Looked at**: both scenes in all four camera places, in a picture tool that runs the shaders on the processor; then the six scenes since the
+second pair in twelve entries in the program itself, without an error in its log.  Not measured: the time on the graphics
+card (in that tool KelpSanctum took about ten times as long as FogHarp: waves, shafts of light and floating specks for
+every pixel), continuity between pictures, and
+the reaction to real music.
+
+## 25.12.2026 (134): scenes with models of their own, after subjects that were silhouettes before
+
+The second package of the kind described in the section of package E: the subject of an older flat scene, built anew as a large, dark place with
+one real model, haze, small lights and a slow camera.  Every scene has a name of its own; the older one stays until the user decides.  The models
+are this project's own designs, built like the rest of the workshop (`Tools/workshop/`).
+
+| scene | in place of | models | triangles | drawn | files |
+|---|---|---|---|---|---|
+| **LanternWheels** | FerrisWheelNight | WheelSpokes, WheelCabins (`fair.py`) | 24,784 + 4,072 | 48 times: three wheels of sixteen pairs | 3.8 + 1.6 MB |
+| **FlapCanyon** | SplitFlapDepartureBoard | FlapPanel (`flaps.py`) | 6,456 | 270 panels, 3,240 modules | 1.4 MB |
+| **PatchHall** | ModularSynthPatchbay | SynthRack, SynthCables (`synth.py`) | 22,624 + 7,168 | 60 racks, up to 480 cables | 3.3 + 0.4 MB |
+| **MarbleSpiral** | MarbleRunTrack | RunTrack, RunColumn (`marbles.py`) | 3,696 + 4,512 | 192 pieces of track, 12 segments of the column | 0.5 + 1.4 MB |
+| **FoldingRings** | KaleidocycleFold | FoldLink (`folds.py`) | 5,616 | 240 links: up to 14 rings, or 4 times 3 nested ones | 0.9 MB |
+| **SilverShoal** | BaitBallVortex | SilverSchool, HumpbackLight (`shoal.py`) | 11,392 + 14,620 | 72 schools of 64 fish and 48 specks; the whale once | 0.4 + 2.5 MB |
+| **FireflyGrove** | BambooGroveWind | GroveCulms, GroveFloor (`grove.py`) | 23,950 + 5,028 | 72 pieces of the grove, 36 of them again as the reflection | 5.0 + 7.2 MB |
+
+**LanternWheels.**  Three wheels of 210 m stand in the sea before a coast at night; the camera passes over the water, along a rim, through the
+hubs, between the spokes or looks up from the pier.
+
+* One file holds two of the thirty-two spokes with their piece of rim, rings, hub and lamps; sixteen instances make a wheel.  The frame (legs,
+  bearings, pier) lies in the same file 120 m in front, and only one instance a wheel keeps it.  The cabins are the second model and hang upright.
+* A lamp is a disc of eight corners, two millimetres wide in the file, whose corners' normals say where they belong.  The vertex shader opens it
+  towards the eye and never lets it get smaller than about a pixel, so the thousands of lamps do not flicker in the distance.
+* The figure the lamps draw (rings, petals, spirals, the spectrum as a flower) is one function of the place on the wheel that stands in both
+  stages; the haze round the wheel and the reflection in the water read the same function in the wheel's plane.
+* The photo is in the windows of the cabins.
+
+**FlapCanyon.**  Walls of split-flap modules, as a canyon, a tunnel or an arena, on whose cards the photo is printed.
+
+* A panel has four by three modules; the card that turns lies 10 m in front of the board in the file, which is how the vertex shader knows it.
+* What a module shows is a number: the picture of the next wave on the upper card and on the back of the falling one, that of the last wave on
+  the lower card and on its front.  Four pictures take turns: over the whole wall, in fields, panel by panel, as lozenges.  Every two bars a wave
+  starts (`audioPhrasePos`; the scene's own clock and `sceneAdvance` carry it on where no beat is known).  Four waves make a phrase, so the
+  phrase's wrap changes neither the wave's number nor its place.
+* The next photo comes module by module: `photo()` in the fragment shader and the lift in the vertex shader compute the same share from
+  `interpolation` and the module's lateness.
+* The floor's mirror takes the wall as straight from the point it is seen at.  Finding the winding wall by iteration jumped between two
+  solutions and drew hard curved edges on the floor.
+* In a housing whose bevel is wider than the frame that is left, the outline and the hole cross and the ear clipping closes the opening with a
+  triangle; the housing's bevel is therefore 5 mm.
+
+**PatchHall.**  A modular synthesiser as large as a cathedral: racks as the walls of a hall that lean together overhead, or as the floor of a
+valley.  No make, no word, no sign.
+
+* `python Tools/workshop/synth.py` prints the places of the knobs and the jacks as constants for the shaders; after a change of the rack they
+  have to be copied over, or the knobs turn round the wrong axes and the plugs miss their holes.
+* The knobs lie 30 m in front of the rack in the file; the vertex shader finds the nearest axis in the list and turns them.  The angle is one
+  function in both stages, for the ring of lamps round a large knob is lit as far as the knob is turned.
+* A cable is a straight tube in the file.  The vertex shader hangs it as a Bezier curve that sags from a jack of its rack to one of a rack
+  nearby, a plug at each end stays straight.  The racks lie between corners they share with their neighbours, so no gap opens where the hall winds.
+* The camera's way is a function of the place along the hall alone.  So a cable knows where the camera will pass: it finds its closest point and
+  is pushed aside there in one bow.  Pushing every point for itself made kinks.
+* From 3.5 m inwards a cable's radius shrinks with its distance, so none becomes a wall before the eye; its light is a thin thread from near by
+  and fills the whole cable from afar.
+* Every module is a band of the spectrum (jacks, meters, lamps, the curve on the screen).  A light leaves through the cables on every beat.
+
+**MarbleSpiral.**  Brass rails in the dark, balls of glass with a light in them: three spirals round a column clad in enamel (the photo), or a
+braid of seven tracks with corkscrews round the way through open space.
+
+* One piece of track of 8 m, its ball and its strut are one instance; `course()` gives the way of the balls, the rails follow it.
+* The balls run two pieces a bar, plus a slow drift of their own.  When the bar's position falls from 1 to 0, every ball has taken the place of
+  the next, so nothing jumps as long as all that hangs on `phase()` repeats with it: a ball's ribbon of glass turns one and a half times a piece,
+  which is three whole turns a bar, and the colour belongs to the track, not to the ball.
+* The second camera rides between two spirals of the same pitch, on a third one: so it never crosses a track.
+* Metal only looks like metal if what it mirrors has a dark and a bright side: `world()` is the photo all round, dark below, bright above.
+
+**FoldingRings.**  Kaleidocycles as large as houses: rings of tetrahedra, hinged at two opposite edges, that turn inside out without end.  A tunnel
+of rings, rings in rings, or columns.
+
+* The motion is exact, not posed.  All hinges lie in planes through the ring's axis, and these planes are mirrors; a link stays rigid when
+  tan(t0) * tan(t1) = -cos(2 pi / N), which gives both radii in closed form (`place()`).  Checked by calculation: the edges keep their lengths to
+  1e-16, and with hinges 0.9 times as long as the distance between them no two links meet for N = 8 and more.
+* Rings of 8, 20 and 32 links lie one inside the other and never touch, whatever their phases.
+* A full turn takes one phrase, so the phrase's wrap changes nothing; the slow turning of its own carries on where no beat is known.
+* Odd links are the mirror images of the even ones, and the photo in the glass depends on the distance along the hinge alone: the picture is
+  mirrored at every hinge, the ring is a kaleidoscope whose mirrors move.  The bands of the spectrum keep the same symmetry.
+
+**SilverShoal.**  4,608 fish round a humpback, as a ball that turns, from its hollow middle, or as a tunnel that swims along.
+
+* `swim()` gives a fish's place from its random numbers and the time alone; its direction is the difference of two moments.  The fish keep clear
+  of the nearest point of the whale's back by a smooth law (`sqrt(r * r + 13)`), so none passes through her and none jumps.
+* The whale is the workshop's humpback with a ninth of its triangles: `Light` in `shoal.py` takes every grid with fewer points and keeps the
+  normals of the fine one.  Any other model of the workshop can be thinned out the same way.
+* The fish have no texture; back, flank, belly, eye and the small lights along the side are functions of the place on the body.
+* In the tunnel the fish wrap 52 m ahead; the shader hides them from 49 m on, so none is seen to appear.
+
+**FireflyGrove.**  A still stream through a grove of giant bamboo at night: a light in the mist at its end, the grove mirrored in the water, 2,880
+fireflies.
+
+* The water is no surface.  Four of the eight columns of the floor are drawn once more upside down; the fragment shader throws away what of the
+  floor lies under the water and what of the image would stand above it.  Everything below the horizon that is seen in a gap of the floor is
+  therefore the reflection, which then gets its ripples and the haze over the water.
+* The floor is flat in the file; `land()` bends it into banks, and everything with a foot (culms, ferns, stones, fireflies) stands on the same
+  function.  All of it is laid out beside the stream's middle, so the camera needs no way of its own round the culms.
+* The fireflies start each for itself; `accord()` draws their phases together within about twenty seconds and lets them fall apart again.  In step
+  their light is a wave that runs up the stream with every other beat, never a flash of the whole picture, and the same `pulse()` lights the mist
+  and what stands near the ground.
+* The photo is thrown on the culms along the stream, so the pieces on culms at different distances join to one picture.  `showP` says how strong.
+* The leaves of one colour share one speck of the texture (`sheets()` in `grove.py`): the file's 1,963 leaves cost no room in it, and a leaf's code in the
+  own light's place stays exact at every distance.
+
+## 25.12.2026 (135): scenes that can leave, one table of what a shader hears, and sixty finished tools
+
+Three things that were done by hand in many places, and each time one place stayed behind.  Eight entries of the Visual Studio project named
+scenes that had been gone for weeks.  The inputs a shader or a formula can read stood in nine lists, and eight of them had holes.  And sixty
+of the tools had done their one job weeks ago.
+
+**Taking a scene out**
+
+* `Tools/remove_scenes.py NAME ... | @file` shows every place that names a scene, what each preset loses and what the refill brings in, and
+  what stands in the way; `--apply` does it, and nothing is written before every check has passed.  A scene is named in some twenty kinds of
+  places: shader and stage files, one entry per model in `Komplett.xml`, ratings, measured tables (its own row, and among the neighbours of
+  others), the checks' baselines, project files, catalogue and pictures, lists inside Python tools (cut on the syntax tree and compared
+  afterwards), the generator's source.  Sentences of comments and texts are only listed: `--prose` takes their new wording from a table.
+* `--limit NAME ... --to Cinematic,Allround,Komplett` keeps a scene to some presets: a row in `Tools/scene_limits.tsv`, which
+  `make_genre_configs.py` reads.  Without the file every preset comes out as before, byte for byte.
+* **It refuses** when C++, a script or a list needs the scene (`FractalFlame`, `Kaleidoscope`, the labs), when a ship would lose its journey
+  (`--journeys` lets it), when a file it does not know names it.  The catalogue's 3D reference can be replaced: `--replace OLD=NEW`.
+* `--check` looks for names without a scene; it runs in `release_check.py` and on every push.
+* Rehearsed on a throw-away copy with the 137 scenes and 26 postcards of the plan: 627 files gone, 62 changed, one new; every check, the
+  self test and the schedules of all ten presets green (256 space journeys in them, 262 before), a second run finds nothing to do.  **No
+  scene is removed yet**: that is the user's choice.
+
+**One table of the inputs**
+
+* `Source/AudioInputs.def` has one row per input: name, range, speed, a sentence, and the expression its value comes from.  The uniforms'
+  slots and uploads, the formulas' variables, the editor's lists and its preview, the handbook's table (V6f), the comments of the shaders'
+  uniforms and the lists of four checks are made from it.  Before: 67 names in the program, 56 of them in the editor, 49 in the handbook,
+  38 and 35 in the two tables of the comments, 33 in the formulas, 18 for a compute stage.
+* **To add one**, give `AudioFeatures` a field for it and add one row `AUDIO_INPUT` or `AUDIO_ARRAY`, anywhere above the rows `FORMULA_INPUT`.
+  Then run `python Tools/audio_inputs.py`: it writes the handbook's table, and with `--check` finds what was forgotten.
+* **The class of speed** says what may follow an input: `CLOCK`, `CYCLE`, `SLOW`, `MEDIUM`, `FAST`, `STEP`.  It was measured where the texts
+  disagreed: the six stereo bands have a time constant of 28 ms (light only), the stereo width and the share of noise reach 90 % after a
+  quarter of a second.  The checks that know fast from slow signals take their names from it now.
+* **Nothing but the table changed at first**: the uniforms' log (`KALEIDO_UNIFORM_LOG`) of 23 scenes and two test pieces, 4500 lines each,
+  the program before against the one with the table.  108 of the 111 columns are the same in every line of every pair of runs.  The other
+  three an export does not repeat by itself either: when the photo's fade begins depends on the loader's thread, and so do the random
+  numbers after it, which roll the direction of the turn (`photoBMix`, `audioFlip`, `audioPhase`).  Each of them is the same in one of
+  the pairs.
+* `audio_inputs.py --check` was tried on eleven ways a list can drift apart (a row the handbook does not have, a number set by hand beside
+  the table, a scene that waits for a name nobody sets ...) and found every one.
+
+**What the table found**
+
+* **A scene's compute stage** was handed 29 names from a list of its own, and whatever else a generator declared stayed 0.
+  `FadeOutDissolution` never dissolved with a song's fade-out, the flock of `StarlingMurmuration` never took fright,
+  `DysonSwarmConstruction` never breathed with the harmony.  `runGenerator()` reads the table now.  Two of the three were not fit to hear it
+  as they stood: the particles' turn was a growing clock times the fade (twenty turns after two minutes) and is bounded now; the fright
+  followed the onset and the bar's phase and would have hopped, it follows the slow values of the drop and the treble.
+* **Two scenes waited for a name that nobody sets**: `Planet4D` and `SineTunnel` read `audioRotPhase`, and the music's share of their turn
+  stayed 0.  They read `audioPhase` now.
+* **Two shapes on a fast value**: `SpectralOrb` and `SpectralTorus` leaned with the difference of the stereo bands.  They lean with the
+  sound's balance and the slow bands.  The stereo bands were on no list of `Tools/check_hull_audio.py`.
+* `audioSectionAge` starts over at every change of section.  It counted as a clock; it is a cycle.  Only `check_knob_clock.py` goes on
+  taking it for a clock: 28 scenes fade from the look before to the new one by it (80 statements, all read), and the scanner cannot tell the
+  weight of a fade from a factor.
+* 20 inputs are new to the formulas (`rolloff`, `spread`, `pitch`, `harmChange`, `roughness`, `sharpness`, `stereo`, `stereoBal`,
+  `melodyPitch`, `phrasePos`, `phraseLeft`, `dropSlow` ...).  The editor offers them, and its preview feeds every number.  A formula named
+  like a number of the table takes its place now in every case; the program used to write 32 of them over it (no preset has such a formula).
+
+**Finished tools**
+
+* 60 files with 7117 lines are gone from `Tools/`; the history keeps them.  Each was read, and the 52 patches were run once more on a
+  throw-away copy: 46 stop at a text that is no longer there, twelve of them only after they have written into a source; four run through
+  and would overwrite later work; two change nothing.  The other eight have successors or nothing left to do: the catalogue and the
+  transitions recorded from a live window (35 seconds a scene; today on the frame clock), the move of the camera rigs, the first
+  `FxChain.glsl`.
+* What stays: every generator, check, measuring tool and baseline writer, and the five documented writers of code blocks
+  (`patch_voices.py`, `patch_env3d.py`, `patch_relief3d.py`, `patch_shadow3d.py`, `patch_shaft3d.py`).
+* **Five generators of the chain scenes are behind their scenes**, which were improved by hand later: `make_chains.py` (12 sources),
+  `make_chains3d.py` (5), `make_chainslice3d.py` (1); `make_chainlab3d.py` and `make_chainlabtunnel.py` stop at an assertion.  Their
+  descriptions say so.
+
+**Seen, not touched**
+
+* `check_hull_audio.py` looks at vertex stages only, and only at a stage's own variables.  A search that also follows compute stages and the
+  arguments of helper functions finds 48 more statements in 25 compute stages that place a vertex by a fast value (18 of them stay after the
+  removal), and 16 in 13 other stages, most of them on purpose (an oscilloscope's line, the fireworks).  All slow values reach a compute
+  stage now, so the way of 03.12. is open for them.
+* `check_schedule.py` does not say when the loader left scenes out because their model is not there.  In a copy without `Models/` it ran
+  without the ships, not one journey in twenty plans, and was green.  It belongs in a tree that has the models.
+* Counting the medium and the cyclic inputs among the fast ones in `shake_scan.py` brings 13 more findings: eleven use the phrase's position
+  as the position it is, two the spectrum's upper edge for a colour and a decay.  Not taken over.
+
+## 26.12.2026 (136): a scene in the mirrors -- what turns in the kaleidoscope may be alive
+
+Seventeen of the elaborated kaleidoscopes (KaleidoBrilliant, KaleidoLongTube, KaleidoSphereInterior, ...) fold a photo.  The
+chips move because the mirrors do; in the photo itself nothing ever happens.  Since 26.12.2026 about every second visit
+of such a scene holds another scene instead of the photo: a lantern festival, a lava lamp, an aurora, a street of neon
+signs, folded into the star and still going on in every facet.
+
+**How.** `LiveChamber` (Source/LiveChamber.h/.cpp) draws the guest into a square texture of 1024 texels with mipmaps and
+the mirrored wrap of a photo, and `RenderPipeline::bindPhotos( texture )` puts it where the host looks for the photo and
+for the second photo.  No scene knows of it: a host asks for `tex0` as ever.
+
+* **Who may be a guest.**  Measured, not chosen by name: `Tools/chamber_guests.py` looks at three catalogue pictures of
+  every scene and takes those whose tiles have crisp edges, contrast and light all over the picture (a scene with one
+  small object on black leaves most facets empty, a soft one gives mush).  The list is `Engine/chamber_guests.tsv`, 1,568
+  of 2,427 scenes.  On top of it `canEnter()` keeps out what needs passes of its own (shadows, fluids, simulations, baked
+  states) and what costs more than 1.5 ms.
+* **3D scenes** draw into a fourfold multisampled target with a depth buffer of its own, which is then resolved.
+* **When.**  The guest is chosen as soon as the host is the NEXT scene, so that a model has its minutes to load; if it is
+  not there when the fade begins, the photo stays.  A guest never changes while its host is on screen.
+* **Pace.**  Mirrors and guest both move, and their motions add up on the screen.  A guest runs at half its pace
+  (`EffectShader::setPace()`), which moves the origins of its four clocks and so never makes it jump.
+* **Nothing in it sets a size.**  A host measures its photo in every frame: how coarse it is decides how large a piece of it
+  goes into the chamber, and how even it is how strongly its light is modelled.  A photo keeps still; the lamps of a running
+  scene pass over the measuring places, and the whole pattern changed from one frame to the next, 50 times in four
+  minutes (none with photos).  With `photoLives` = 1 a picture counts as one in the middle: one such change is left, a
+  small one.  KaleidoFiligree, which draws the photo's light as contour lines, keeps its photos.
+* **It comes out.**  In four of ten cases the guest is the next scene of the show: the mirrors go, and what was in them
+  stands there whole, going on where it was, while its pace comes up to the full one over seconds.  In the rest the guest
+  is often the scene that just left, so that one sees it again broken into a star.  Both keep the show's rules (no scene
+  twice, the spectacle's reserve): the scheduler has the last word through two callbacks.
+
+**Settings.**  `liveChamber` in the ini is the share of the visits (0 none .. 1 all, 0.5 as delivered);
+`KALEIDO_LIVE_CHAMBER=<share>` or `=<scene>` for one run.  A video or Spout picture in place of the photos goes before it.
+`CHAMBER <host> holds <guest>` in the log tells what was shown.
+
+**What was tried and thrown away.**  Choosing guests by how much of the picture they fill: the lanterns, the best of all,
+fill a tenth.  Guests at full pace: seven of eight looked hectic.  A guest that only shows its photo (labs): two folds on
+top of each other, mush.
+
+## 26.12.2026 (137): a piece heard before -- the show knows what comes
+
+The analyser hears a drop when it falls and a new part when it has begun, and the director can only answer.  But most
+music is heard more than once.  `SongMemory` (Source/SongMemory.h/.cpp) keeps a sketch of every piece of at least 100 s:
+two numbers of spectrum shape and of harmony per band and pitch class every half second, 29 bytes, 6 kB a minute, and
+where it turned.  Neither sound nor name is kept; from the sketch no music can be made again.
+
+**Knowing it again.**  Each half second is compared with every half second of every sketch, and the likeness is added up
+along the diagonals with a memory of 30 s (a piece that goes on in step stays on its diagonal).  The best piece must reach
+0.54 and lead every other by 0.14.  Where in the piece we are is told apart from which piece it is: music that repeats
+itself is known long before its place is (`AudioFeatures::pieceKnown` 0.5, then 1).
+
+Measured on 21 pieces (7 songs, 14 generated ones of eight genres, three of a kind each), heard the second time from
+47 s on, 9 dB quieter and through a 64 kbit codec, everything in one memory:
+
+| | |
+|---|---|
+| right piece after 8 s | 21 of 21 |
+| known, over the whole hearing | 96 % |
+| its place known | 69 % |
+| wrong place held for sure | 0.00 % |
+| a piece that is NOT in the memory taken for one that is | 0.0 % (3.0 % with a lead of 0.10) |
+
+The program itself, 16 of them: every one known again, nine of twelve drops foretold five seconds ahead to within 0.4 s;
+the three others had not been heard as drops the first time.
+
+**Turning points** are found in hindsight, when the piece is over: where 16 s before and 16 s after differ most
+(Foote's checkerboard along the diagonal), the strongest one in each 35 s, and the drops that were heard.
+
+**What the director does with it** (`SceneScheduler`, only where the place is known):
+
+* **Drop:** the scene's arc is bent so that its climax falls on the drop, and the spectacle's reserve is taken for it,
+  4 to 40 s ahead; the guess from the build-up and the phrase is left alone then.
+* **Turn:** a scene whose time is over waits up to 12 s for a turning point, one that has had half its time goes with it.
+  With a beat the fade ends on it, in calm music it is half done there.  The live detector's findings are not answered a
+  second time, except for a part that returns.
+* An unknown piece, a piece whose place is not sure and every export behave exactly as before.
+
+Planned over half an hour of one song that goes round (`--schedule`): of Electronic's 42 changes 10 fall on a known
+turning point, where 11 of 58 had followed the live detector, late by its nature; of Ambient's 39 it is 6 (8 of 44).  A
+scene stays as long as it was given, 1.1 s over it in the middle (0.6 s for an unknown piece).
+
+**One sketch per piece.**  A piece taken for a known one through half its time is that one and only counts up; between a
+seventh and a half it is left alone.  Two sketches of one song would stand in each other's way for ever, since neither
+could lead the other.
+
+**Settings.**  The sketches lie in `songs/` beside the ini.  `songMemory=false` switches it off; delete the folder and all
+is forgotten.  Exports never read or write it: a video would come out differently each time.
+`KALEIDO_SONG_MEMORY=<folder|0>` goes before all of that, in every program (`PresetEditor --features` prints the columns
+`piece, turn_in, turn_rise, drop_in`).
+
+## 26.12.2026 (138): the hi-hats and the timbre of a drone get a light of their own
+
+Of all the music's voices two were still hard to see (measured on 24.12.2026, section 114): the hi-hats in half of the
+windows, a drone's timbre in hardly any.  Both hung on one thing, the grain that is brighter than its surroundings, and
+many pictures have none.
+
+* **Glints.**  Some three hundred round points stay where they are, each at its own place in its cell, in four groups;
+  each hi-hat lights the next group, like sequins that catch the light in turn.  They multiply the picture's own light, so
+  a black sky has none and a lab keeps its photo's colours.  A group goes out by itself (160 ms), whatever the next does, and a
+  soft hi-hat still glints (its strength goes in by the power of 0.6).
+* **Fine structure.**  The contrast of what is smaller than a twentieth of the height goes up with a hi-hat and, slowly,
+  with a bright timbre in calm music; a dark timbre lets it go soft.  The surroundings are measured at the same share of
+  the picture at every resolution now; at 1080 lines they had been a fourth of that of the measuring at 270.
+* As before a scene gets only what it does not show itself (`MusicLight::Meter`), nothing on the drums under the strict
+  light protection, and everything goes with `musicLight` (0 .. 2).
+
+**Measured.**  The review bench judges a scene by itself and leaves this light off; it is on there now where
+`KALEIDO_MUSIC_LIGHT` is given.  Ten scenes over the drum pattern, the same film with and without: at first a hi-hat between
+two kicks changed the light by more than 3 % on a five-hundredth of the picture (the median), which nobody sees.  The points
+are three times as wide now and five times as bright: one part in fifty, up to one in nine in a scene with much middle grey,
+and one looks at sequins that are out again after a third of a second.  A picture that is nearly black or all of one tone still
+shows little.
+
+The same show with and without it over two drones (two minutes each, 480x270):
+
+| calm music | without | with |
+|---|---|---|
+| the light changes within 2 s of a new chord by | 3.6 % | 10.7 % (by chance 1.0 %) |
+| the panorama found again in the picture | in 1 of 3 windows | in 3 of 3 |
+| the harmony | 1 of 3 | 2 of 3 |
+| the light changes within 2 s of a new timbre by | 0.4 % | 2.3 % (by chance 1.2 %) |
+
+The timbre of a drone is what one still has to look for.
+
+## 26.12.2026 (139): nothing is built in the picture's thread any more
+
+The program compiled the scenes of a preset ahead, one a frame, so that none would be built when it is due.  Measured in
+a live run at 1920x1080 (`KALEIDO_FRAME_LOG=20`, Allround, 170 s) that very thing was the stutter:
+
+| | frames above 20 ms | together | longest |
+|---|---|---|---|
+| first start after an update | 540 | 114 s of the first 141 s | 4.8 s |
+| everyday start | 213 | 38 s of the first 50 s | 2.7 s |
+
+The driver builds in threads of its own, but asking it whether a program is linked waits for it all the same, and a program
+from the driver's cache takes its time as well (a 3D scene 118 ms in the middle).  395 of the 540 were 3D scenes, of which the
+next two minutes show three.
+
+**Now** every program is built by the helper process that builds the labs' worlds (`ShaderForge`), one at a time and below
+the picture's priority, and lies in the program cache on the disk:
+
+* `RenderPipeline::warmAhead()` asks for what is due first (the next scene, the journey's leap, the next effect), then for
+  everything else of the preset: the transitions, the effects, the scenes.  Only what is due is loaded, in a few
+  milliseconds.
+* **A fade waits for its scene** (and its transition).  If the program is not there yet, the scene on screen plays on, as it
+  did for a model that is still loading; 15 s at the most.
+* A scene may be drawn at random at a drop only if its program is there (`setReadyCallback()`).
+* Reading a scene's constants for the moving numbers (section 117) took up to 60 ms and runs in a thread of its own
+  (`EffectShader::prepareAhead()`).
+* Scenes with a geometry of their own go the same way (vertex, tessellation, geometry stage).
+* A chain lab runs its chain in passes, up to 120 small programs (`Engine/ChainPass`).  They are asked for as soon as the lab
+  is the next scene (`EffectShader::partsAhead()`): the fade waits for the few any world needs, the rest follows.
+  From the disk they are loaded one every 50 ms (`ChainPasses::loadNext()`), and a new act waits until its own are.
+* A guest for a kaleidoscope (136) is picked from all scenes whose program lies on the disk, and loaded when it is picked.
+* All that touches the disk -- reading the sources, their key, the files for the helper -- runs in one thread below the
+  picture's priority (`aheadThread()`): on a machine with a virus scanner a file just written costs whoever opens it first
+  10 to 30 ms.
+* The title of a new song is drawn in a thread of its own (`RenderPipeline::showTitle()`): its soft halo draws the text 25
+  times over, and the picture stood still for 0.3 to 0.7 s.
+* An export, a comparison run and a machine without the helper keep the old way: an export's frames may take their time.
+  `KALEIDO_NO_BUILD_AHEAD=1` switches back to it for a comparison.
+
+The same live run now (all presets and models installed, nothing else on the machine):
+
+| | frames above 20 ms | together | longest |
+|---|---|---|---|
+| first start after an update | 18 | 2.7 s | 1.7 s |
+| everyday start | 7 | 0.2 s | 0.06 s |
+
+The longest of the first start is the very first frame, before anything is to be seen: it builds the engine's own passes.
+What is left of the first start is one frame of 0.4 s when a lab draws a new way of cutting the picture up for the first
+time: the driver translates a program for the card at its first draw, whoever built it.
+
+The program cache on the disk may grow to 800 MB now (300 before); it takes about 25 KB a program.
+
+## 26.12.2026 (140): kaleidoscopes that nobody can build
+
+All kaleidoscopes so far could stand on a table: flat or round mirrors, three at most, in the space we live in.  A
+program is not bound to that.  What stays is what makes a kaleidoscope: every edge of the picture lies on a mirror,
+every mirror is an exact one, the photo in the chamber is sharp, and the motion is calm.
+
+| scene | what is impossible about it |
+|---|---|
+| KaleidoFourthDimension | The mirrors stand in four dimensions: the group of the 600-cell (sixty mirrors, 14,400 images).  The picture is a flat cut through the four-dimensional sphere which turns slowly, so stars well up, part and melt. |
+| KaleidoNeverTwice | Stars of ten, eight or twelve everywhere and no period.  Points of a four-dimensional lattice that lie near a slanting cut are the stars' middles. |
+| KaleidoAlchemy | Mirrors that change the matter: photo, stained glass, copperplate engraving, threads of gold, star dust. |
+| KaleidoMirrorDoors | Behind every star stands another running scene, and the flight leads through the star into it, without an end. |
+| KaleidoLateMirrors | Every reflection shows the chamber a little later than the one before: a motion in the middle runs outwards as a wave. |
+| KaleidoFreeMirrors | Mirrors of any curve: ellipses and hyperbolas round two points, or lines that bend slowly, always exact because the field is conformal. |
+| KaleidoThreeColours | Red, green and blue light meet different numbers of mirrors: n, 2n and 3n petals, one common star.  Garish with some photos, so it runs in Psychedelic, Psytrance and Kaleidoscopes only (`Tools/scene_limits.tsv`). |
+| KaleidoTurningStars | Every star turns in itself, its neighbours the other way, and all borders stay joined. |
+
+**Folding in four dimensions.**  A place on the sphere is reflected at the four walls of the group's chamber until it lies
+inside.  The two steps to the neighbouring pixels are reflected with it, so the photo is filtered right (`textureGrad`)
+and the lines are as wide as they should be.  The farthest image of the 600-cell needs sixty reflections, fifteen rounds
+over the four walls; with nine rounds the far half of the picture was a smear.  The groups of the 24-cell and of
+the simplex (1,152 and 120 images) were thrown out: their panes are so large that the photo lies in them as streaks.
+
+**A field without a period, and every border a mirror.**  The first draft let the cut move across the lattice, so stars
+closed and opened; while they did, their borders were no mirrors, and triangles lay across the stars.  Now the cut
+only glides along itself, and the windows (0.75, 0.75 and 0.85 of the lattice's edge) are chosen by measurement: with
+them the line between any two neighbouring stars runs along a mirror axis of both, for all three crystals.  Eighty-one
+candidates round the rounded lattice point always hold the nearest star (9,000 places compared with 2,401).
+
+**Two guests and a past.**  `LiveChamber` (136) can now hold two running scenes in one kaleidoscope: `wantsTwo()`, the
+second one takes the second photo's place.  And it can keep what the guest looked like: `wantsPast()`, ten pictures a second
+of 512 texels with mipmaps, seven seconds of them, as the layers of `texPast`; `pastAt` tells how they lie there.
+A scene source that calls `mirrorPast()` gets both uniforms from gen.py.  With a still photo there is no past to show, and the
+late mirrors wander over the photo instead: each a little behind on the same way.
+
+## 26.12.2026 (141): the 3D chain lab without crumbs
+
+Found in the check of an installed show: a minute and a half of the 3D lab as an even carpet of crumbs.  Films of whole
+visits (fifty seconds each, ten minutes, two pieces of music) showed that it was no single mixture: about half of the worlds the
+lab let pass looked like that.
+
+- **The choice of worlds.**  `Engine/chain3d_worlds.tsv` took a world's haze and its crumbs (`bump`, the share of neighbour
+  pixels between which the surface turns away) with the same weight.  Haze is depth, up to a point; crumbs are not.  They
+  count two and a half times now, so a surface may turn between one pair of neighbours in six at most.  All classes of all three
+  stages still come.
+- **Mended in up to three steps.**  A poor roll had one of its three stages moved, and where no single one made it good it
+  stayed as it was: fifty seconds of grain round a hyperbolic honeycomb.  Now the best single step is taken and then the next
+  one.  A walk that finds only poor worlds in a dozen draws takes the best of them, not the last.
+- **The pieces.**  On bodies that are cut up already small pieces of the photo were crumbs as well: the flight takes the large
+  ones of every class (the slice lab, whose cut is one plane, keeps all).
+- **The light.**  A dark photo is lifted 2.6 times at most instead of 1.8, and the depth is a little lighter (0.12 instead of 0.08
+  of the photo's own mean colour); the same in the five single 3D chain scenes.
+
+The same ten minutes before and after: the share of the picture's contrast that is smaller than eight pixels fell from 0.42 to
+0.34, the mean light rose from 0.19 to 0.23, and the large shapes are there to see.
+
+**The overlay's reason.**  The scene plan called a change of the overlay `music-calm` that a loaded model had caused: a
+musical trigger that came too early for itself (before 20 s) hung on it.  It is called `model` or `labs` now.
+
+**The preset editor** gives `texPast` a texture unit of its own; on unit 0 it would have shared one with a photo.
+
+## 26.12.2026 (142): the long route -- half an hour with one freighter
+
+Once in some hours of show one freighter is followed from the berth she leaves to a foreign harbour and back, for about
+half an hour.  She is a civil, unarmed carrier of cargo drums, the *Ottoline Dray*: a bow drum with ops decks and a
+docking probe, a crew ring that turns for weight, a bare spine with 48 drums in eight open bays round it, six large
+jump vanes and a six-sided drive block.  Everything in her story is a cargo ship, a tug, a dock, a station, a passage or
+cargo.  Name, hull and places are this project's own.
+
+### The ten scenes
+
+| # | Scene | What one sees | What the music does (light only) |
+|---|---|---|---|
+| 1 | BerthParting | six hoses come loose, four mooring claws swing back, a gap opens between bow and seal | floodlights, windows, drums' lamps by bay |
+| 2 | LongTow | four harbour tugs draw her out on lit lines, past the watcher: tugs, lines, bow, hull | each line one band, each bay one band |
+| 3 | RingCorridor | a walk round the crew ring on a floor that climbs; late on the lamps turn amber: the jump is called | the ceiling's lamps, bay by bay |
+| 4 | VaneUnfolding | the six vanes open like a flower, then light climbs in them | the vanes' cells |
+| 5 | ThreadTheDark | the leap: the stars draw into one point, the point runs out into a thread, she hangs on it like a bead | the light that runs along the thread |
+| 6 | BetweenStars | nowhere: a bend on which she meets herself, five times, each fainter | the bays; the folds behind |
+| 7 | RingWaking | from the turning ring's own rim: the decks light one after another while the universe wheels | every section one band |
+| 8 | TumblingHarbour | a station two kilometres long that turns end over end, its docks standing still on the axis | the towns' windows |
+| 9 | CanStream | unloading: one drum every five seconds, pushed by sleds between the rails into a lit hold | drums' lamps, the hold's light |
+| 10 | EmptyRibs | home, through the frame that held the cargo; one star ahead is the beacon | every bay's lamps |
+
+Each has three entries (viewP 0..2: three places for the camera).  Between them stand, as many as the time asks for, five
+entries of hers in older scenes (HullFlight, ShipFlyby, JumpArrival, DarkMass, RingPlaneCrossing) and scenes that show no
+ship (`depart:*`, `way:*`, `arrive:*`: docks, a cabin, a chart room, a lantern feast).
+
+### How it is planned (Source/VoyagePlanner.h)
+
+* The attribute `route` of an entry: `route="4:Ship"` is the fourth of her own scenes, `route="5@0.55:Ship"` with the
+  progress at which its event happens, `route="far:Ship"` one of hers that may stand between them.  It is a namespace of its own: no
+  other journey uses these entries, and she takes no other ship's place in the stories.
+* The plan has eighteen places (longPlan()).  Eight of her ten scenes must fit now -- the leap among them --, otherwise the
+  route waits.  How many places between them are filled follows from the pace the show has had so far (its clock over the
+  scenes shown): together they are to make thirty minutes.
+* It comes in place of the next journey the dice begin, once it is due: 25 minutes after the start of the very first show, later
+  `longRoute` hours after the last one (ini, default 4; 0: never; `KALEIDO_LONG_ROUTE` for one run).  The show since the
+  last one is remembered with the ships' stories (`[stories]`, item `LongRoute:minutes`).  One that is left before its first
+  leap counts as none and comes again after 25 minutes.
+* Every scene of the route stands at least four fifths of its share of the half hour, 80 to 100 seconds (longStay()): the
+  solo is no shorter, and what the music asks for before that is let go.  Without it, music that turns every half minute
+  ended the tale in eleven minutes.  From then on the music has the same say as on every journey: it decides when the next
+  scene comes.  A drop goes to a leap (scene 5 or the arrival after it) that lies at most three scenes ahead; from the berth it
+  would throw away a third of the route, so there it changes nothing.
+* It exists in SpaceAmbient, Cinematic, Ambient, Noir, Allround and Komplett.  The driving presets have some of the scenes singly
+  and no route.
+* Checked by the self test (`the long route`) and by Tools/check_schedule.py (rule "route").
+
+### Slow, even, never still (after the first film, 26.12.2026)
+
+The user watched the film of the whole route.  What turns was "super"; what travelled was not: it crept, hurried, then hung
+still for seconds; a ship stopped in its pass and swung about a point at its stern; the tugs seemed to lie; a bright band
+lay across the first landing field; the way round the ring flickered at some edges.  None of it was meant.
+
+* **The scene's progress runs evenly from its first frame to its last.**  `sceneProgress` began with the solo's length rolled
+  from the preset, was bent to the real one when the fade in was over, and stood at 1 for the whole fade out -- and most
+  cameras travel with it.  Now the scheduler plans the solo when the fade in begins (`soloOf()`), tells the scene
+  (`setStayIn( secs, fade )`), and the solo ends at the share of the way that leaves the rest to the fade out.  This holds
+  for all 96 scenes with a progress, not only for ships.
+* **The film had a fault of its own**: a hidden test preset in the working folder (`ZZMesh.xml`, never packaged) switched the
+  review walk's fixed span of 25 seconds on for every preset, because all of them are parsed at the start and the span is one
+  static value.  Whatever ran on the progress was through after 25 seconds and stood.  The scheduler that runs publishes the
+  span on every tick now (`publishReview()`).
+* **A scene that tells something tells it** (`tells()`: it runs on its progress and is no lab).  Over a drone a solo is divided by
+  a timing scale of about 0.3: a pass of 90 seconds was planned for 300, and the next section of the music ended it after 80 --
+  the ship had hardly come into the picture, a docking ended before she lay alongside.  Such a scene is no longer
+  stretched (`timingOf()`), and in calm music what asks for a change before four fifths of its time is let go.
+* **No predicted drop bends the progress of a scene with a model**, save the six in which something is made (`progressBuilds()`:
+  put together, poured, launched).  There the progress is the way of a ship or of the eye: a freighter would
+  race through the picture to be out in time for the drop, and hang at the edge when none came.
+* **BerthParting, LongTow, JumpArrival, RingCorridor go by the scene's own clock** at one pace, for as long as somebody looks:
+  she gathers way over half a minute and slides out at 1.6 metres a second; the tow comes past at 9; the watcher of the arrival
+  goes round her once in some twenty minutes (it swung to and fro on a sine, and hung at every turn); the walk is 0.8 metres a
+  second (1.2 before).  The arrival's three dumps are light now, and the speed runs out in one even curve.
+* **RainPort's ships take their time**: one lifts off and one comes down over the whole of the scene; both were done after 40 seconds,
+  and the field lay empty.
+* **ShipFlyby's side is a roll of its own** (`dirP`).  It was made of `hueP`, which follows the music's key: a change of key swung the
+  whole ship round where it was.  The crew ring turns there too, in the 17 entries whose ship has one; the place of each ring comes
+  from the yard's own plan (`crew_ring()`).  Twelve entries of StarshipPlanetaryOrbit had the ring of another ship -- a slice of the
+  hull turned instead --, or none; repaired.
+* **Between two scenes of a journey only fades by light, focus, depth and mist** (`suitsJourney()`, 26 of the transitions): no
+  cells, stripes, tiles, flying parts, round windows or grain, and no shatter on a drop.  The long route has a list of its own, which the rule must ask too.
+* **An overlay that moves the picture leaves as soon as a model comes on.**  The rule stood, but the overlay is rolled a cycle
+  ahead and stays over changes of the scene: FxPlaneFlight had folded RainPort's wet field along a band.  Over the long route
+  only light and air lie (`isLightFx()`), and no mirrors.
+* **The passage's bays are cut on the mitre.**  Each was five centimetres too long, so that its walls lay in the place of the next
+  one's and flickered through them: 30 square metres in the file, now 0.4, all of it behind ribs.
+
+### The models (Tools/shipyard/route.py)
+
+Seven files, all with a fixed scale (Craft.frame), so the scenes know every place by heart:
+
+* `HaulerOttolineDray`, `HaulerOttolineDrayEmpty` (1600 m to a unit).  The scenes move her parts by their place alone: the ring
+  (crewRing), the vanes (vaneFold: everything beyond 81 m behind z = -463), the drums (drumOf: within 32 m of one of 48
+  axes).  Whoever changes the hull keeps other parts out of these regions.
+* `BerthLantryTwentySeven` (420 m), `HoldTolliversTurn` (640 m), `TugCorrieBell` (120 m): what moves lies 1000 m beside
+  the rest, piece after piece, and is fetched by the vertex stage: claws, hoses (100 m of hose that the scene bends along a
+  curve), her bow once more in finer detail; cranes and 48 sleds; the tow line.
+* `PassageOttolineDray` (100 m): 40 degrees of the ring's inside, in metres round its axis; drawn three times.
+* `StationTolliversTurn` (2600 m): the docks (|z| > 105 m within 420 m of the axis) do not turn.
+
+### Numbers
+
+* Planned shows (Tools/check_schedule.py, 14 h of silence and 7 h of the structure track, no violations): the first route
+  after 47 to 109 minutes, then one every four and a half to five and a half hours; 30 to 32 minutes in SpaceAmbient, 36 to 41 in
+  Cinematic, 36 to 38 in Allround.  Over the structure track, which has a drop every minute, 19 to 23 minutes: each drop
+  near a leap takes up to three scenes away.
+* Seven models, 84 MB together, all new names; they need a new model archive before a release
+  (Tools/models_pending.txt).
+* The jump bench (Tools/jump_screen.py, calm audio with every event, all thirty entries, 25 s each): no jump, no step, no
+  flicker, no flat frame.  It found one fault, repaired: a camera 25 m from the crew ring, past which the lit windows
+  flashed.  The ring turns once in forty seconds now in every scene, and no camera stands at its rim.
+* A normal export (300 s of show at 24 pictures a second, 960x540, fresh shader cache) took 49 s and reported nothing.
+* Not measured: the scenes' `gpuMs` (0.60 is an estimate; Tools/sync_scene_measures.py writes the real ones).

@@ -24,7 +24,7 @@
 #define MyAppName "Kaleidoscope Enhanced"
 #define MyAppExeName "Kaleidoscope.exe"
 #define MyAppPublisher "Rene Weller"
-#define MyAppVersion "1.23.0"
+#define MyAppVersion "1.24.0"
 ; Staged package produced by deploy.ps1:
 #define SrcDir "dist\KaleidoscopeVisualizer"
 
@@ -66,15 +66,15 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 german.PacksGroup=Zusatzinhalte (geladen wird nur, was noch fehlt)
 german.PackImages=Bilder: 1.266 lizenzfreie Texturen mit Tiefenkarten (826 MB)
-german.PackShips=3D-Modelle: Raumschiffe, 68 Stück (341 MB)
+german.PackShips=3D-Modelle: Raumschiffe, 75 Stück (379 MB)
 german.PackStations=3D-Modelle: Stationen und Orte, 84 Stück (530 MB)
-german.PackObjects=3D-Modelle: Objekte, 66 Stück (284 MB)
+german.PackObjects=3D-Modelle: Objekte, 94 Stück (360 MB)
 german.PackFailed=Der Download der Zusatzinhalte ist fehlgeschlagen:%n%n%1%n%nDie Installation wird ohne sie fortgesetzt. Sie lassen sich jederzeit im Kaleidoscope-Setup nachladen.
 english.PacksGroup=Extra content (only what is still missing is downloaded)
 english.PackImages=Photos: 1,266 licence-free textures with depth maps (826 MB)
-english.PackShips=3D models: ships, 68 of them (341 MB)
+english.PackShips=3D models: ships, 75 of them (379 MB)
 english.PackStations=3D models: stations and places, 84 of them (530 MB)
-english.PackObjects=3D models: objects, 66 of them (284 MB)
+english.PackObjects=3D models: objects, 94 of them (360 MB)
 english.PackFailed=Downloading the extra content failed:%n%n%1%n%nInstallation continues without it. You can fetch it any time from Kaleidoscope Setup.
 german.ContentTitle=Zusatzinhalte:
 german.ContentAll=alles schon da, nichts zu laden

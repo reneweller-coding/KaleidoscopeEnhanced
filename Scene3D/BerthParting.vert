@@ -160,7 +160,7 @@ void drumLamp( int k, inout float lamp )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    bool  sky = gl_VertexID >= mesh2VertexCount, second = gl_VertexID >= meshVertexCount;
+    bool sky = gl_VertexID >= mesh2VertexCount, second = gl_VertexID >= meshVertexCount;
     // All by the scene's own clock: she gathers way over half a minute and then slides out at one even pace for as long
     // as somebody looks (26.12.2026: on the scene's progress she hurried when it was laid anew and hung still at its
     // end).

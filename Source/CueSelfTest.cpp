@@ -5434,8 +5434,8 @@ void musicLightChecks()
             bright.step( hi, dt, 1.f );
             dark.step( lo, dt, 1.f );
         }
-        check( turns >= 28 && *std::min_element( most, most + 4 ) > 0.1f && step < 0.5f * MusicLight::GlintMost && bright.out().clear > 0.8f
-                   && dark.out().clear < -0.3f && bright.out().glint[0] == 0.f,
+        check( turns >= 28 && *std::min_element( most, most + 4 ) > 0.1f && step < 0.5f * MusicLight::GlintMost
+                   && bright.out().clear > 0.8f && dark.out().clear < -0.3f && bright.out().glint[0] == 0.f,
                "each hi-hat lights the next group of glints; a bright timbre brings the fine structure out",
                std::to_string( turns ) + " turns, step " + std::to_string( step ) + ", clear "
                    + std::to_string( bright.out().clear ) + " / " + std::to_string( dark.out().clear ) );

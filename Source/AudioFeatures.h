@@ -459,8 +459,8 @@ struct AudioFeatures
      **/
     bool sectionKnown = false;
 
-    /** What a piece heard before will do (SongMemory.h): 0 an unknown piece, 0.5 a known one whose place is not sure (it
-     * repeats itself), 1 known, and where we are in it. */
+    /** What a piece heard before will do (SongMemory.h): 0 an unknown piece, 0.5 a known one whose place is not sure
+     * (it repeats itself), 1 known, and where we are in it. */
     float pieceKnown = 0.f;
     float turnIn = -1.f;  ///< Seconds to its next turning point (a part, a drop); -1: nothing known.
     float turnRise = 0.f; ///< How much louder it goes on from there, dB.
