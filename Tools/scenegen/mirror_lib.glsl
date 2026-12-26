@@ -439,19 +439,22 @@ vec3 mirrorMean() { return mirrorTap(vec2(0.5), 10.0); }
  **/
 float mirrorLight(vec2 p, float l) { return dot(mirrorTap(p, l), vec3(0.299, 0.587, 0.114)); }
 
+uniform float photoLives;     ///< 1: the photo is a running picture (a scene in the chamber, a video), else 0.
 float gMirrorFine = 0.0;      ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
 float gMirrorEven = 0.0;      ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9: mirrorGrain() for mirrorForm().
 
 /**  How coarse the photo's pattern is, as a factor for the size of a piece cut out of it.  A watercolour has one cloud where a
  * heap of splinters has forty: the same chamber would show nothing of the one and noise of the other.  Six places tell: how
  * much of the photo's contrast is left when it is blurred to eight by eight fields.  Sets gMirrorFine for mirrorWiden() and
- * gMirrorEven for mirrorForm().
+ * gMirrorEven for mirrorForm().  A running picture is taken for one in the middle: its lights pass over the six places, and the
+ * pieces would jump in size (26.12.2026).
  *
  * @return
  *   Below 1 for a photo of many small things, 1 for one in the middle, above 1 for one of few broad masses.
  **/
 float mirrorGrain()
 {
+    if (photoLives > 0.5) { gMirrorFine = 0.5; gMirrorEven = 0.0; return 1.0; }
     float all = mirrorLight(vec2(0.5), 10.0), broad = 0.0, fine = 0.002;
     for (int i = 1; i < 7; ++i) {
         vec2 p = fract(0.5 + float(i) * vec2(0.7548777, 0.5698403));
@@ -534,7 +537,8 @@ vec3 mirrorHill(vec2 p, float l)
  * The size must not twitch when the chamber passes over a star or a line, so it follows the mean over a stretch of the way:
  * seven places from one radian of the wandering behind the chamber to one ahead of it, each seen only in broad fields.  What
  * lies in a place counts by its light and its drawing; the fine drawing counts for the photo as a whole (gMirrorFine, which
- * does not change on the way), for a heap of splinters looks plain in broad fields and is not.
+ * does not change on the way), for a heap of splinters looks plain in broad fields and is not.  A running picture gets a middle
+ * size: a lamp that passes in it must not pump the chamber.
  *
  * @param k  The chamber's radius on the photo (mirrorPiece(), which has to come first). (in)
  * @param w  The wandering's two phases, as for mirrorChamber(). (in)
@@ -544,6 +548,7 @@ vec3 mirrorHill(vec2 p, float l)
  **/
 float mirrorWiden(float k, vec2 w)
 {
+    if (photoLives > 0.5) return min(1.3 * k, 0.485);
     float all = max(mirrorLight(vec2(0.5), 10.0), 0.02), much = 0.0;
     for (int i = 0; i < 7; ++i) {
         float s = 0.3333333 * float(i) - 1.0, a = 2.3999632 * float(i);

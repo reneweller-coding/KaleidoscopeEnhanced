@@ -69,11 +69,11 @@ uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .
 uniform float audioBuildUp;          ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;         ///< Position within the current bar, 0..1.
 
-uniform float     seedP;      ///< Seed knob: which worlds.
-uniform float     paceP;      ///< Pace knob: the pace of the flight.
-uniform float     sunP;       ///< Sun knob: where the sun stands: from before the eye, thin crescents, to behind it.
+uniform float     seedP;      ///< Seed knob: which worlds, 0..1.
+uniform float     paceP;      ///< Pace knob: the pace of the flight, 0..1.
+uniform float     sunP; ///< Sun knob: where the sun stands: from before the eye, thin crescents, to behind it, 0..0.8.
 uniform float     pieceP;     ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float     airP;       ///< Air knob: the air.
+uniform float     airP;       ///< Air knob: the air, 0..1.
 uniform float     bandP;      ///< Band knob, 0..1.
 uniform float     hueP;       ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 uniform sampler2D texPhotoB0; ///< The second photo, slot 0: the photo shown before the current one (unit 38).
@@ -281,6 +281,7 @@ vec3 mirrorCorner( float p, int i )
     return i == 0 ? vec3( 0.0, 0.0, 1.0 ) : normalize( i == 1 ? vec3( 0.0, s, c ) : vec3( s, 0.0, 0.5 ) );
 }
 
+uniform float photoLives;        ///< 1: the photo is a running picture (a scene in the chamber, a video), else 0.
 float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
 float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
                          ///< mirrorGrain() for mirrorForm().

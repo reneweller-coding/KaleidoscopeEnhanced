@@ -81,6 +81,7 @@
 #include "glwidget.h"
 #include "ScheduleSim.h"
 #include "SettingsFile.h"
+#include "SongMemory.h"
 #include "EffectShader.h"
 #include "ChainSource.h"
 #include "CueReceiver.h"
@@ -781,6 +782,13 @@ int main( int argc, char *argv[] )
         // scene came the earlier the slower the start, and a song exported twice gave two videos.
         EngineClock::startVirtual();
     }
+
+    // The pieces heard are known again (SongMemory): their sketches lie beside the settings (ini songMemory=false: none).
+    // Not in an export, which would be another video each time.
+    if ( !VideoExport::requested()
+         && QSettings( SettingsFile::path(), QSettings::IniFormat ).value( "songMemory", true ).toBool() )
+        SongMemory::setFolder(
+            ( QFileInfo( SettingsFile::path() ).absolutePath() + QStringLiteral( "/songs" ) ).toUtf8().toStdString() );
 
     // Kiosk logging: send stderr (shader status, device reconnects, errors) to a
     // file so an unattended installation stays diagnosable.  Keep one previous

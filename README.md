@@ -50,6 +50,8 @@ used as a shadow puppet, and a kaleidoscope that looks into another.*
 - The music plays the scenes like an instrument: kick, snare, hi-hat, tune, bass,
   chords and the layers of a drone each move something of their own in nearly
   every scene — see [The music plays the scene's numbers](#the-music-plays-the-scenes-numbers).
+- It knows a piece again that it has heard before, and is ready for its drops and
+  turns — see [Pieces heard before](#pieces-heard-before).
 - A photo library and 157 3D models it can fetch and install for you — see
   [Extra content](#extra-content-photos-and-3d-models).
 - Synced lyrics, artist photos and the official music video can play alongside
@@ -636,6 +638,19 @@ once five scenes have passed since the last (`0`: none), `labJourneys=false` in 
 journeys off everywhere, `KALEIDO_LAB_JOURNEYS=<0..1>` decides for one run.
 Details: docs/engine-internals.md, section "One photo through several labs".
 
+### A scene in the kaleidoscope
+
+Every second visit of the elaborate kaleidoscopes (KaleidoBrilliant,
+KaleidoLongTube, KaleidoSphereInterior and fourteen more) holds a running scene
+instead of a photo: a lantern festival, a lava lamp, an aurora, folded into the
+star and still going on in every facet. Sometimes the mirrors then go, and the
+scene stands there whole; sometimes it was the scene before.
+
+`liveChamber=<0..1>` in `kaleidoscope_settings.ini` is the share of the visits
+(default 0.5, 0: only photos), `KALEIDO_LIVE_CHAMBER=<share>` or `=<scene>`
+decides for one run. Details: docs/engine-internals.md, section "A scene in the
+mirrors".
+
 ### Reviewing the shader library
 
 When you want to look *at* the shaders rather than enjoy them, play
@@ -844,13 +859,31 @@ each preset's value) and `KALEIDO_DRUM_LIGHT=<factor>` for one run. The raw
 envelopes -- what triggers a scene change or a simulation -- are not touched;
 only what the picture's light follows.
 
+### Pieces heard before
+
+A drop can only be answered when it falls -- unless the piece was heard before.
+The app keeps a small sketch of every piece longer than 100 seconds: the shape of
+its spectrum and its harmony twice a second, and where it turned. Heard again, from
+any place, quieter or through another codec, it is known after some ten seconds to
+two minutes, and the show prepares for what comes: a climax that falls on the drop,
+a change of scene that ends on the turn. A piece it does not know, and one that
+repeats itself so much that the place is not sure, is played as ever.
+
+The sketches lie in the folder `songs` beside `kaleidoscope_settings.ini`, about 6 kB
+a minute. They hold neither sound nor names, no music can be made from them, and they
+never leave the computer. `songMemory=false` in the ini switches it off; deleting the
+folder forgets everything. Video exports do not use it. `KALEIDO_SONG_MEMORY=<folder>`
+(or `0`) decides for one run. Details: docs/engine-internals.md, section "A piece heard
+before".
+
 ### The music's light
 
 On top of what each scene does with the music, the finished picture gets a light of
 its own: the kick from below, the snare on the rim, the hi-hat on the fine bright
-grain -- measured while the scene runs, and only as much as the scene does not show
-itself. In calm music there are no drums to show: there the light leans to the side
-the sound comes from and up or down with the timbre, and a change of harmony sends a
+grain and on small round glints that light up in turn, like sequins -- measured while
+the scene runs, and only as much as the scene does not show itself. In calm music there are no drums to show: there the light leans to the side
+the sound comes from and up or down with the timbre, a bright timbre brings out the
+picture's fine structure and a dark one softens it, and a change of harmony sends a
 soft ring of light across the picture. A tune lifts the light with its high notes, and
 each part of a piece has its own light, which returns when the part does. It is light
 only: nothing moves and no colour changes.

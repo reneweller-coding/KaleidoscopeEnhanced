@@ -38,6 +38,7 @@
 #include "MoodModel.h"
 #include "PhraseFinder.h"
 #include "SectionDetector.h"
+#include "SongMemory.h"
 #include "SoundLayers.h"
 #include "SpectrumAnalysis.h"
 #include "SpeechGate.h"
@@ -83,6 +84,7 @@ struct AudioDevice
  *   SpectrumAnalysis  FFT, 32 bands, onset functions, rolloff, spread, roughness
  *   DrumHits          kick, snare, hat (band groups and DrumSeparator)
  *   SectionDetector   where a section begins, and whether it was heard before
+ *   SongMemory        which piece this is, and what comes in it
  *   HarmonyTracker    chroma, key, mode, harmonic change, the harmony's hue
  *   SpeechGate        music, or somebody talking, or silence
  *   DropDetector      build-up, drop, the DJ's stop
@@ -355,6 +357,7 @@ private:
     SpectrumAnalysis m_spectrum; ///< FFT, 32 bands, onset functions.
     DrumHits         m_hits;     ///< Kick, snare, hat.
     SectionDetector  m_sections; ///< Section changes and their memory.
+    SongMemory       m_songs;    ///< The pieces heard before.
     HarmonyTracker   m_harmony;  ///< Chroma, key, harmonic change.
     SpeechGate       m_gate;     ///< Music or speech.
     DropDetector     m_drops;    ///< Build-up, drop, stop.

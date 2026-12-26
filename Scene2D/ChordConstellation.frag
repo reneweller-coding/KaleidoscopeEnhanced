@@ -56,9 +56,10 @@ uniform float audioPhase;               ///< Rotation phase driven by the music 
 uniform float audioSwell;               ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
-uniform float audioSoundLayerLevel[8];  ///< The layers of the sound: the level of each, 0..1 (0: the place is free).
-uniform float audioSoundLayerBright[8]; ///< Where each layer of the sound lies, 0 dark (55 Hz) .. 1 bright (7 kHz).
-uniform float audioSoundLayerTonal[8];  ///< How tonal each layer of the sound is, 0 noise .. 1 tone.
+uniform float audioSoundLayerLevel[8];  ///< How loud each layer of the sound is in its own range (0: as quiet as it
+                                        ///< gets, or no layer here).
+uniform float audioSoundLayerBright[8]; ///< Where each layer lies: 0 at 55 Hz .. 1 seven octaves above.
+uniform float audioSoundLayerTonal[8];  ///< What each layer is made of: 0 noise .. 1 held tones.
 uniform float audioKick;                ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSnare;               ///< Snare envelope, 0..1.
 uniform float audioHat;                 ///< Hi-hat / cymbal onset envelope, 0..1.
@@ -369,6 +370,7 @@ float mirrorLight( vec2 p, float l )
     return dot( mirrorTap( p, l ), vec3( 0.299, 0.587, 0.114 ) );
 }
 
+uniform float photoLives;        ///< 1: the photo is a running picture (a scene in the chamber, a video), else 0.
 float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
 float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
                          ///< mirrorGrain() for mirrorForm().
@@ -380,10 +382,17 @@ float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light a
  *
  * A watercolour has one cloud where a heap of splinters has forty: the same chamber would show nothing of the one and
  * noise of the other.  Six places tell: how much of the photo's contrast is left when it is blurred to eight by eight
- * fields.  Sets gMirrorFine for mirrorWiden() and gMirrorEven for mirrorForm().
+ * fields.  Sets gMirrorFine for mirrorWiden() and gMirrorEven for mirrorForm().  A running picture is taken for one in
+ * the middle: its lights pass over the six places, and the pieces would jump in size (26.12.2026).
  **/
 float mirrorGrain()
 {
+    if ( photoLives > 0.5 )
+    {
+        gMirrorFine = 0.5;
+        gMirrorEven = 0.0;
+        return 1.0;
+    }
     float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
     for ( int i = 1; i < 7; ++i )
     {
@@ -426,10 +435,13 @@ float mirrorPiece( float s, float k )
  * The size must not twitch when the chamber passes over a star or a line, so it follows the mean over a stretch of the
  * way: seven places from one radian of the wandering behind the chamber to one ahead of it, each seen only in broad
  * fields.  What lies in a place counts by its light and its drawing; the fine drawing counts for the photo as a whole
- * (gMirrorFine, which does not change on the way), for a heap of splinters looks plain in broad fields and is not.
+ * (gMirrorFine, which does not change on the way), for a heap of splinters looks plain in broad fields and is not.  A
+ * running picture gets a middle size: a lamp that passes in it must not pump the chamber.
  **/
 float mirrorWiden( float k, vec2 w )
 {
+    if ( photoLives > 0.5 )
+        return min( 1.3 * k, 0.485 );
     float all = max( mirrorLight( vec2( 0.5 ), 10.0 ), 0.02 ), much = 0.0;
     for ( int i = 0; i < 7; ++i )
     {

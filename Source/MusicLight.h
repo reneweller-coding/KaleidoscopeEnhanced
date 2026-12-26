@@ -13,12 +13,13 @@
  *  the drums moved the picture's brightness by 3 % or more in fewer than half.  Turning all scenes up would blind the
  *  half that answers well.  So the light is added where it lacks:
  *
- *  - **With a beat** the kick lights the picture from below, the snare its rim, the hi-hat the fine bright grain
+ *  - **With a beat** the kick lights the picture from below, the snare its rim, the hi-hat the fine bright grain and,
+ *    since many pictures have none, a quarter of some hundred round glints that stay where they are, like sequins
  *    (Engine/Present.frag).  Each has a Meter: a regression of the picture's brightness on the drum's envelope, from
  *    the picture guard's tiny sample (PresentPass::guardSample()), the scene BEFORE this light.  What the scene does
  *    itself is taken off what is wanted; a scene that answers in full gets nothing.
  *  - **In calm music** (AudioFeatures::calm) the light leans to the side the sound comes from and up or down with the
- *    timbre, and a chord change sends a wide soft ring of light across the picture, from the side of the panorama.
+ *    timbre, a bright timbre brings the fine structure out of the picture and a dark one lets it go soft, and a chord change sends a wide soft ring of light across the picture, from the side of the panorama.
  *
  *  - **The tune** lifts the light with its high notes and lowers it with its low ones.
  *  - **Each part of the piece** (AudioFeatures::sectionId) has its own light -- a darker or a brighter rim, a floor or
@@ -52,6 +53,8 @@ public:
         float kick = 0.f;      ///< The light from below, 0 none.
         float snare = 0.f;     ///< The light of the rim.
         float hat = 0.f;       ///< The light of the fine bright grain.
+        float clear = 0.f;     ///< The contrast of the fine structure: +1 doubles it, below 0 softer.
+        float glint[4] = {};   ///< The four groups of glints: each hi-hat lights the next one.
         float leanX = 0.f;     ///< The lean to the right (negative: left), as the light's change at the edge.
         float leanY = 0.f;     ///< The lean upward.
         float part[3] = {};    ///< The part's light: the rim's, the lean upward's and the contrast's change.
@@ -62,6 +65,10 @@ public:
     static constexpr float WantKick = 0.11f;  ///< The change of the picture's log brightness a full kick should make.
     static constexpr float WantSnare = 0.09f; ///< The same for a full snare.
     static constexpr float WantHat = 0.08f;   ///< The same for a full hi-hat.
+    static constexpr float ClearHat = 0.5f;   ///< Out::clear of a full hi-hat.
+    static constexpr float ClearBright = 0.9f; ///< Out::clear of the brightest timbre in a calm piece ...
+    static constexpr float ClearDark = 0.45f;  ///< ... and, below 0, of its darkest.
+    static constexpr float GlintMost = 1.6f;  ///< What a full hi-hat adds to the light in the middle of a glint.
     static constexpr float LeanMost = 0.14f;  ///< The lean's largest change of the light at the picture's edge.
     static constexpr float TuneMost = 0.10f;  ///< The tune's largest lean.
     static constexpr float PartSecs = 2.5f;   ///< How fast a part's light comes (two stages of it).
@@ -99,12 +106,26 @@ public:
             *hit[i] = strict ? 0.f : strength * beat * m_share[i] * want[i] * drums[i];
         }
 
+        // The glints: each hi-hat lights the next of four groups; each goes out by itself, wherever the next one is.
+        const float hat = strict ? 0.f : beat * m_share[2] * drums[2];
+        if ( hat > m_hatWas + 0.02f && !m_hatUp )
+            m_group = ( m_group + 1 ) % 4;
+        m_hatUp = hat > m_hatWas + 0.002f;
+        m_hatWas = hat;
+        for ( int i = 0; i < 4; ++i )
+        {
+            const float to = i == m_group ? hat : 0.f;
+            m_glint[i] += ( to - m_glint[i] ) * ( 1.f - std::exp( -dt / ( to > m_glint[i] ? 0.02f : 0.12f ) ) );
+            m_out.glint[i] = strength * GlintMost * m_glint[i];
+        }
+
         const float ease = 1.f - std::exp( -dt / 1.2f );
         m_leanX += ( std::clamp( f.stereoBalance / 0.35f, -1.f, 1.f ) - m_leanX ) * ease;
         m_leanY += ( f.centroidLean - m_leanY ) * ease;
         // a beat's panorama is mostly the mix's; it leans at a third
         m_out.leanX = strength * LeanMost * m_leanX * ( 1.f - 0.67f * beat );
         m_out.leanY = strength * ( LeanMost * m_leanY * m_calm + TuneMost * f.melodyLean );
+        m_out.clear = strength * ( m_calm * m_leanY * ( m_leanY > 0.f ? ClearBright : ClearDark ) + ClearHat * hat );
 
         // The part of the piece: a new one rolls a light unlike the last one's, a known one has its own back.
         if ( f.sectionCount != m_part )
@@ -322,5 +343,9 @@ private:
     float m_leanY = 0.f;                                           ///< The lean up and down, -1..1.
     Wave  m_wave[2];                                               ///< The rings.
     float m_sinceWave = 1e6f;                                      ///< Seconds since the last ring started.
+    float m_glint[4] = {};                                         ///< The groups' light, 0..1.
+    float m_hatWas = 0.f;                                          ///< The hi-hat of the last frame.
+    int   m_group = 0;                                             ///< The group the last hi-hat lit.
+    bool  m_hatUp = false;                                         ///< The hi-hat was rising.
     bool  m_chordOn = false;                                       ///< The chord pulse stands above its threshold.
 };

@@ -30,6 +30,7 @@
 #include "PhotoDepth.h"
 #include "SettingsFile.h"
 #include "Strings.h"
+#include "PlaceProbe.h"
 #include "SpoutOut.h"
 #include "SpoutIn.h"
 #include "VideoIn.h"
@@ -130,6 +131,7 @@ float RenderPipeline::M_DrumLight = 1.f;
 float RenderPipeline::M_MusicLight = 1.f;
 bool  RenderPipeline::M_ShipStories = true;
 bool  RenderPipeline::M_LabJourneys = true;
+float RenderPipeline::M_LiveChamber = 0.5f; // running scenes in the kaleidoscopes: every second visit
 
 bool RenderPipeline::hdrBuffers()
 {
@@ -330,6 +332,16 @@ bool RenderPipeline::shipStories()
     return M_ShipStories;
 }
 
+void RenderPipeline::applyLiveChamber()
+{
+    // KALEIDO_LIVE_CHAMBER=<share> for one run, or =<scene>: this one in every kaleidoscope.
+    const QByteArray env = qgetenv( "KALEIDO_LIVE_CHAMBER" );
+    bool             number = false;
+    const float      share = env.toFloat( &number );
+    m_chamber.setShare( env.isEmpty() || !number ? M_LiveChamber : std::clamp( share, 0.f, 1.f ) );
+    m_chamber.setWish( number ? std::string() : env.toStdString() );
+}
+
 float RenderPipeline::labJourneys() const
 {
     return M_LabJourneys || qEnvironmentVariableIsSet( "KALEIDO_LAB_JOURNEYS" ) ? m_labJourneys : 0.f;
@@ -390,6 +402,8 @@ void RenderPipeline::loadSettings()
     M_ShipStories = s.value( "shipStories", M_ShipStories ).toBool();
     // One photo through several labs (LabJourney.h): on unless the ini says off (labJourneys()).
     M_LabJourneys = s.value( "labJourneys", M_LabJourneys ).toBool();
+    // A running scene instead of the photo in a kaleidoscope (LiveChamber.h): so many of its visits, 0: never.
+    M_LiveChamber = clampParam( s.value( "liveChamber", M_LiveChamber ).toFloat(), 0.f, 1.f );
     // The modulation (Modulation.h, docs/engine-internals.md (74)): on unless the ini or KALEIDO_MOD=0 says off;
     // KALEIDO_MOD=<amount> scales it for a test run.  Never in a frozen comparison run (a picture against a picture).
     EffectShader::M_ModOn = s.value( "modulation", true ).toBool();
@@ -587,6 +601,7 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "musicLight", M_MusicLight },
         { "shipStories", M_ShipStories },
         { "labJourneys", M_LabJourneys },
+        { "liveChamber", M_LiveChamber },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
         { "musicPlay", EffectShader::M_MusicPlay },
@@ -839,6 +854,13 @@ void RenderPipeline::start( int width, int height )
     { return tasteFor( f ); } );
     m_scheduler.setBannedCallback( [this]( const char *f )
     { return isBanned( f ); } );
+    // A scene in a kaleidoscope's chamber runs on when it leaves the screen, and may come out as the next (LiveChamber).
+    m_scheduler.setKeepCallback( [this]( unsigned int i )
+    { return m_chamber.holds( i ); } );
+    m_scheduler.setUnveilCallback( [this]( unsigned int i )
+    { return m_chamber.unveils( i ); } );
+    m_chamber.reset();
+    applyLiveChamber();
     // Ready to be cut to: the program is built, or waits in the cache (a drop picks only those).
     m_scheduler.setReadyCallback( [this]( unsigned int i )
     {
@@ -1111,6 +1133,7 @@ void RenderPipeline::cleanTextures()
     glDeleteFramebuffers( 2, m_photoBFbo );
     m_photoBTex[0] = m_photoBTex[1] = m_photoBFbo[0] = m_photoBFbo[1] = 0;
     m_endless.release();
+    m_chamber.release();
     // Zeroed so this is idempotent. A name that has been deleted can be
     // REISSUED by the driver to the next glGen*, and deleting it a second
     // time would then destroy a live object belonging to someone else.
@@ -2622,7 +2645,8 @@ void RenderPipeline::trimProgramResidency()
     // One built while the modulation was switched off is built again before it is shown next.
     for ( size_t i = 0; i < m_effectTextures.size(); ++i )
         if ( m_effectTextures[i]->outdated() && programBudgeted( m_effectTextures[i] )
-             && i != static_cast<size_t>( act ) && i != static_cast<size_t>( nxt ) )
+             && i != static_cast<size_t>( act ) && i != static_cast<size_t>( nxt )
+             && !m_chamber.holds( static_cast<unsigned int>( i ) ) )
         {
             m_effectTextures[i]->cleanShaderPrograms();
             m_progLastUse.remove( m_effectTextures[i] );
@@ -2645,7 +2669,7 @@ void RenderPipeline::trimProgramResidency()
         {
             EffectShader *s = m_effectTextures[i];
             if ( !s->isCompiled() || !programBudgeted( s ) || i == static_cast<size_t>( act )
-                 || i == static_cast<size_t>( nxt ) )
+                 || i == static_cast<size_t>( nxt ) || m_chamber.holds( static_cast<unsigned int>( i ) ) )
                 continue;
             const qint64 used = m_progLastUse.value( s, 0 );
             if ( used < oldest )
@@ -2719,7 +2743,8 @@ void RenderPipeline::trimMeshResidency()
             for ( size_t i = 0; i < m_effectTextures.size(); ++i )
             {
                 EffectShader *s = m_effectTextures[i];
-                if ( !( s->*resident_of )() || i == static_cast<size_t>( act ) || i == static_cast<size_t>( nxt ) )
+                if ( !( s->*resident_of )() || i == static_cast<size_t>( act ) || i == static_cast<size_t>( nxt )
+                     || m_chamber.holds( static_cast<unsigned int>( i ) ) )
                     continue;
                 const qint64 used = m_meshLastUse.value( s, 0 );
                 if ( used < oldest )
@@ -3565,6 +3590,8 @@ SceneScheduler::Tick RenderPipeline::buildSchedulerTick( const AudioFeatures &au
     sched_tick.logAttackTime = audio.logAttackTime;
     sched_tick.buildUp = audio.buildUp;
     sched_tick.phraseSecsLeft = m_audioConditioner.phraseSecsLeft();
+    sched_tick.turnIn = audio.turnIn; // a piece heard before (SongMemory)
+    sched_tick.dropIn = audio.dropIn;
     // Score cues (CueReceiver.h): when a generator is telling us where the bars, the sections and
     // the drops ARE, the scheduler stops guessing them from the loudspeaker output. With no sender
     // -- the normal case -- this call leaves sched_tick byte for byte as it is above; the four fields
@@ -3598,7 +3625,8 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
         need.smoke3D = akt_e->usesSmoke3D() || ( fading && nxt_e->usesSmoke3D() );
         need.physarum = akt_e->usesPhysarum() || ( fading && nxt_e->usesPhysarum() );
         need.ssm = akt_e->usesSSM() || ( fading && nxt_e->usesSSM() );
-        need.spectro = akt_e->usesSpectro() || ( fading && nxt_e->usesSpectro() );
+        need.spectro = akt_e->usesSpectro() || ( fading && nxt_e->usesSpectro() )
+                       || m_chamber.wantsSpectro( m_effectTextures );
 
         GpuSims::Frame sim_frame;
         sim_frame.globalTime = m_globaltime;
@@ -3751,24 +3779,45 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
     }
 }
 
+void RenderPipeline::bindPhotos( GLuint instead )
+{
+    EffectShader::M_PhotoLives = instead ? 1.f : 0.f;
+    // the second photo's slots (a live input or a chamber's scene stands in for both, as for the photos)
+    glActiveTexture( GL_TEXTURE0 + EffectShader::PhotoBUnit );
+    glBindTexture( GL_TEXTURE_2D, instead ? instead : m_photoBTex[0] );
+    glActiveTexture( GL_TEXTURE0 + EffectShader::PhotoBUnit + 1 );
+    glBindTexture( GL_TEXTURE_2D, instead ? instead : m_photoBTex[1] );
+    m_endless.bind();
+
+    glActiveTexture( GL_TEXTURE1 );
+    glBindTexture( GL_TEXTURE_2D, instead ? instead : m_nextTex );
+    glActiveTexture( GL_TEXTURE0 );
+    glBindTexture( GL_TEXTURE_2D, instead ? instead : m_actTex );
+}
+
+void RenderPipeline::stepChambers( const AudioFeatures &audioFx )
+{
+    // Not with a live input (it is the photo already), not in a comparison run or on the places bench: they look at the
+    // scene itself.
+    static const bool Bench = freezeTime() >= 0.f || placeprobe::file() != nullptr;
+    if ( Bench || m_liveTex || m_effectTextures.empty() )
+        return;
+    m_chamber.plan( m_effectTextures, m_scheduler.actTexture(), m_scheduler.nextTexture(), m_scheduler.texState() != 0,
+                    [this]( unsigned int i )
+    { return m_scheduler.suitsMirrors( i ); } );
+    glcoreDebugMark( "chambers" );
+    m_chamber.draw( m_effectTextures, m_scheduler.actTexture(), m_scheduler.nextTexture(), m_scheduler.texState() != 0,
+                    m_globaltime, m_interpolationTexture, audioFx );
+    glBindFramebuffer( GL_FRAMEBUFFER, m_defaultFBO );
+    glViewport( 0, 0, m_width, m_height );
+    checkGLErrors( "stepChambers()" );
+}
+
 void RenderPipeline::bindSceneInputs()
 {
     // restore render destination to regular frame buffer
     glViewport( 0, 0, m_width, m_height );
-
-    // the second photo's slots (a live input stands in for both, as for the photos)
-    glActiveTexture( GL_TEXTURE0 + EffectShader::PhotoBUnit );
-    glBindTexture( GL_TEXTURE_2D, m_liveTex ? m_liveTex : m_photoBTex[0] );
-    glActiveTexture( GL_TEXTURE0 + EffectShader::PhotoBUnit + 1 );
-    glBindTexture( GL_TEXTURE_2D, m_liveTex ? m_liveTex : m_photoBTex[1] );
-    m_endless.bind();
-
-    glActiveTexture( GL_TEXTURE0 );
-    glBindTexture( GL_TEXTURE_2D, m_liveTex ? m_liveTex : m_actTex );
-
-
-    glActiveTexture( GL_TEXTURE1 );
-    glBindTexture( GL_TEXTURE_2D, m_liveTex ? m_liveTex : m_nextTex );
+    bindPhotos( m_liveTex );
 }
 
 void RenderPipeline::updateTrueStereoState()
@@ -3897,6 +3946,9 @@ void RenderPipeline::renderActiveScenePass( const AudioFeatures &audioFx )
         glClear( GL_DEPTH_BUFFER_BIT );
     }
 
+    const GLuint inside1 = m_liveTex ? 0 : m_chamber.pictureFor( m_scheduler.actTexture() ); // a scene in its chamber
+    if ( inside1 )
+        bindPhotos( inside1 );
     glcoreDebugMark( "scene:act" );
     m_effectTextures[m_scheduler.actTexture()]->enableShader();
     m_effectTextures[m_scheduler.actTexture()]->setUniforms( m_globaltime, m_interpolationTexture, 0, 1 );
@@ -3905,6 +3957,8 @@ void RenderPipeline::renderActiveScenePass( const AudioFeatures &audioFx )
         renderSceneStereo( m_effectTextures[m_scheduler.actTexture()] );
     else
         m_effectTextures[m_scheduler.actTexture()]->draw();
+    if ( inside1 )
+        bindPhotos( 0 );
 
 
     glcoreDebugMark( "scene:resolve+cap" );
@@ -3968,6 +4022,9 @@ void RenderPipeline::renderNextScenePass( const AudioFeatures &audioFx )
             glClearDepth( 1.0 );
             glClear( GL_DEPTH_BUFFER_BIT );
         }
+        const GLuint inside2 = m_liveTex ? 0 : m_chamber.pictureFor( m_scheduler.nextTexture() );
+        if ( inside2 )
+            bindPhotos( inside2 );
         glcoreDebugMark( "scene:next" );
         m_effectTextures[m_scheduler.nextTexture()]->enableShader();
         m_effectTextures[m_scheduler.nextTexture()]->setUniforms( m_globaltime, m_interpolationTexture, 0, 1 );
@@ -3976,6 +4033,8 @@ void RenderPipeline::renderNextScenePass( const AudioFeatures &audioFx )
             renderSceneStereo( m_effectTextures[m_scheduler.nextTexture()] ); // is eye-packed too
         else
             m_effectTextures[m_scheduler.nextTexture()]->draw();
+        if ( inside2 )
+            bindPhotos( 0 );
 
 
         if ( msaa_tex2 )
@@ -4801,6 +4860,7 @@ void RenderPipeline::paint( const float *rotMatrix, float tx, float ty, float tz
     stepSimulations( audio, time_since_last_frame_sec, audio_fx );
     bindSceneInputs();
     updateTrueStereoState();
+    stepChambers( audio_fx );
 
     renderActiveScenePass( audio_fx );
     renderNextScenePass( audio_fx );

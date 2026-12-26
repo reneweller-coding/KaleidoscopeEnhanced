@@ -109,6 +109,7 @@
     <ClCompile Include="..\Source\MelodyTracker.cpp" />
     <ClCompile Include="..\Source\MoodModel.cpp" />
     <ClCompile Include="..\Source\SectionDetector.cpp" />
+    <ClCompile Include="..\Source\SongMemory.cpp" />
     <ClCompile Include="..\Source\SpectrumAnalysis.cpp" />
     <ClCompile Include="..\Source\SpeechGate.cpp" />
     <ClCompile Include="..\Source\StereoImage.cpp" />

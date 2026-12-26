@@ -41,6 +41,7 @@
 #include "AudioFeatures.h"
 #include "ComputeFX.h"
 #include "GpuSims.h"
+#include "LiveChamber.h"
 #include "MusicLight.h"
 #include "NoteGuess.h"
 #include "PictureGuard.h"
@@ -2112,6 +2113,19 @@ private:
     void stepSimulations( const AudioFeatures &audio, float timeSinceLastFrameSec, const AudioFeatures &audioFx );
     /** Restores the viewport and binds the two photo slots (or the live frame) to units 0 and 1. */
     void bindSceneInputs();
+    /**  Binds the photos the scenes read: both cross-fading photos and the second photo's two slots.
+     *
+     * @param instead  A texture that stands in for all of them (a live input, the scene in a kaleidoscope's chamber); 0:
+     *                 the photos. (in)
+     **/
+    void bindPhotos( GLuint instead );
+    /**  Decides which kaleidoscope holds a running scene and draws those scenes' pictures (LiveChamber).
+     *
+     * @param audioFx  The conditioned music. (in)
+     **/
+    void stepChambers( const AudioFeatures &audioFx );
+    /** Hands the setting (ini liveChamber, KALEIDO_LIVE_CHAMBER) to the chambers. */
+    void applyLiveChamber();
     /** Recomputes m_trueStereoHold / m_trueStereoPacked / m_trueStereoNow for this frame. */
     void updateTrueStereoState();
     /**  Renders one 3D scene twice into the SBS/TB halves of the bound FBO, scissored so each eye's clear stays
@@ -2415,6 +2429,7 @@ private:
                                ///< 0..2, default 1): times the preset's (setMusicLight()).
     static bool M_ShipStories;        ///< The ships of the space journeys have stories (ini shipStories, default on;
                                       ///< shipStories()).
+    static float M_LiveChamber; ///< How often a kaleidoscope holds a running scene instead of the photo (ini liveChamber).
     static bool M_LabJourneys; ///< One photo goes through several labs now and then (ini labJourneys, default on;
                                ///< labJourneys()).
     static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
@@ -2703,6 +2718,7 @@ private:
     // The photo's parts (23.12.2026, PhotoParts.h), swapped with the textures as well (EffectShader::M_PhotoPartsTex).
     GLuint        m_actParts = 0;  ///< The parts of the photo in m_actTex, a texture; 0 until one was loaded.
     GLuint        m_nextParts = 0; ///< The parts of the photo in m_nextTex.
+    LiveChamber   m_chamber;       ///< The running scenes in the kaleidoscopes.
     EndlessPhotos m_endless;       ///< The photos beyond their edges, each slot's own (25.12.2026).
     // KALEIDO_SHOW_DEPTH (plan T2): the depth view's program and framebuffer.
     GLuint m_depthViewProg = 0; ///< Engine/DepthView.frag, built on first use.

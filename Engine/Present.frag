@@ -133,6 +133,8 @@ uniform float audioDrop;           ///< drop / slam pulse (streak boost, rewind 
 uniform vec3 musicHit;   ///< a beat: the light from below (kick), of the rim (snare), of the fine grain (hi-hat)
 uniform vec2 musicLean;  ///< the light's lean to the right (panorama) and upward (timbre), at the picture's edge
 uniform vec3 musicPart;  ///< the part of the piece: the rim's light, the lean upward, the contrast (all -/+)
+uniform float musicClear; ///< the contrast of the fine structure: +1 doubles it, below 0 softer (timbre, hi-hat)
+uniform vec4 musicGlint; ///< the four groups of glints a hi-hat lights in turn
 uniform vec4 musicWaveA; ///< a chord's ring: centre (screen heights from the middle), radius, strength
 uniform vec4 musicWaveB; ///< a second ring
 
@@ -784,7 +786,7 @@ void main()
 
     // The music's light: each instrument at its own place, as much as the scene does not show itself; in calm music
     // the panorama, the timbre and the chords.  The weights of kick and snare average 1 over a 16:9 picture.
-    if ( musicHit.x + musicHit.y + musicHit.z + musicWaveA.w + musicWaveB.w + abs( musicLean.x ) + abs( musicLean.y )
+    if ( abs( musicClear ) + dot( musicGlint, vec4( 1.0 ) ) + musicHit.x + musicHit.y + musicHit.z + musicWaveA.w + musicWaveB.w + abs( musicLean.x ) + abs( musicLean.y )
              + abs( musicPart.x ) + abs( musicPart.y ) + abs( musicPart.z )
          > 0.0005 )
     {
@@ -793,12 +795,31 @@ void main()
         float edge = smoothstep( 0.35, 1.05, length( mp * vec2( 0.95, 1.25 ) ) );
         float rim = 3.07 * edge;
         float light = 1.0 + musicHit.x * low + musicHit.y * rim;
-        if ( musicHit.z > 0.0005 )
+        float fine = 1.0;
+        if ( abs( musicClear ) + dot( musicGlint, vec4( 1.0 ) ) + musicHit.z > 0.0005 )
         {
-            // what is brighter than its surroundings: grain, sparks, edges of light
-            float here = dot( clamp( texture( tex, puv ).rgb, 0.0, 1.0 ), vec3( 0.299, 0.587, 0.114 ) );
-            float around = dot( clamp( textureLod( tex, puv, 4.0 ).rgb, 0.0, 1.0 ), vec3( 0.299, 0.587, 0.114 ) );
+            // what is brighter than its surroundings: grain, sparks, edges of light.  The surroundings are a
+            // twentieth of the height at every resolution, from four taps, so that the coarse level's texels do not show
+            const vec3 Luma = vec3( 0.299, 0.587, 0.114 );
+            vec2       size = vec2( textureSize( tex, 0 ) );
+            float      lod = max( log2( size.y / 270.0 ) + 2.0, 0.0 );
+            vec2       st = 0.5 * exp2( lod ) / size;
+            float      here = dot( clamp( textureLod( tex, puv, 0.0 ).rgb, 0.0, 1.0 ), Luma );
+            float      around = 0.25 * dot( clamp( textureLod( tex, puv + st, lod ).rgb, 0.0, 1.0 )
+                                                + clamp( textureLod( tex, puv - st, lod ).rgb, 0.0, 1.0 )
+                                                + clamp( textureLod( tex, puv + vec2( st.x, -st.y ), lod ).rgb, 0.0, 1.0 )
+                                                + clamp( textureLod( tex, puv - vec2( st.x, -st.y ), lod ).rgb, 0.0, 1.0 ),
+                                            Luma );
             light += musicHit.z * 4.0 * smoothstep( 0.02, 0.22, here - around );
+            fine = exp2( musicClear * clamp( log2( ( here + 0.04 ) / ( around + 0.04 ) ), -1.5, 1.5 ) );
+            // the glints: round, each at its own place, out of the picture's own light (a black sky has none)
+            vec2  gp = 13.0 * mp;
+            vec2  gc = floor( gp );
+            float gr = hash21( gc + 7.7 );
+            vec2  gd = gp - gc - 0.5 - 0.6 * ( vec2( hash21( gc + 3.1 ), hash21( gc + 5.3 ) ) - 0.5 );
+            float gk = 4.0 * hash21( gc + 11.9 );
+            float on = dot( musicGlint, vec4( gk < 1.0, gk >= 1.0 && gk < 2.0, gk >= 2.0 && gk < 3.0, gk >= 3.0 ) );
+            light += on * exp( -dot( gd, gd ) / mix( 0.004, 0.016, gr * gr ) ) * smoothstep( 0.05, 0.30, around );
         }
         light *= 1.0 + musicLean.x * clamp( 2.0 * uv.x - 1.0, -1.0, 1.0 )
                  + ( musicLean.y + musicPart.y ) * clamp( 2.0 * uv.y - 1.0, -1.0, 1.0 )
@@ -806,7 +827,7 @@ void main()
         // the part's contrast, about a middle grey and on the light alone: no colour changes
         light *= exp2( musicPart.z * log2( clamp( dot( c, vec3( 0.299, 0.587, 0.114 ) ), 0.02, 1.0 ) / 0.30 ) );
         light += musicWave( mp, musicWaveA ) + musicWave( mp, musicWaveB );
-        c *= light;
+        c *= light * fine;
     }
 
     // Bloom / glow.  Preferred: the real two-pass Gaussian (bloomTex, quarter res,

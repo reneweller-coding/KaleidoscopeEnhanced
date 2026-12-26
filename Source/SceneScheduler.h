@@ -219,6 +219,26 @@ public:
      * @param f  Callback mapping a fragment path to "banned"; without one nothing is. (in)
      **/
     void setBannedCallback( std::function<bool( const char * )> f ) { m_bannedFor = std::move( f ); }
+    /**  Whether a scene gains by the overlay that puts mirrors in front of it (FxKaleidoscope).
+     *
+     * @param idx  Index into the texture list. (in)
+     *
+     * @return
+     *   True for ships, stations and rooms and for full flat pictures; false for a scene that is a kaleidoscope
+     *   itself, a lab, a thin or still picture and an index out of range.
+     **/
+    bool suitsMirrors( unsigned int idx ) const;
+    /**  Who says a scene runs on elsewhere (in a kaleidoscope's chamber, LiveChamber): it is not started anew when it
+     * leaves the screen or comes back to it.
+     *
+     * @param f  Callback mapping a scene index to "runs on"; without one no scene does. (in)
+     **/
+    void setKeepCallback( std::function<bool( unsigned int )> f ) { m_keepFor = std::move( f ); }
+    /**  Who names the scene that comes out of the one on screen (LiveChamber::unveils()).
+     *
+     * @param f  Callback mapping the scene on screen to the one to come, -1: roll as always. (in)
+     **/
+    void setUnveilCallback( std::function<int( unsigned int )> f ) { m_unveilFor = std::move( f ); }
     /**  Who says a scene can be cut to at once: its program is built (no compile at the cut).
      *
      * @param f  Callback mapping a scene index to "ready"; without one every scene counts as ready. (in)
@@ -407,7 +427,10 @@ public:
                              ///< arc.
         float phraseSecsLeft = 0.f; ///< Seconds to the next 8-bar boundary = the predicted drop; 0 when the tempo is
                                     ///< unknown.
-        bool sectionFalls = false;  ///< The section starting now is calmer than the last (score cues only: a break,
+        float turnIn = -1.f; ///< Seconds to the next turning point of a piece heard before (AudioFeatures::turnIn); -1:
+                             ///< unknown.
+        float dropIn = -1.f;        ///< Seconds to its next drop; -1: none known.
+        bool  sectionFalls = false; ///< The section starting now is calmer than the last (score cues only: a break,
                                     ///< a cut, an outro, or less energy): its change fades instead of cutting.
     };
 
@@ -679,15 +702,6 @@ private:
      **/
     float tasteOf( const char *frag ) const { return m_tasteFor ? m_tasteFor( frag ) : 1.f; }
 
-    /**  Whether a scene gains by the overlay that puts mirrors in front of it (FxKaleidoscope).
-     *
-     * @param idx  Index into the texture list. (in)
-     *
-     * @return
-     *   True for ships, stations and rooms and for full flat pictures; false for a scene that is a kaleidoscope
-     *   itself, a lab, a thin or still picture and an index out of range.
-     **/
-    bool suitsMirrors( unsigned int idx ) const;
     /**  Takes that overlay away from a scene that does not suit it (called every frame by tickFx()). **/
     void keepMirrorsToTheirScenes();
 
@@ -799,6 +813,7 @@ private:
     int   m_lastDropCount = 0;     ///< Last seen Tick::dropCount, to detect the rising edge of a new drop.
     bool  m_dropInSong = false;    ///< A drop has come in this song (newSong() clears it): the phrase grid is anchored.
     float m_secsSinceDrop = 1e9f;  ///< Seconds since the last drop; the phrase grid drifts with the tempo error.
+    double m_dropTold = -1.e9;     ///< When the last drop of a known piece falls that the show prepared for (#m_logClock).
     float m_spectacleFor = 0.f;    ///< Seconds the spectacle reserve still waits for its predicted drop (0 = none).
     int   m_missedDrops = 0;       ///< Reserves that ran out without a drop since the last drop (2: no more).
     // A drop triggered the change: when it fires, it becomes a HARD cut
@@ -989,6 +1004,8 @@ private:
 
     std::function<bool( const char * )>  m_bannedFor; ///< setBannedCallback()
     std::function<bool( unsigned int )>  m_readyFor;  ///< setReadyCallback()
+    std::function<bool( unsigned int )>  m_keepFor;   ///< setKeepCallback()
+    std::function<int( unsigned int )>   m_unveilFor; ///< setUnveilCallback()
     std::function<float( const char * )> m_tasteFor;  ///< Learned-taste callback (fragment path -> multiplier); unset
                                                       ///< means neutral 1.0 for everything.
 public:

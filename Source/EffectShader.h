@@ -603,6 +603,26 @@ public:
      *   Whether the lab could do something: false for a scene that is no chain lab, or while a change is on its way.
      **/
     bool leaveWorld( bool soon = false );
+    /**  How fast the scene runs against the show: its clock and the music's way through it.
+     *
+     * Until it is reset (resetParameters()).  In a kaleidoscope's mirrors a scene's own flight and the mirrors' turning
+     * add up; at half its pace the pattern stays calm.
+     *
+     * @param pace    1: with the show. (in)
+     * @param atOnce  True: now; false: within a few seconds, for a scene that is seen. (in)
+     **/
+    void setPace( float pace, bool atOnce );
+    /**  Draws the scene into the bound framebuffer at a size of its own, as LiveChamber does with its guests.
+     *
+     * The frame's size is the scene's again afterwards, so the same scene can be on screen in the same frame.
+     *
+     * @param width   The picture's width in pixels. (in)
+     * @param height  Its height. (in)
+     * @param time    The show's clock, seconds. (in)
+     * @param photos  The photos' cross-fade, 1: the first alone. (in)
+     * @param audio   The music. (in)
+     **/
+    void drawSized( int width, int height, float time, float photos, const AudioFeatures &audio );
     /**  The fragment shader filename this effect compiles from, or "?" if none is set.
      *
      * @return
@@ -818,6 +838,7 @@ public:
      * `photoBMix` every scene that declares it receives, 0 = slot 0 (unit PhotoBUnit), 1 = slot 1 (PhotoBUnit + 1).
      **/
     static float     M_PhotoBMix;
+    static float     M_PhotoLives; ///< `photoLives`: 1 while a running picture stands in for the photos (RenderPipeline::bindPhotos()).
     static const int PhotoBUnit = 38; ///< Units of the second photo's slots: texPhotoB0 here, texPhotoB1 one up.
     /** The photo's depth (26.11.2026, PhotoDepth.h; set by RenderPipeline::updateImageState()): `photoDepthAmt`,
      * 1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else 0 (alpha is 255 then).
@@ -1565,6 +1586,12 @@ protected:
     // activation as before.
     double m_clockT0 = -1.0e300; ///< The program time at the activation's first frame (sentinel: not yet).
     double m_clockA0 = -1.0e300; ///< audioAdvanceD at the activation's first frame (sentinel: not yet).
+    float  m_pace = 1.f;         ///< How fast the scene runs against the show (setPace()).
+    float  m_paceTo = 1.f;       ///< Where #m_pace is going.
+    double m_paceT = -1.0e300;   ///< The program time of the last frame drawn (sentinel: none).
+    double m_paceA = -1.0e300;   ///< audioAdvanceD of the last frame (sentinel: none).
+    double m_paceR = 0.;         ///< audioRotPhaseD of the last frame.
+    double m_paceH = 0.;         ///< harmAdvanceD of the last frame.
     double m_clockR0 = 0.0;      ///< audioRotPhaseD at the activation's first frame.
     double m_clockH0 = 0.0;      ///< harmAdvanceD at the activation's first frame.
     /** Rolls where the clocks start and what the modulation does: from the shader, the activation count and a run salt.
