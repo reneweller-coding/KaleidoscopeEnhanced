@@ -257,6 +257,7 @@ if errorlevel 1 exit /b 1
     <ClCompile Include="Source\Audition.cpp" />
     <ClCompile Include="Source\PlaceProbe.cpp" />
     <ClCompile Include="Source\EndlessPhotos.cpp" />
+    <ClCompile Include="Source\LiveChamber.cpp" />
     <ClCompile Include="Source\FrameParts.cpp" />
     <ClCompile Include="Source\OutOfSight.cpp" />
     <ClCompile Include="Source\ChainMemory.cpp" />
@@ -282,6 +283,7 @@ if errorlevel 1 exit /b 1
     <ClCompile Include="Source\MelodyTracker.cpp" />
     <ClCompile Include="Source\MoodModel.cpp" />
     <ClCompile Include="Source\SectionDetector.cpp" />
+    <ClCompile Include="Source\SongMemory.cpp" />
     <ClCompile Include="Source\SpectrumAnalysis.cpp" />
     <ClCompile Include="Source\SpeechGate.cpp" />
     <ClCompile Include="Source\StereoImage.cpp" />
@@ -378,6 +380,7 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\MelodyTracker.h" />
     <ClInclude Include="Source\MoodModel.h" />
     <ClInclude Include="Source\SectionDetector.h" />
+    <ClInclude Include="Source\SongMemory.h" />
     <ClInclude Include="Source\SpectrumAnalysis.h" />
     <ClInclude Include="Source\SpeechGate.h" />
     <ClInclude Include="Source\StereoImage.h" />
@@ -413,6 +416,7 @@ if errorlevel 1 exit /b 1
     <ClInclude Include="Source\PhotoDepth.h" />
     <ClInclude Include="Source\PhotoParts.h" />
     <ClInclude Include="Source\EndlessPhotos.h" />
+    <ClInclude Include="Source\LiveChamber.h" />
     <ClInclude Include="Source\PhotoQuilt.h" />
     <ClInclude Include="Source\FrameParts.h" />
     <ClInclude Include="Source\OutOfSight.h" />

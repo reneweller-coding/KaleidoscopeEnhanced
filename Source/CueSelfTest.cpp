@@ -5241,6 +5241,42 @@ void musicLightChecks()
                "each part of a piece has its own light, a returning part the light it had, and it comes over seconds",
                "largest step " + std::to_string( step ) );
     }
+    // The hi-hats light the four groups of glints in turn; the timbre of calm music sharpens or softens the picture.
+    {
+        MusicLight    m, bright, dark;
+        AudioFeatures f, hi, lo;
+        float         step = 0.f, was[4] = {}, most[4] = {};
+        int           turns = 0, last = -1;
+        for ( int i = 0; i < 60 * 8; ++i )
+        {
+            const float c = std::fmod( i * dt, 0.25f );
+            f.hatVis = std::min( c / 0.05f, 1.f ) * std::exp( -c / 0.08f );
+            m.step( f, dt, 1.f );
+            const float *g = m.out().glint;
+            const int    top = static_cast<int>( std::max_element( g, g + 4 ) - g );
+            turns += last >= 0 && top == ( last + 1 ) % 4 ? 1 : last >= 0 && top != last ? -100 : 0;
+            last = top;
+            for ( int k = 0; k < 4; ++k )
+            {
+                step = std::max( step, std::fabs( g[k] - was[k] ) );
+                was[k] = g[k];
+                most[k] = std::max( most[k], g[k] );
+            }
+        }
+        hi.calm = lo.calm = 1.f;
+        hi.centroidLean = 1.f;
+        lo.centroidLean = -1.f;
+        for ( int i = 0; i < 60 * 8; ++i )
+        {
+            bright.step( hi, dt, 1.f );
+            dark.step( lo, dt, 1.f );
+        }
+        check( turns >= 28 && *std::min_element( most, most + 4 ) > 0.1f && step < 0.35f && bright.out().clear > 0.8f
+                   && dark.out().clear < -0.3f && bright.out().glint[0] == 0.f,
+               "each hi-hat lights the next group of glints; a bright timbre brings the fine structure out",
+               std::to_string( turns ) + " turns, step " + std::to_string( step ) + ", clear "
+                   + std::to_string( bright.out().clear ) + " / " + std::to_string( dark.out().clear ) );
+    }
     // Calm music: a chord sends one ring, which comes from nothing and goes to nothing; the light leans to the sound.
     {
         MusicLight    m;

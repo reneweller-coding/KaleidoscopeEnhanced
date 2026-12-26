@@ -1409,6 +1409,7 @@ void AudioAnalyzer::beginSong()
     m_groove.newSong();
     m_phrase.newSong();
     m_layers.newSong();
+    m_songs.newSong();
 }
 
 void AudioAnalyzer::keepReplay( const AudioFrame &frame )
@@ -1467,6 +1468,7 @@ void AudioAnalyzer::processBlock( const float *data, int numFrames,
 
     followClock( frame.out );
     listen( frame );
+    m_songs.process( frame );
 
     QMutexLocker lk( &m_mutex );
     m_features = frame.out;

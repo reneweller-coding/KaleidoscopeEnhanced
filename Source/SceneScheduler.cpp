@@ -686,13 +686,20 @@ void SceneScheduler::tick( const Tick &t )
     // rises in the last half phrase before the predicted drop, a section or a harmonic jump does not cut: the drop
     // does.  If no drop comes, the scene's own time ends it.  Not in a calm preset, which never cuts on a drop.
     const float beat_secs = 60.f / ( 40.f + 160.f * std::max( t.estimatedBPM, 0.004f ) );
-    const bool  run_up = !bench && m_sceneFadeMin <= 0.f && m_regieWarm > 20.f && t.buildUp > 0.45f
-                         && t.phraseSecsLeft > 0.f && t.phraseSecsLeft <= 16.f * beat_secs;
+    // A PIECE HEARD BEFORE (26.12.2026, SongMemory): its drops and turning points are known ahead, to half a second.
+    const bool  knows = !bench && t.turnIn >= 0.f;
+    const bool  run_up = !bench && m_sceneFadeMin <= 0.f
+                        && ( knows ? t.dropIn > 0.f && t.dropIn <= 16.f * beat_secs
+                                    : m_regieWarm > 20.f && t.buildUp > 0.45f && t.phraseSecsLeft > 0.f
+                                          && t.phraseSecsLeft <= 16.f * beat_secs );
     // ANSWERED: a natural change waits for the phrase and its fade ends on the 8-bar boundary -- where a new section
     // begins.  The analyser names the section a fraction of a second later, and the scene that had just come in for
     // that very boundary was cut away after the two-second minimum (20 of 47 section cuts in the structure track).
     // A section or a harmonic jump within 4 s after a fade ended was answered by that fade, as one during a fade is.
-    const bool answered = !bench && m_texState == 0 && secsSince( m_clockEffectTexture ) < 4.f;
+    // In a piece heard before the turns are taken as they come (below); what the analyser finds beside them is none,
+    // but for a part that returns.
+    const bool answered = !bench && m_texState == 0
+                          && ( secsSince( m_clockEffectTexture ) < 4.f || ( knows && !t.sectionKnown ) );
     if ( !bench && !run_up && !answered && m_noveltyCooldown <= 0.f && m_harmCutCooldown <= 0.f
          && t.harmonicChange * t.musicPresence > 0.95f )
     {
@@ -723,14 +730,21 @@ void SceneScheduler::tick( const Tick &t )
     // 10 s baselines are still climbing: buildUp 0.67 in the intro, 0.43 in
     // the real build-up).  The analyzer itself spares its drop arming the
     // same way.
-    const bool drop_ahead = !bench && m_regieWarm > 20.f && t.buildUp > 0.45f && m_buildUpPrev <= 0.45f
-                            && m_arcCooldown <= 0.f && t.phraseSecsLeft >= 4.f && t.phraseSecsLeft <= 45.f;
+    // In a piece heard before the drop itself is known, each one is prepared for once, and no other is expected.
+    const bool  drop_told = knows && t.dropIn >= 4.f && t.dropIn <= 40.f
+                           && std::fabs( m_logClock + t.dropIn - m_dropTold ) > 5.0;
+    const float drop_in = drop_told ? t.dropIn : t.phraseSecsLeft;
+    if ( drop_told )
+        m_dropTold = m_logClock + t.dropIn;
+    const bool drop_ahead = drop_told
+                            || ( !bench && !knows && m_regieWarm > 20.f && t.buildUp > 0.45f && m_buildUpPrev <= 0.45f
+                                 && m_arcCooldown <= 0.f && t.phraseSecsLeft >= 4.f && t.phraseSecsLeft <= 45.f );
     if ( drop_ahead && m_actTexture < tex.size() && tex[m_actTexture]->usesProgress() )
     {
-        tex[m_actTexture]->setClimaxIn( t.phraseSecsLeft );
+        tex[m_actTexture]->setClimaxIn( drop_in );
         m_arcCooldown = 20.f;
-        fprintf( stderr, "REGIE: Bogen auf den Drop in %.1f s (%s)\n",
-                 t.phraseSecsLeft, tex[m_actTexture]->fragmentName() );
+        fprintf( stderr, "REGIE: Bogen auf den Drop in %.1f s%s (%s)\n",
+                 drop_in, drop_told ? " (bekanntes Stueck)" : "", tex[m_actTexture]->fragmentName() );
     }
     // SPECTACLE RESERVE (16.10.2026): the scene a drop cuts to was whatever the last fade's end had rolled -- on
     // average the preset's show value (Club 6.7).  On the same predicted drop the next scene is rolled anew from the
@@ -760,8 +774,8 @@ void SceneScheduler::tick( const Tick &t )
             m_nextHow = "spectacle";
             // Until the drop, or one phrase past its prediction: before a song's first drop the phrase grid is not
             // anchored yet, and in the structure track the drop came some 10 s after "in 7.9 s".
-            m_spectacleFor = t.phraseSecsLeft + 32.f * 60.f / ( 40.f + 160.f * std::max( t.estimatedBPM, 0.5f ) );
-            fprintf( stderr, "REGIE: Spektakel fuer den Drop in %.1f s: %s (interest %d)\n", t.phraseSecsLeft,
+            m_spectacleFor = drop_in + 32.f * 60.f / ( 40.f + 160.f * std::max( t.estimatedBPM, 0.5f ) );
+            fprintf( stderr, "REGIE: Spektakel fuer den Drop in %.1f s: %s (interest %d)\n", drop_in,
                      tex[m_nextTexture]->fragmentName(), tex[m_nextTexture]->interest() );
         }
         m_arcCooldown = std::max( m_arcCooldown, 20.f );
@@ -1048,7 +1062,21 @@ void SceneScheduler::tick( const Tick &t )
         // The picture guard (requestGuardChange()): the solo time ends now, after the 2 s every musical cut grants
         // -- and by then the guard has watched the scene for half a minute.  Not on a bench.
         const bool guard_end = m_guardEnd && !bench && ts > 2.f;
-        if ( ( passes_on ? hand_over : ts > m_texFadeDur ) || ( forced && ts > min_solo ) || guard_end )
+        // ON THE TURN of a piece heard before: a scene that has had half its time goes with the music's turning point,
+        // and one whose time is over waits for it if it is near.  The fade ends on it where there is a beat, and is
+        // half done there in calm music.  A drop is another matter: a preset that cuts on drops does so itself.
+        const bool  with_beat = !calm_music && t.rhythmStrength > 0.55f && t.estimatedBPM > 0.004f;
+        const bool  cuts_drop = !calm_music && t.dropIn > 0.f;
+        const bool  turns = knows && !passes_on && !( cuts_drop && t.dropIn <= t.turnIn + 0.5f );
+        const float full_fade = static_cast<float>( std::min( tex[m_actTexture]->getTimeInterpolation(),
+                                                              tex[m_nextTexture]->getTimeInterpolation() ) );
+        const float turn_lead = with_beat ? std::max( 4.f * beat_secs, 1.6f )
+                                          : 0.5f * std::clamp( full_fade, std::max( m_sceneFadeMin, 3.f ), 16.f );
+        const bool  on_turn = turns && t.turnIn <= turn_lead && t.turnIn > 0.5f * turn_lead;
+        const bool  turn_due = on_turn && !forced
+                              && ts > std::max( calm_music ? m_calmStay : 6.f,
+                                                ( tex[m_actTexture]->walksWithMusic() ? 0.8f : 0.5f ) * m_texFadeDur );
+        if ( ( passes_on ? hand_over : ts > m_texFadeDur ) || ( forced && ts > min_solo ) || guard_end || turn_due )
         {
             if ( !m_pendingEffectChange )
                 m_changeHold = 2.5f;
@@ -1063,6 +1091,8 @@ void SceneScheduler::tick( const Tick &t )
                 m_changeWhy = "whole";
             else if ( guard_end && !forced && ts <= m_texFadeDur )
                 m_changeWhy = "guard";
+            else if ( turn_due && ts <= m_texFadeDur )
+                m_changeWhy = "turn";
             m_guardEnd = false;
             m_forceEffectChange = false;
             m_forceIsManual = false;
@@ -1091,8 +1121,16 @@ void SceneScheduler::tick( const Tick &t )
                 phrase_wait = !phrase_due && m_pendingEffectAge < 33.f * beat;
                 m_changeHold = std::max( m_changeHold, 33.f * beat );
             }
-            if ( m_pendingEffectForced || bench || phrase_due
-                 || ( !phrase_wait && ( t.downbeatTick || m_pendingEffectAge > 2.5f ) ) || t.gateSmooth < 0.25f )
+            const bool natural = !m_pendingEffectForced && !m_pendingEffectSoft;
+            const bool turn_wait = natural
+                                   && ( ( turns && t.turnIn > turn_lead && t.turnIn <= turn_lead + 12.f )
+                                        || ( knows && cuts_drop && t.dropIn <= 10.f ) );
+            if ( turn_wait )
+                m_changeHold = std::max( m_changeHold, m_pendingEffectAge + 15.f );
+            const bool turn_go = natural && on_turn;
+            if ( m_pendingEffectForced || bench || ( phrase_due && !turn_wait ) || turn_go
+                 || ( !phrase_wait && !turn_wait && ( t.downbeatTick || m_pendingEffectAge > 2.5f ) )
+                 || t.gateSmooth < 0.25f )
             {
                 static const bool PhraseLog = getenv( "KALEIDO_FADE_LOG" ) != nullptr;
                 if ( PhraseLog && phrase_due )
@@ -1268,6 +1306,12 @@ void SceneScheduler::tick( const Tick &t )
                         const float beat = 60.f / ( 40.f + 160.f * std::max( t.estimatedBPM, 0.4f ) );
                         m_texFadeDur = fmaxf( std::clamp( m_texFadeDur, 8.f * beat, 16.f * beat ), floor_t );
                     }
+                    if ( turn_go && !bench )
+                    {
+                        m_texFadeDur = fmaxf( with_beat ? t.turnIn : 2.f * t.turnIn, floor_t );
+                        fprintf( stderr, "REGIE: Wechsel auf die Wende in %.1f s (bekanntes Stueck), %.1f s Blende\n",
+                                 t.turnIn, m_texFadeDur );
+                    }
                     // From lab to lab with the photo whole there is nothing to dissolve but the tones: no floor.
                     if ( hand_over && !forced_go )
                         m_texFadeDur = m_sceneFadeMin > 0.f ? 4.f : 2.5f;
@@ -1313,7 +1357,8 @@ void SceneScheduler::tick( const Tick &t )
                     }
                 }
 
-                tex[m_nextTexture]->startInterpolators();
+                if ( !m_keepFor || !m_keepFor( m_nextTexture ) ) // (one that comes out of a chamber runs on)
+                    tex[m_nextTexture]->startInterpolators();
 
                 // Song-structure memory: set the stored parameters of the
                 // recurring section NOW - the effect then already fades in
@@ -1349,7 +1394,8 @@ void SceneScheduler::tick( const Tick &t )
             // that time goes on the lab clock.
             m_labClock.add( m_shownSecs, isLab( m_actTexture ) || m_labTrip.at( m_actTexture ) );
             m_shownSecs = 0.f;
-            tex[m_actTexture]->resetParameters();
+            if ( !m_keepFor || !m_keepFor( m_actTexture ) ) // (one that went into a chamber runs on in there)
+                tex[m_actTexture]->resetParameters();
             m_actTexture = m_nextTexture;
             noteTextureShown( m_actTexture );
             if ( m_onHistory && !bench )
@@ -1463,6 +1509,7 @@ void SceneScheduler::beginSolo( const Tick &t )
 
     const int leg = m_voyage.follow( m_actTexture );  // the next scene of a space journey, if one is under way
     const int lab = m_labTrip.follow( m_actTexture ); // the next laboratory of a photo's journey
+    const int out = m_unveilFor ? m_unveilFor( m_actTexture ) : -1; // the scene in the kaleidoscope on screen
     m_wholeAsked = -1.f;
     m_aloneFor = 0.f;
 
@@ -1548,6 +1595,12 @@ void SceneScheduler::beginSolo( const Tick &t )
     {
         m_nextTexture = static_cast<unsigned int>( lab );
         m_nextHow = "labs";
+    }
+    else if ( out >= 0 && static_cast<size_t>( out ) < tex.size() && !isRecentTexture( static_cast<unsigned int>( out ) )
+              && !( m_bannedFor && m_bannedFor( tex[out]->fragmentName() ) ) )
+    {
+        m_nextTexture = static_cast<unsigned int>( out );
+        m_nextHow = "chamber";
     }
     else
     {

@@ -585,6 +585,7 @@ uebersetzt anstandslos und bleibt 0. Die Klasse sagt, was man mit dem Wert tun d
 | `texPrevFrame` (sampler2D) | -- | texture | The last frame, fully composited (feedback). |
 | `texPhotoB0` (sampler2D) | -- | texture | The second photo, slot 0: the photo shown before the current one (unit 38). |
 | `texPhotoB1` (sampler2D) | -- | texture | The second photo, slot 1: the next one it fades over to (unit 39). |
+| `photoLives` | -- | 0 or 1 | 1: the photo is a running picture (a scene in the kaleidoscope, a video); what is measured from it must not set a size |
 | `photoBMix` | -- | 0..1 | How far the second photo has faded from slot 0 to slot 1. |
 | `photoDepthAmt` (vec2) | -- | 0 or 1 | 1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else 0. |
 | `photoFocus` (vec4) | -- | texture coordinates | Subject centre of the photo in tex0 (xy) and tex1 (zw), texture coordinates. |

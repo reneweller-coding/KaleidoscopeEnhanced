@@ -53,6 +53,7 @@ SOURCES += \
     Source/Audition.cpp \
     Source/PlaceProbe.cpp \
     Source/EndlessPhotos.cpp \
+    Source/LiveChamber.cpp \
     Source/FrameParts.cpp \
     Source/OutOfSight.cpp \
     Source/ChainMemory.cpp \
@@ -93,6 +94,7 @@ SOURCES += \
     Source/MelodyTracker.cpp \
     Source/MoodModel.cpp \
     Source/SectionDetector.cpp \
+    Source/SongMemory.cpp \
     Source/SpectrumAnalysis.cpp \
     Source/SpeechGate.cpp \
     Source/StereoImage.cpp \
@@ -153,6 +155,7 @@ HEADERS += \
     Source/MelodyTracker.h \
     Source/MoodModel.h \
     Source/SectionDetector.h \
+    Source/SongMemory.h \
     Source/SpectrumAnalysis.h \
     Source/SpeechGate.h \
     Source/StereoImage.h \
@@ -169,6 +172,7 @@ HEADERS += \
     Source/PhotoDepth.h \
     Source/PhotoParts.h \
     Source/EndlessPhotos.h \
+    Source/LiveChamber.h \
     Source/PhotoQuilt.h \
     Source/FrameParts.h \
     Source/OutOfSight.h \

@@ -41,7 +41,8 @@ uniform float audioAdvance;          ///< The music's advance: integrated tempo-
                                      ///< backwards).
 uniform float audioLevel;            ///< Overall loudness, 0..1.
 uniform float audioValence;          ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;        ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;            ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;            ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second, 0..1: geometry may follow them (rule
@@ -49,7 +50,8 @@ uniform float audioSpectrumSlow[32]; ///< The spectrum bands over half a second,
 uniform float audioKick;             ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSnare;            ///< Snare envelope, 0..1.
 uniform float audioHat;              ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch;      ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch;      ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                     ///< sounds.
 uniform float audioMelodyConf;       ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                      ///< silence).
 uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -315,6 +317,7 @@ vec3 mirrorMean()
     return mirrorTap( vec2( 0.5 ), 10.0 );
 }
 
+uniform float photoLives;        ///< 1: the photo is a running picture (a scene in the chamber, a video), else 0.
 float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
 float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
                          ///< mirrorGrain() for mirrorForm().

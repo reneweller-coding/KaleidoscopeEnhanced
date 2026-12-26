@@ -492,7 +492,7 @@ private:
     GLint  m_presentTexUni = -1;                          ///< Uniform location: source frame texture ("tex").
     GLint  m_presentResUni = -1;                          ///< Uniform location: display resolution ("resolution").
     GLint  m_presentScaleUni = -1;                        ///< Uniform location: combined brightness scale ("scale").
-    GLint  m_presentMusicUni[5] = { -1, -1, -1, -1, -1 }; ///< Uniform locations: "musicHit", "musicLean", "musicWaveA",
+    GLint  m_presentMusicUni[7] = { -1, -1, -1, -1, -1, -1, -1 }; ///< Uniform locations: "musicHit", "musicLean", "musicWaveA",
                                                           ///< "musicWaveB", "musicPart".
     GLint m_presentCentroidUni = -1; ///< Uniform location: audio spectral centroid ("audioCentroid").
     GLint m_presentValenceUni = -1;                       ///< Uniform location: audio valence ("audioValence").

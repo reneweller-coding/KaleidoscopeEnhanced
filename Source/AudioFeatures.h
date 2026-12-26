@@ -459,6 +459,13 @@ struct AudioFeatures
      **/
     bool sectionKnown = false;
 
+    /** What a piece heard before will do (SongMemory.h): 0 an unknown piece, 0.5 a known one whose place is not sure (it
+     * repeats itself), 1 known, and where we are in it. */
+    float pieceKnown = 0.f;
+    float turnIn = -1.f;  ///< Seconds to its next turning point (a part, a drop); -1: nothing known.
+    float turnRise = 0.f; ///< How much louder it goes on from there, dB.
+    float dropIn = -1.f;  ///< Seconds to its next drop; -1: none known.
+
     /** Instrument-separated onsets: full-spectrum onset split into three band groups of the 32-band flux.
      *
      * LOW = kick/bass drum (~40..180 Hz), MID = snare/claps/vocal hits,

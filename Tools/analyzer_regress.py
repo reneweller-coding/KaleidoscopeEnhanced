@@ -59,7 +59,7 @@ QT_BIN = os.environ.get("QTDIR", r"C:\Qt\6.11.1\msvc2022_64") + r"\bin"
 # A feature's mean or p90 may move this much (absolute, the features are 0..1 or turns) before it counts as changed.
 TOL = 0.05
 # Columns that are counters, clocks or ids rather than features (their mean says nothing).
-SKIP = {"t", "sections", "section_id", "known", "drops", "advance", "rotphase", "flip", "harm_adv", "bpm"}
+SKIP = {"piece", "turn_in", "turn_rise", "drop_in", "t", "sections", "section_id", "known", "drops", "advance", "rotphase", "flip", "harm_adv", "bpm"}
 
 
 def ensure(wav, maker):

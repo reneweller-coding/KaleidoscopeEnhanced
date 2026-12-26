@@ -133,6 +133,7 @@ bool                      EffectShader::M_Frozen = false;
 float                     EffectShader::M_FixedDt = -1.f;
 float                     EffectShader::M_TimeRate = 1.f;
 float                     EffectShader::M_PhotoBMix = 0.f;
+float                     EffectShader::M_PhotoLives = 0.f;
 float                     EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
 GLuint                    EffectShader::M_PhotoPartsTex[2] = { 0, 0 };
 float                     EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
@@ -264,6 +265,8 @@ void EffectShader::resetParameters()
     // run salt -- not drawn with rand(), which would shift every parameter roll after it.
     m_clockT0 = -1.0e300;
     m_clockA0 = -1.0e300;
+    m_paceT = m_paceA = -1.0e300; // (and at the show's pace)
+    m_pace = m_paceTo = 1.f;
     rollClocks();
     m_sceneProgress = 0.f;
 
@@ -348,6 +351,26 @@ void EffectShader::enableShader()
     glUseProgram( m_shProgId );
 }
 
+void EffectShader::setPace( float pace, bool atOnce )
+{
+    m_paceTo = pace;
+    if ( atOnce )
+        m_pace = pace;
+}
+
+void EffectShader::drawSized( int width, int height, float time, float photos, const AudioFeatures &audio )
+{
+    const unsigned int w = m_width, h = m_height;
+    m_width = static_cast<unsigned int>( width );
+    m_height = static_cast<unsigned int>( height );
+    enableShader();
+    setUniforms( time, photos, 0, 1 );
+    applyAudioFeatures( audio );
+    draw();
+    m_width = w;
+    m_height = h;
+}
+
 void EffectShader::bindProgram( GLuint prog )
 {
     m_shProgId = prog;
@@ -374,6 +397,19 @@ void EffectShader::setUniforms( double programTime, float interpolation, GLint t
             rollClocks();
         m_clockT0 = programTime;
     }
+    // Slower than the show (setPace()): the clock's origin goes along with the rest, so nothing jumps, whatever the
+    // pace does.  Drawn twice in a frame, the scene has moved on once.
+    if ( m_paceT > -1.0e299 && M_FreezeTime < 0.f && ( m_pace != 1.f || m_paceTo != 1.f ) )
+    {
+        const double step = programTime - m_paceT;
+        if ( step > 0. )
+        {
+            const float to = m_paceTo - m_pace, most = 0.25f * std::min( static_cast<float>( step ), 0.1f );
+            m_pace += std::clamp( to, -most, most );
+            m_clockT0 += ( 1. - m_pace ) * step;
+        }
+    }
+    m_paceT = programTime;
     const float time = ( M_FreezeTime >= 0.f ) ? static_cast<float>( programTime )
                                                : static_cast<float>( programTime - m_clockT0 ) + m_clockBaseT;
     m_exprTime = time;                      // formula layer reads this frame's time
@@ -786,6 +822,15 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         m_clockH0 = features.harmAdvanceD;
     }
     m_audioSeen = features;
+    if ( m_pace != 1.f && m_paceA > -1.0e299 && M_FreezeTime < 0.f ) // the music's way as the clock (setUniforms())
+    {
+        m_clockA0 += ( 1. - m_pace ) * ( features.audioAdvanceD - m_paceA );
+        m_clockR0 += ( 1. - m_pace ) * ( features.audioRotPhaseD - m_paceR );
+        m_clockH0 += ( 1. - m_pace ) * ( features.harmAdvanceD - m_paceH );
+    }
+    m_paceA = features.audioAdvanceD;
+    m_paceR = features.audioRotPhaseD;
+    m_paceH = features.harmAdvanceD;
     m_audioSeen.audioAdvance = static_cast<float>( features.audioAdvanceD - m_clockA0 ) + m_clockBaseA;
     m_audioSeen.audioRotPhase = static_cast<float>( features.audioRotPhaseD - m_clockR0 ) + m_clockBaseR;
     m_audioSeen.harmAdvance = static_cast<float>( features.harmAdvanceD - m_clockH0 );
@@ -970,6 +1015,7 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_TEXPHOTOB1] >= 0 )
         glUniform1i( locs[AL_TEXPHOTOB1], PhotoBUnit + 1 );
     putAudio( locs, kept, AL_PHOTOBMIX, M_PhotoBMix );
+    putAudio( locs, kept, AL_PHOTOLIVES, M_PhotoLives );
     // The photo's depth (alpha of tex0/tex1) and subject, per slot (RenderPipeline::updateImageState()).
     if ( locs[AL_PHOTODEPTHAMT] >= 0 )
         glUniform2f( locs[AL_PHOTODEPTHAMT], M_PhotoDepthAmt[0], M_PhotoDepthAmt[1] );

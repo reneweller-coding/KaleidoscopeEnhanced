@@ -56,9 +56,9 @@ uniform float audioStereoBal; ///< Where the weight of the sound sits: -1 left .
 uniform float audioBuildUp;          ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;         ///< Position within the current bar, 0..1.
 
-uniform float ribP;   ///< Rib knob: the ribs' width.
+uniform float ribP;   ///< Rib knob: the ribs' width, 0..1.
 uniform float pieceP; ///< Stage P class knob (the photo taken apart), 0..1; 0: whole.
-uniform float lampP;  ///< Lamp knob: where the light begins.
+uniform float lampP;  ///< Lamp knob: where the light begins, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 /**  Pseudo-random number 0..1 from a 2D point.
@@ -228,6 +228,7 @@ float mirrorLight( vec2 p, float l )
     return dot( mirrorTap( p, l ), vec3( 0.299, 0.587, 0.114 ) );
 }
 
+uniform float photoLives;        ///< 1: the photo is a running picture (a scene in the chamber, a video), else 0.
 float gMirrorFine = 0.0; ///< How much fine drawing the photo has as a whole, 0..1: mirrorGrain() finds it on its way.
 float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light and shade or a strong drawing) .. 9:
                          ///< mirrorGrain() for mirrorForm().
@@ -239,10 +240,17 @@ float gMirrorEven = 0.0; ///< How even the photo is, 0 (it has masses of light a
  *
  * A watercolour has one cloud where a heap of splinters has forty: the same chamber would show nothing of the one and
  * noise of the other.  Six places tell: how much of the photo's contrast is left when it is blurred to eight by eight
- * fields.  Sets gMirrorFine for mirrorWiden() and gMirrorEven for mirrorForm().
+ * fields.  Sets gMirrorFine for mirrorWiden() and gMirrorEven for mirrorForm().  A running picture is taken for one in
+ * the middle: its lights pass over the six places, and the pieces would jump in size (26.12.2026).
  **/
 float mirrorGrain()
 {
+    if ( photoLives > 0.5 )
+    {
+        gMirrorFine = 0.5;
+        gMirrorEven = 0.0;
+        return 1.0;
+    }
     float all = mirrorLight( vec2( 0.5 ), 10.0 ), broad = 0.0, fine = 0.002;
     for ( int i = 1; i < 7; ++i )
     {

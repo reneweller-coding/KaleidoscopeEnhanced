@@ -65,6 +65,7 @@ set(KALEIDO_SOURCES
 	Source/Audition.cpp
 	Source/PlaceProbe.cpp
 	Source/EndlessPhotos.cpp
+	Source/LiveChamber.cpp
 	Source/FrameParts.cpp
 	Source/OutOfSight.cpp
 	Source/ChainMemory.cpp
@@ -102,6 +103,7 @@ set(KALEIDO_SOURCES
 	Source/MelodyTracker.cpp
 	Source/MoodModel.cpp
 	Source/SectionDetector.cpp
+	Source/SongMemory.cpp
 	Source/SpectrumAnalysis.cpp
 	Source/SpeechGate.cpp
 	Source/StereoImage.cpp
