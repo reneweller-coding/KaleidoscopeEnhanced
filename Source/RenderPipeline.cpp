@@ -129,6 +129,7 @@ bool  RenderPipeline::M_ContinuityWatch = true;
 float RenderPipeline::M_DrumLight = 1.f;
 float RenderPipeline::M_MusicLight = 1.f;
 bool  RenderPipeline::M_ShipStories = true;
+float RenderPipeline::M_LongRoute = 4.f;
 bool  RenderPipeline::M_LabJourneys = true;
 
 bool RenderPipeline::hdrBuffers()
@@ -330,6 +331,13 @@ bool RenderPipeline::shipStories()
     return M_ShipStories;
 }
 
+float RenderPipeline::longRoute()
+{
+    if ( qEnvironmentVariableIsSet( "KALEIDO_LONG_ROUTE" ) )
+        return qEnvironmentVariable( "KALEIDO_LONG_ROUTE" ).toFloat();
+    return M_LongRoute;
+}
+
 float RenderPipeline::labJourneys() const
 {
     return M_LabJourneys || qEnvironmentVariableIsSet( "KALEIDO_LAB_JOURNEYS" ) ? m_labJourneys : 0.f;
@@ -388,6 +396,8 @@ void RenderPipeline::loadSettings()
         M_MusicLight = clampParam( qEnvironmentVariable( "KALEIDO_MUSIC_LIGHT" ).toFloat(), 0.f, 2.f );
     // The ships' stories (VoyagePlanner.h): on unless the ini or KALEIDO_SHIP_STORIES=0 says off (shipStories()).
     M_ShipStories = s.value( "shipStories", M_ShipStories ).toBool();
+    // The long route of one freighter: hours of show between two of them, 0 none (KALEIDO_LONG_ROUTE, longRoute()).
+    M_LongRoute = std::clamp( s.value( "longRoute", M_LongRoute ).toFloat(), 0.f, 1000.f );
     // One photo through several labs (LabJourney.h): on unless the ini says off (labJourneys()).
     M_LabJourneys = s.value( "labJourneys", M_LabJourneys ).toBool();
     // The modulation (Modulation.h, docs/engine-internals.md (74)): on unless the ini or KALEIDO_MOD=0 says off;
@@ -586,6 +596,7 @@ QList<QPair<QString, QVariant>> RenderPipeline::lookSettings()
         { "drumLight", M_DrumLight },
         { "musicLight", M_MusicLight },
         { "shipStories", M_ShipStories },
+        { "longRoute", M_LongRoute },
         { "labJourneys", M_LabJourneys },
         { "hdrBuffers", M_HdrBuffers },
         { "modulation", EffectShader::M_ModOn },
@@ -848,6 +859,7 @@ void RenderPipeline::start( int width, int height )
                          && shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) );
     } );
     m_scheduler.setStories( shipStories() );
+    m_scheduler.setLongRoute( longRoute() );
     m_scheduler.setLabJourneys( labJourneys() );
     m_scheduler.setWholeCallback( [this]( unsigned int i )
     { return i < m_effectTextures.size() && m_effectTextures[i]->standsWhole(); } );
@@ -926,6 +938,7 @@ void RenderPipeline::simulateBegin()
     m_scheduler.setReadyCallback( [this]( unsigned int i )
     { return i < m_simSeen.size() && m_simSeen[i] != 0; } );
     m_scheduler.setStories( shipStories() );
+    m_scheduler.setLongRoute( longRoute() );
     m_scheduler.setLabJourneys( labJourneys() );
     m_scheduler.reset();
 }

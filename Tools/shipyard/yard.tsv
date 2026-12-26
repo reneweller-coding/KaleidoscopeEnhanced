@@ -152,3 +152,10 @@ CabinOddPenny	cabin	341	umber	Odd Penny			0.5	1.7
 DriftPaleMaren	cold_ship	343	umber	Pale Maren	AM-0719	Lantry	0.4	1.6
 SleepersWinterGrain	sleeper_hall	345	white	Winter Grain			0.5	0.7
 CabinThinLuck	cabin	349	iron	Thin Luck			0.5	1.8
+HaulerOttolineDray	drum_hauler	501	soot	Ottoline Dray	AM-3141	Lantry	0.5	1.5
+HaulerOttolineDrayEmpty	bare_hauler	503	soot	Ottoline Dray	AM-3141	Lantry	0.4	1.5
+BerthLantryTwentySeven	berth_wall	505	umber	Lantry	LS-27		0.55	1.4
+TugCorrieBell	harbour_tug	507	sand	Corrie Bell	HT-9		0.6	1.5
+PassageOttolineDray	ring_passage	509	olive	Ottoline Dray	AM-3141	Lantry	0.5	1.5
+StationTolliversTurn	tumbler	511	iron	Tolliver's Turn	TT-02		0.6	1.2
+HoldTolliversTurn	cargo_mouth	513	slate	Tolliver's Turn	TT-02		0.55	1.4

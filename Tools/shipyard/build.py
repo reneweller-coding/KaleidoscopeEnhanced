@@ -36,8 +36,9 @@ import ways         # noqa: E402
 import places       # noqa: E402
 import dark         # noqa: E402
 import below        # noqa: E402
+import route        # noqa: E402
 
-YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below)
+YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below, route)
 CLASSES, LENGTHS = {}, {}
 TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0)
 PICTURES, SHADES = {}, {}                                    # classes with pictures or a way of shading of their own

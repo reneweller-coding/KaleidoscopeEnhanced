@@ -1732,6 +1732,152 @@ void voyageChecks()
            "a jump by hand to another scene ends the journey" );
 }
 
+/**  The long route (VoyagePlanner.h): one freighter with her ten scenes and four that may stand between them, among
+ * other ships and ordinary scenes, over two hundred hours of show.
+ *
+ * What must hold: none before some minutes of show, and four hours between two of them; the ten in their order, nothing
+ * twice, twelve to eighteen scenes, about half an hour; a drop goes to a leap that is near and to no other; what is
+ * remembered of the last one holds after a restart; the rate 0 means none.
+ **/
+void longRouteChecks()
+{
+    printf( "\nthe long route (VoyagePlanner.h)\n" );
+    VoyagePlanner            v;
+    std::vector<int>         place( 100, -1 ); // per entry: 1..10 her scenes, 0 one between them, -1 none of it
+    std::vector<std::string> stage( 100 );
+    const auto               add = [&]( const std::string &tag, int p )
+    {
+        const unsigned    e = static_cast<unsigned>( place.size() );
+        const std::string file = "s" + std::to_string( e ) + ".frag";
+        if ( p >= 0 )
+            v.addLong( e, tag, file );
+        else
+            v.add( e, tag, file );
+        place.push_back( tag.find( '*' ) != std::string::npos ? 0 : p );
+        stage.push_back( tag );
+    };
+    for ( const char *any : { "depart:*", "depart:*", "way:*", "way:*", "arrive:*" } )
+        add( any, -1 );
+    for ( int p = 1; p <= VoyagePlanner::LongOwn; ++p )
+        add( std::to_string( p ) + ( p == 5 ? "@0.4" : "" ) + ":Freighter", p );
+    for ( const char *hers : { "way:Freighter", "way:Freighter", "jump@0.12:Freighter", "far:Freighter" } )
+        add( hers, 0 );
+    for ( int s = 0; s < 6; ++s )
+        for ( const char *st : { "depart", "way", "jump", "far" } )
+            add( std::string( st ) + ":Ship" + std::to_string( s ), -1 );
+
+    unsigned int lcg = 1226u;
+    auto         uni = [&lcg]()
+    {
+        lcg = lcg * 1664525u + 1013904223u;
+        return static_cast<float>( lcg >> 8 ) / 16777216.f;
+    };
+    double        clock = 0.0, last = -1.0, began = 0.0, shortest = 1e9, longest = 0.0, first = -1.0;
+    unsigned      act = 0, before = 0; // the scene on screen, and the one a route began behind
+    int           routes = 0, on = 0, seen = 0, drops = 0, fewest = 99, most = 0;
+    bool          gap = true, order = true, once = true, near_leap = true, hers = true;
+    std::set<int> shown;
+    const auto    run = [&]( double hours )
+    {
+        for ( const double end = clock + 3600.0 * hours; clock < end; clock += 70.0 + 60.0 * uni() )
+        {
+            v.setClock( clock );
+            v.noteShown();
+            const bool was = on > 0;
+            int        next = v.follow( act );
+            if ( v.chapter() == "route" && v.underWay() && !was )
+            {
+                gap = gap && ( last < 0.0 || clock - last >= 4.0 * 3600.0 );
+                first = first < 0.0 ? clock : first;
+                began = clock;
+                on = seen = 0;
+                shown.clear();
+            }
+            if ( was || ( v.chapter() == "route" && v.underWay() ) )
+            {
+                ++on;
+                hers = hers && place[act] >= 0;
+                once = once && shown.insert( static_cast<int>( act ) ).second;
+                order = order && ( place[act] <= 0 || place[act] > seen );
+                seen = std::max( seen, place[act] );
+                if ( !v.underWay() ) // the last one has come on
+                {
+                    ++routes;
+                    last = clock;
+                    if ( drops == 0 )
+                    {
+                        // (the last of her own may have been on screen when it began: that one is left out)
+                        order = order && ( seen == VoyagePlanner::LongOwn || place[before] == VoyagePlanner::LongOwn );
+                        fewest = std::min( fewest, on );
+                        most = std::max( most, on );
+                        shortest = std::min( shortest, clock - began );
+                        longest = std::max( longest, clock - began );
+                    }
+                    on = 0;
+                }
+            }
+            if ( v.chapter() == "route" && routes >= 20 && uni() < 0.15f )
+            {
+                const int leap = v.leap();
+                int       ahead = 0; // the first leap still to come, and how far it is
+                for ( ; leap >= 0 && v.ahead( static_cast<unsigned>( leap ) ) && ahead == 0; )
+                    ahead = 1;
+                near_leap = near_leap
+                            && ( leap < 0
+                                 || ( ahead == 1 && stage[leap].find( place[leap] == 5 ? "5@" : "jump" ) == 0 ) )
+                            && ( seen >= 2 || leap < 0 );
+                if ( leap >= 0 )
+                {
+                    next = leap;
+                    ++drops;
+                }
+            }
+            if ( next < 0 )
+            {
+                next = static_cast<int>( uni() * static_cast<float>( place.size() ) );
+                const int begun = v.begin( static_cast<unsigned>( next ), [&act]( unsigned e )
+                { return e == act ? 0 : 2; }, uni );
+                next = begun >= 0 ? begun : next;
+                before = begun >= 0 ? act : before;
+            }
+            act = static_cast<unsigned>( next );
+        }
+    };
+    v.setRate( 12.f );
+    run( 30.0 );
+    check( routes == 0, "without a rate there is none" );
+    v.setLongRoute( 4.f );
+    run( 170.0 );
+    check( routes > 25 && first >= 60.0 * VoyagePlanner::LongFirst, "it comes, again and again",
+           std::to_string( routes ) );
+    check( gap, "four hours of show lie between two of them" );
+    check( order && once && hers, "her ten scenes in their order, nothing twice, no other ship" );
+    check( fewest >= 12 && most <= 18 && shortest > 20.0 * 60.0 && longest < 38.0 * 60.0, "about half an hour",
+           std::to_string( static_cast<int>( shortest / 60.0 ) ) + ".."
+               + std::to_string( static_cast<int>( longest / 60.0 ) ) + " min" );
+    check( near_leap && drops > 5, "a drop goes to a leap that is near, and to no other", std::to_string( drops ) );
+
+    // After a restart: the show since the last one is remembered.
+    VoyagePlanner w;
+    for ( int p = 1; p <= VoyagePlanner::LongOwn; ++p )
+        w.addLong( static_cast<unsigned>( p ), std::to_string( p ) + ":Freighter", "s" + std::to_string( p ) );
+    w.setRate( 100.f );
+    w.setLongRoute( 4.f );
+    w.restore( { "LongRoute:200" } );
+    const auto begins = [&w]( double secs )
+    {
+        w.setClock( secs );
+        for ( int i = 0; i < VoyagePlanner::Gap; ++i )
+            w.noteShown();
+        return w.begin( 99, []( unsigned )
+        { return 2; }, []()
+        { return 0.5f; } )
+               >= 0;
+    };
+    check( !begins( 38.0 * 60.0 ) && begins( 41.0 * 60.0 ),
+           "what is remembered of the last one holds after a restart" );
+}
+
 /** Self test of the journeys of one photo through several laboratories (LabJourney.h): 20000 scene changes with fifteen
  * labs among fifty scenes, a jump by hand now and then.
  *
@@ -6334,6 +6480,7 @@ int runCueSelfTest()
     noteGuessChecks();
     longRunChecks();
     voyageChecks();
+    longRouteChecks();
     storyChecks();
     labJourneyChecks();
     harmonyChecks();

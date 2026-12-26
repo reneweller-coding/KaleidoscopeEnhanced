@@ -622,6 +622,21 @@ makes every journey stand alone again, as in the other presets;
 advance: `python Tools/check_schedule.py --evening SpaceAmbient`. Details:
 docs/engine-internals.md, section "The ships' stories".
 
+### The long route
+
+Once in some hours the same presets follow one freighter for about half an
+hour: the *Ottoline Dray*, a civil carrier of cargo drums, casts off, is towed
+out, spreads her vanes and jumps, crosses the dark between the stars, unloads
+at a harbour that tumbles, and flies home empty. Ten scenes belong to her
+alone and come in their order; others stand between them. The music lights
+them and calls the next one, but not before a scene has had its time, and a
+drop goes to the leap when that is near.
+
+`longRoute` in `kaleidoscope_settings.ini` says how many hours of show lie
+between two of them at least (4 as delivered, 0: none); `KALEIDO_LONG_ROUTE`
+decides for one run. The first one comes after 25 minutes. Details:
+docs/engine-internals.md, section "The long route".
+
 ### One photo through several labs
 
 About one visit to a laboratory in five (in Psychedelic one in three) becomes

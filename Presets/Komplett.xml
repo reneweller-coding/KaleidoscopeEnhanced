@@ -28035,4 +28035,180 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
+  <!-- The long route of one freighter (docs/engine-internals.md, "The long route"): her ten scenes, then those between them. -->
+  <TextureShader file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.6" maxValue="4.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.2" maxValue="0.7"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\BerthParting.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\BerthLantryTwentySeven.glb" mood="calm,dark,space" route="1:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="0.5" maxValue="1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.7" maxValue="4.2"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.3" maxValue="0.8"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\LongTow.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\TugCorrieBell.glb" instances="4" mood="calm,dark,space" route="2:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="5.2" maxValue="5.7"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.6" maxValue="4.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.3" maxValue="0.8"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RingCorridor.frag" type="scene3d" geom="mesh" model="..\Models\PassageOttolineDray.glb" instances="3" mood="calm,dark,space" route="3:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="dirP" minValue="-1" maxValue="-1"></float>
+    <float name="tintP" minValue="5" maxValue="5.5"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\VaneUnfolding.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="4:HaulerOttolineDray" probability="0.4" complexity="4" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="0.35" maxValue="0.85"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\VaneUnfolding.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="4:HaulerOttolineDray" probability="0.4" complexity="4" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.5" maxValue="4"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\VaneUnfolding.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="4:HaulerOttolineDray" probability="0.4" complexity="4" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="5" maxValue="5.5"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ThreadTheDark.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="dark,energetic,space" route="5@0.55:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.8" maxValue="4.3"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ThreadTheDark.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="dark,energetic,space" route="5@0.55:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.4" maxValue="0.9"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ThreadTheDark.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="dark,energetic,space" route="5@0.55:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="4.9" maxValue="5.4"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="4.6" maxValue="5.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="2.9" maxValue="3.4"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\BetweenStars.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="6:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="5.4" maxValue="5.9"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="0.4" maxValue="0.9"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.7" maxValue="4.2"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RingWaking.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="7:HaulerOttolineDray" probability="0.4" complexity="6" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="4.8" maxValue="5.3"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TumblingHarbour.frag" type="scene3d" geom="mesh" model="..\Models\StationTolliversTurn.glb" model2="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="8:HaulerOttolineDray" probability="0.4" complexity="4" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="phaseP" minValue="0.4" maxValue="0.9"></float>
+    <float name="tintP" minValue="0.45" maxValue="0.8"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TumblingHarbour.frag" type="scene3d" geom="mesh" model="..\Models\StationTolliversTurn.glb" model2="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="8:HaulerOttolineDray" probability="0.4" complexity="4" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="phaseP" minValue="1" maxValue="2"></float>
+    <float name="tintP" minValue="3.7" maxValue="4.2"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\TumblingHarbour.frag" type="scene3d" geom="mesh" model="..\Models\StationTolliversTurn.glb" model2="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="8:HaulerOttolineDray" probability="0.4" complexity="4" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="phaseP" minValue="0.2" maxValue="0.4"></float>
+    <float name="tintP" minValue="0.1" maxValue="0.5"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.6" maxValue="4.1"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.3" maxValue="0.8"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\CanStream.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" model2="..\Models\HoldTolliversTurn.glb" mood="calm,dark,space" route="9:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="4.9" maxValue="5.4"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.7" maxValue="4.2"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="0.4" maxValue="0.9"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\EmptyRibs.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDrayEmpty.glb" mood="calm,dark,space" route="10:HaulerOttolineDray" probability="0.4" complexity="7" gpuMs="0.60">
+    <float name="viewP" minValue="2" maxValue="2"></float>
+    <float name="tintP" minValue="5.1" maxValue="5.6"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\HullFlight.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="calm,dark,space" route="way:HaulerOttolineDray" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="ringRP" minValue="0.1003" maxValue="0.1003"></float>
+    <float name="rollP" minValue="0" maxValue="0"></float>
+    <float name="h0P" minValue="0.1" maxValue="0.1"></float>
+    <float name="h1P" minValue="0.092" maxValue="0.092"></float>
+    <float name="h2P" minValue="0.092" maxValue="0.092"></float>
+    <float name="h3P" minValue="0.092" maxValue="0.092"></float>
+    <float name="h4P" minValue="0.06" maxValue="0.06"></float>
+    <float name="lookP" minValue="1" maxValue="1"></float>
+    <float name="skyP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="endP" minValue="0.38" maxValue="0.38"></float>
+    <float name="tintP" minValue="3.6" maxValue="4.1"></float>
+    <float name="ringZP" minValue="0.345" maxValue="0.345"></float>
+    <float name="ringWP" minValue="0.0288" maxValue="0.0288"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\ShipFlyby.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="dark,space" route="way:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <rig preset="mesh-18"/>
+    <float name="sizeP" minValue="1.35" maxValue="1.35"></float>
+    <float name="travelP" minValue="1" maxValue="1"></float>
+    <float name="approachP" minValue="1" maxValue="1"></float>
+    <float name="bankP" minValue="0" maxValue="0"></float>
+    <float name="bgTypeP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.6" maxValue="3.6"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\JumpArrival.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" mood="dark,energetic,space" route="jump@0.12:HaulerOttolineDray" probability="0.4" complexity="5" gpuMs="0.60">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="tintP" minValue="3.6" maxValue="4.2"></float>
+    <float name="ringZP" minValue="0.345" maxValue="0.345"></float>
+    <float name="ringWP" minValue="0.0288" maxValue="0.0288"></float>
+    <float name="axisP" minValue="0" maxValue="0"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\DarkMass.frag" type="scene3d" geom="mesh" model="..\Models\HaulerOttolineDray.glb" instances="5" mood="dark,dreamy,space" route="far:HaulerOttolineDray" probability="0.4" complexity="2" gpuMs="0.60">
+    <float name="viewP" minValue="0" maxValue="0"></float>
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="tintP" minValue="3.95" maxValue="4.45"></float>
+    <expr name="hueP" formula="chromaHue + seed2*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+  <TextureShader file="..\Scene3D\RingPlaneCrossing.frag" type="scene3d" geom="mesh" model="..\Models\RingIceShards.glb" model2="..\Models\HaulerOttolineDray.glb" instances="14" mood="calm,dreamy,space" route="far:HaulerOttolineDray" probability="0.4" complexity="10" gpuMs="0.60">
+    <float name="sizeP" minValue="1" maxValue="1"></float>
+    <float name="dirP" minValue="1" maxValue="1"></float>
+    <float name="kindP" minValue="1" maxValue="1"></float>
+  </TextureShader>
+
 </configuration>

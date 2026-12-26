@@ -494,6 +494,16 @@ def voyage_ships(genre, chosen):
 STORIES = ("SpaceAmbient", "Cinematic", "Ambient", "Noir", "Allround")
 STORY_SHIPS_BY = {**VOYAGE_SHIPS_BY, "Noir": 12}
 
+# ---- The long route (26.12.2026) ------------------------------------------------
+# Half an hour with one freighter, once in some hours (Source/VoyagePlanner.h, the entries' attribute `route`).  These
+# presets hold her ten scenes and the scenes that show no ship; they carry every entry of the route.  The others -- the
+# driving ones, whose scenes stay too short for a tale of that length -- have the scenes singly and no attribute.
+LONG_ROUTE = ("SpaceAmbient", "Cinematic", "Ambient", "Noir", "Allround")
+
+def on_route(b, genre):
+    """Whether an entry belongs to the long route in this genre."""
+    return genre in LONG_ROUTE and ' route="' in b[4]
+
 def story_of(b):
     """What a scene entry is in a story: its attribute `story`, else its place in a journey."""
     return ship_stories.attribute(b[3], "story") or ship_stories.attribute(b[3], "voyage")
@@ -515,7 +525,7 @@ def uncast(b):
 
 def as_told(b, genre):
     """An entry's text for one genre: with stories the attribute `story` takes the place of `voyage`; without it goes."""
-    blk = b[3]
+    blk = b[3] if genre in LONG_ROUTE else re.sub(r' route="[^"]*"', "", b[3], count=1)
     if not ship_stories.attribute(blk, "story"):
         return blk
     if genre not in STORIES:
@@ -662,7 +672,7 @@ def select_by_fit(genre, rule, drop=frozenset()):
             continue
         entries = [b for b in scenes if b[1] == s]
         if len(entries) > MAX_VARIANTS:
-            sail = [b for b in entries if any(ship in fleet for _, ship in voyage_of(b))]
+            sail = [b for b in entries if any(ship in fleet for _, ship in voyage_of(b)) or on_route(b, genre)]
             rest = [b for b in entries if b not in sail]
             n, k = len(rest), max(MAX_VARIANTS - len(sail), 0)
             keep = sail + ([rest[round(i * (n - 1) / max(k - 1, 1))] for i in range(min(k, n))] if n else [])
