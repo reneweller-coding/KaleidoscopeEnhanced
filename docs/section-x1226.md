@@ -12,7 +12,7 @@ every mirror is an exact one, the photo in the chamber is sharp, and the motion 
 | KaleidoMirrorDoors | Behind every star stands another running scene, and the flight leads through the star into it, without an end. |
 | KaleidoLateMirrors | Every reflection shows the chamber a little later than the one before: a motion in the middle runs outwards as a wave. |
 | KaleidoFreeMirrors | Mirrors of any curve: ellipses and hyperbolas round two points, or lines that bend slowly, always exact because the field is conformal. |
-| KaleidoThreeColours | Red, green and blue light meet different numbers of mirrors: n, 2n and 3n petals, one common star. |
+| KaleidoThreeColours | Red, green and blue light meet different numbers of mirrors: n, 2n and 3n petals, one common star.  Garish with some photos, so it runs in Psychedelic, Psytrance and Kaleidoscopes only (`Tools/scene_limits.tsv`). |
 | KaleidoTurningStars | Every star turns in itself, its neighbours the other way, and all borders stay joined. |
 
 **Folding in four dimensions.**  A place on the sphere is reflected at the four walls of the group's chamber until it lies
