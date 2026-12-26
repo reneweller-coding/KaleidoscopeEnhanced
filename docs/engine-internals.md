@@ -2936,7 +2936,9 @@ analyzer reads any opening groove as a build-up while its baselines settle),
 kept and only the slope changes, so no piece flies out again. The ramp has its
 own origin (`m_progressT0`) precisely so that `sceneTime`, which the 19
 clock-fixed scenes fly on, does not jump. While the tension rises, the next
-pick also prefers staged scenes.
+pick also prefers staged scenes. (Since 26.12.2026 only scenes whose progress
+*builds* something are bent this way, `progressBuilds()`: the flat ones and six
+with models. In all others the progress is the way of a ship or of the eye.)
 
 Two engine details this surfaced: `estimatedBPM` is normalised, (BPM − 40) /
 160, and the bar counter must count every arrival at beat one — a downbeat
@@ -5569,7 +5571,8 @@ rotation phase what a long show gathers).
   that over the music's timing scale (up to 2.6) and times the taste (0.7 .. 1.5) -- ShipFlyby's pass was cut off
   at 40 %, or the ship left long before the scene. `EffectShader::setStayIn()` bends the ramp at the start of each
   solo to end with it (continuously, like setClimaxIn), for every staged scene -- the docking manoeuvres too. A review
-  bench with a fixed span keeps that span.
+  bench with a fixed span keeps that span. (Since 26.12.2026 the ramp is planned when the fade in begins and runs evenly
+  over fade, solo and fade; `tells()` scenes are not stretched by slow music. See "Slow, even, never still".)
 - **ShipFlyby** is a straight run at constant speed and heading -- in from the distance on one side (the course 20
   degrees toward the camera, its vanishing point off screen), past the camera, out at the other side -- the bow
   entering at one edge as the scene opens and the stern leaving the other as it closes; the side per activation.
@@ -16659,7 +16662,8 @@ reported with 6 to 8 jumps.  In `EffectShader` now:
   (`setClimaxIn()`) -- the speed goes over from the old one to the new one exponentially (`bendProgress()`).  Until now
   the value went on without a step but the speed changed within one frame, in the median by 40 %, and up to 28-fold.
   Simulated over 1500 stays: no step back, the target hit to 0.002, the speed changes by 0.1 % a frame in the median.
-A ramp nobody bends is the same straight line as before, up to 0.96.
+A ramp nobody bends is the same straight line as before, up to 0.96.  (Since 26.12.2026 the solo ends at a share of the
+way between 0.86 and 0.985 that leaves the rest to the fade out, at the same speed.)
 
 **Final state, measured.**  All 64 entries on the events track (`jump_screen.py --events`, Ship25d): no jump, no
 stepping, no flicker, no flat frame, no flickering tile.  The 91 older scenes that read `sceneProgress`, one entry each,
