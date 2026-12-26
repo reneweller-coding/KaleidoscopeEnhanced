@@ -713,6 +713,15 @@ encoder (still verified before use).
 
 ---
 
+## Nothing is built while you watch
+
+A shader has to be translated for the graphics card before it can be drawn. The show used to do that ahead of time, but
+in between its pictures, and stuttered for the first minute after a start, longer after an update. Now a helper process
+beside it does the work at low priority and keeps the results in `%LOCALAPPDATA%\KaleidoscopeVisualizer\ShaderCache`:
+what the next scene needs comes first, the rest of the preset follows, and the next start finds it all. If a scene is due
+before it is ready, the one on screen plays on for a moment. Details: docs/engine-internals.md, section "Nothing is
+built in the picture's thread any more".
+
 ## Video export
 
 `KaleidoscopeExport.exe` (Start-menu shortcut **Video-Export**, or
