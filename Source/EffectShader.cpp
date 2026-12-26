@@ -20,6 +20,7 @@
 #include "AudioInputs.h"
 #include "Audition.h"
 #include "ChainLab.h"
+#include "ChainPasses.h"
 #include "PlaceProbe.h"
 #include "ComputeFX.h"
 #include "EndlessPhotos.h"
@@ -1962,6 +1963,12 @@ bool EffectShader::prepareAhead() const
     adoptModulation( *m_modPlan );
     m_modPlan.reset();
     return true;
+}
+
+bool EffectShader::partsAhead( bool all ) const
+{
+    return m_compileFile.empty()
+           || ChainPasses::ahead( ChainSource::of( m_fragmentShaderFilename, m_compileFile ), all );
 }
 
 ProgramFiles EffectShader::programFiles() const

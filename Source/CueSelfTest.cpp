@@ -5254,7 +5254,8 @@ void musicLightChecks()
             m.step( f, dt, 1.f );
             const float *g = m.out().glint;
             const int    top = static_cast<int>( std::max_element( g, g + 4 ) - g );
-            turns += last >= 0 && top == ( last + 1 ) % 4 ? 1 : last >= 0 && top != last ? -100 : 0;
+            turns += last >= 0 && top == ( last + 1 ) % 4 ? 1 : last >= 0 && top != last ? -100
+                                                                                         : 0;
             last = top;
             for ( int k = 0; k < 4; ++k )
             {

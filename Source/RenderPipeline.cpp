@@ -854,7 +854,8 @@ void RenderPipeline::start( int width, int height )
     { return tasteFor( f ); } );
     m_scheduler.setBannedCallback( [this]( const char *f )
     { return isBanned( f ); } );
-    // A scene in a kaleidoscope's chamber runs on when it leaves the screen, and may come out as the next (LiveChamber).
+    // A scene in a kaleidoscope's chamber runs on when it leaves the screen, and may come out as the next
+    // (LiveChamber).
     m_scheduler.setKeepCallback( [this]( unsigned int i )
     { return m_chamber.holds( i ); } );
     m_scheduler.setUnveilCallback( [this]( unsigned int i )
@@ -864,12 +865,7 @@ void RenderPipeline::start( int width, int height )
     // Ready to be cut to: the program is built, or waits in the cache (a drop picks only those).
     m_scheduler.setReadyCallback( [this]( unsigned int i )
     {
-        return i < m_effectTextures.size()
-               && ( m_effectTextures[i]->isCompiled()
-                    || ( m_effectTextures[i]->prepared() && m_effectTextures[i]->hasFile()
-                         && ( buildsAhead()
-                                  ? shaderAhead( m_effectTextures[i]->programFiles(), false ) == BUILD_READY
-                                  : shaderPrebuildReady( m_effectTextures[i]->fragmentFile() ) ) ) );
+        return i < m_effectTextures.size() && loadsAtOnce( m_effectTextures[i] );
     } );
     m_scheduler.setStories( shipStories() );
     m_scheduler.setLabJourneys( labJourneys() );
@@ -2500,9 +2496,13 @@ void RenderPipeline::beginFrame( const AudioFeatures &audio )
         // it, and for a video export, whose frames wait for whatever they need.
         if ( buildsAhead() )
         {
+            QElapsedTimer t;
+            t.start();
             warmAhead( warmed );
             trimMeshResidency();
             trimProgramResidency();
+            if ( M_WarmLabel.isEmpty() && t.nsecsElapsed() > 2000000 )
+                M_WarmLabel = QStringLiteral( "ahead %1 ms" ).arg( t.nsecsElapsed() * 1e-6, 0, 'f', 1 );
             return;
         }
         // Background compile: the driver builds on its own threads; a shader
@@ -2631,14 +2631,27 @@ bool RenderPipeline::waitsForBuild( EffectShader *s )
     if ( !s->prepareAhead() )
         return true;
     const BuildStateE at = shaderAhead( s->programFiles(), true );
-    return at == BUILD_WAITS || at == BUILD_RUNNING;
+    return at == BUILD_WAITS || at == BUILD_RUNNING || !s->partsAhead( false );
+}
+
+bool RenderPipeline::loadsAtOnce( EffectShader *s )
+{
+    return s->isCompiled()
+           || ( s->hasFile() && s->prepared()
+                && ( buildsAhead() ? shaderAhead( s->programFiles(), false ) == BUILD_READY
+                                   : s->plainFragment() && shaderPrebuildReady( s->fragmentFile() ) ) );
 }
 
 void RenderPipeline::warmAhead( bool warmed )
 {
-    const auto due = [&warmed]( EffectShader *s )
+    bool       busy = false; // what is due has more to build
+    const auto due = [&warmed, &busy]( EffectShader *s )
     {
-        if ( !s || s->isCompiled() || waitsForBuild( s ) || warmed )
+        if ( !s )
+            return;
+        if ( waitsForBuild( s ) || !s->partsAhead( true ) )
+            busy = true;
+        if ( s->isCompiled() || warmed || waitsForBuild( s ) )
             return;
         QElapsedTimer t;
         t.start();
@@ -2653,12 +2666,14 @@ void RenderPipeline::warmAhead( bool warmed )
     due( at( m_effectFx, static_cast<int>( m_scheduler.nextFx() ) ) );
     // Everything else goes to the disk only, one look a frame: the transitions, which may come at any change, the
     // effects, the scenes.
+    if ( busy )
+        return;
     size_t i = m_aheadCursor;
     for ( const std::vector<EffectShader *> *v : { &m_effectTransitions, &m_effectFx, &m_effectTextures } )
     {
         if ( i < v->size() )
         {
-            if ( !waitsForBuild( ( *v )[i] ) )
+            if ( !waitsForBuild( ( *v )[i] ) && ( *v )[i]->partsAhead( true ) )
                 ++m_aheadCursor;
             return;
         }
@@ -3874,7 +3889,7 @@ void RenderPipeline::stepChambers( const AudioFeatures &audioFx )
         return;
     m_chamber.plan( m_effectTextures, m_scheduler.actTexture(), m_scheduler.nextTexture(), m_scheduler.texState() != 0,
                     [this]( unsigned int i )
-    { return m_scheduler.suitsMirrors( i ); } );
+    { return m_scheduler.suitsMirrors( i ); }, loadsAtOnce );
     glcoreDebugMark( "chambers" );
     m_chamber.draw( m_effectTextures, m_scheduler.actTexture(), m_scheduler.nextTexture(), m_scheduler.texState() != 0,
                     m_globaltime, m_interpolationTexture, audioFx );

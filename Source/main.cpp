@@ -783,8 +783,8 @@ int main( int argc, char *argv[] )
         EngineClock::startVirtual();
     }
 
-    // The pieces heard are known again (SongMemory): their sketches lie beside the settings (ini songMemory=false: none).
-    // Not in an export, which would be another video each time.
+    // The pieces heard are known again (SongMemory): their sketches lie beside the settings (ini songMemory=false:
+    // none). Not in an export, which would be another video each time.
     if ( !VideoExport::requested()
          && QSettings( SettingsFile::path(), QSettings::IniFormat ).value( "songMemory", true ).toBool() )
         SongMemory::setFolder(

@@ -210,6 +210,33 @@ void bindPhotos( const PassProg &p, const LabScene &scene )
         glUniform1f( p.photoBMix, scene.mixB );
 }
 
+/**  Whether the helper process builds the passes (shaderAhead(), 26.12.2026): in a live run on a machine that has it.
+ *
+ * @return
+ *   False in a video export, which builds on use, and without the helper.
+ **/
+bool helped()
+{
+    return !EngineClock::isVirtual() && shaderAheadAvailable();
+}
+
+/**  Has a pass built by the helper if it is not there yet.
+ *
+ * @param file  The pass's shader file. (in)
+ *
+ * @return
+ *   True if using it now builds nothing (or if the helper cannot build it).
+ **/
+bool passThere( const std::string &file )
+{
+    if ( s_passProgs.count( file ) )
+        return true;
+    ProgramFiles f;
+    f.frag = file;
+    const BuildStateE at = shaderAhead( f, true );
+    return at == BUILD_READY || at == BUILD_FAILED;
+}
+
 /**  Pass shaders built in the background a few at a time, once per session (every lab, each frame).
  *
  * @param source  The lab's tables; their branches are the passes to build. (in)
@@ -219,6 +246,11 @@ void bindPhotos( const PassProg &p, const LabScene &scene )
  **/
 void warmPasses( const ChainSource &source )
 {
+    if ( helped() )
+    {
+        ChainPasses::ahead( source, true );
+        return;
+    }
     if ( !s_passWarmInit )
     {
         s_passWarmInit = true;
@@ -329,6 +361,31 @@ struct StateS
 };
 } // namespace
 
+bool ChainPasses::ahead( const ChainSource &source, bool all )
+{
+    static std::set<const ChainSource *> complete; // (the tables stay for the session: ChainSource::of())
+    if ( complete.count( &source ) || !source.hasChain() || !helped() )
+        return true;
+    const bool pieces = !source.branches( PieceStage ).empty();
+    for ( const std::string &file : { IdPass, MixPass, FallbackPass } )
+        if ( !passThere( file ) )
+            return false;
+    if ( pieces )
+        for ( const std::string &file : { TubePass, RestPass, KaleidoPass } )
+            if ( !passThere( file ) )
+                return false;
+    if ( source.is3D() && !passThere( Start3DPass ) )
+        return false;
+    if ( !all )
+        return true;
+    for ( int s : { 0, 1, 2, 3, PieceStage } )
+        for ( int b : source.branches( s ) )
+            if ( ( s != PieceStage || b > 0 ) && !passThere( passFile( s == PieceStage ? 'P' : Stage[s], b ) ) )
+                return false;
+    complete.insert( &source );
+    return true;
+}
+
 bool ChainPasses::built( const ChainSource &source, const ChainWorld &c )
 {
     if ( EngineClock::isVirtual() )
@@ -347,6 +404,13 @@ bool ChainPasses::built( const ChainSource &source, const ChainWorld &c )
         need.push_back( TubePass );
     if ( c.kind == KaleidoKind && source.isFlat() )
         need.push_back( KaleidoPass );
+    if ( helped() )
+    {
+        bool there = true;
+        for ( const std::string &file : need )
+            there = passThere( file ) && there;
+        return there;
+    }
     bool ready = shaderPrebuildPoll() == 0;
     for ( const std::string &file : need )
     {

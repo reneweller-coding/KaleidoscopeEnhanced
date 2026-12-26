@@ -225,6 +225,14 @@ public:
      *   The files, as its builder takes them.
      **/
     virtual ProgramFiles programFiles() const;
+    /**  Has the programs built that it runs besides its own: a chain lab's passes.
+     *
+     * @param all  Every one of them; else those it needs for its first picture. (in)
+     *
+     * @return
+     *   True when they are there (or it has none).
+     **/
+    bool partsAhead( bool all ) const;
     /**  Whether this effect comes from a file.
      *
      * @return
@@ -851,8 +859,9 @@ public:
     /** The second photo's fade between its two slots this frame (set by RenderPipeline::updateImageState()): the
      * `photoBMix` every scene that declares it receives, 0 = slot 0 (unit PhotoBUnit), 1 = slot 1 (PhotoBUnit + 1).
      **/
-    static float     M_PhotoBMix;
-    static float     M_PhotoLives; ///< `photoLives`: 1 while a running picture stands in for the photos (RenderPipeline::bindPhotos()).
+    static float M_PhotoBMix;
+    static float M_PhotoLives;        ///< `photoLives`: 1 while a running picture stands in for the photos
+                                      ///< (RenderPipeline::bindPhotos()).
     static const int PhotoBUnit = 38; ///< Units of the second photo's slots: texPhotoB0 here, texPhotoB1 one up.
     /** The photo's depth (26.11.2026, PhotoDepth.h; set by RenderPipeline::updateImageState()): `photoDepthAmt`,
      * 1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else 0 (alpha is 255 then).

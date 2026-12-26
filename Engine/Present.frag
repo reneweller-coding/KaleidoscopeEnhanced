@@ -130,13 +130,13 @@ uniform vec4           sceneGrade; ///< scene grade: x/z the look (0 off, 1 fade
 uniform float audioDrop;           ///< drop / slam pulse (streak boost, rewind seasoning)
 
 // ---- The music's light (MusicLight.h, docs/engine-internals.md (114)): light only, no colour, no motion ----
-uniform vec3 musicHit;   ///< a beat: the light from below (kick), of the rim (snare), of the fine grain (hi-hat)
-uniform vec2 musicLean;  ///< the light's lean to the right (panorama) and upward (timbre), at the picture's edge
-uniform vec3 musicPart;  ///< the part of the piece: the rim's light, the lean upward, the contrast (all -/+)
+uniform vec3  musicHit;   ///< a beat: the light from below (kick), of the rim (snare), of the fine grain (hi-hat)
+uniform vec2  musicLean;  ///< the light's lean to the right (panorama) and upward (timbre), at the picture's edge
+uniform vec3  musicPart;  ///< the part of the piece: the rim's light, the lean upward, the contrast (all -/+)
 uniform float musicClear; ///< the contrast of the fine structure: +1 doubles it, below 0 softer (timbre, hi-hat)
-uniform vec4 musicGlint; ///< the four groups of glints a hi-hat lights in turn
-uniform vec4 musicWaveA; ///< a chord's ring: centre (screen heights from the middle), radius, strength
-uniform vec4 musicWaveB; ///< a second ring
+uniform vec4  musicGlint; ///< the four groups of glints a hi-hat lights in turn
+uniform vec4  musicWaveA; ///< a chord's ring: centre (screen heights from the middle), radius, strength
+uniform vec4  musicWaveB; ///< a second ring
 
 // ---- Wave 2 ----
 uniform float     letterbox;     ///< CinemaScope bars 0..1 (the drop tears them open)
@@ -786,8 +786,9 @@ void main()
 
     // The music's light: each instrument at its own place, as much as the scene does not show itself; in calm music
     // the panorama, the timbre and the chords.  The weights of kick and snare average 1 over a 16:9 picture.
-    if ( abs( musicClear ) + dot( musicGlint, vec4( 1.0 ) ) + musicHit.x + musicHit.y + musicHit.z + musicWaveA.w + musicWaveB.w + abs( musicLean.x ) + abs( musicLean.y )
-             + abs( musicPart.x ) + abs( musicPart.y ) + abs( musicPart.z )
+    if ( abs( musicClear ) + dot( musicGlint, vec4( 1.0 ) ) + musicHit.x + musicHit.y + musicHit.z + musicWaveA.w
+             + musicWaveB.w + abs( musicLean.x ) + abs( musicLean.y ) + abs( musicPart.x ) + abs( musicPart.y )
+             + abs( musicPart.z )
          > 0.0005 )
     {
         vec2  mp = vec2( ( uv.x - 0.5 ) * ( frameRes.x / frameRes.y ), uv.y - 0.5 );
@@ -799,17 +800,19 @@ void main()
         if ( abs( musicClear ) + dot( musicGlint, vec4( 1.0 ) ) + musicHit.z > 0.0005 )
         {
             // what is brighter than its surroundings: grain, sparks, edges of light.  The surroundings are a
-            // twentieth of the height at every resolution, from four taps, so that the coarse level's texels do not show
+            // twentieth of the height at every resolution, from four taps, so that the coarse level's texels do not
+            // show
             const vec3 Luma = vec3( 0.299, 0.587, 0.114 );
             vec2       size = vec2( textureSize( tex, 0 ) );
             float      lod = max( log2( size.y / 270.0 ) + 2.0, 0.0 );
             vec2       st = 0.5 * exp2( lod ) / size;
             float      here = dot( clamp( textureLod( tex, puv, 0.0 ).rgb, 0.0, 1.0 ), Luma );
-            float      around = 0.25 * dot( clamp( textureLod( tex, puv + st, lod ).rgb, 0.0, 1.0 )
-                                                + clamp( textureLod( tex, puv - st, lod ).rgb, 0.0, 1.0 )
-                                                + clamp( textureLod( tex, puv + vec2( st.x, -st.y ), lod ).rgb, 0.0, 1.0 )
-                                                + clamp( textureLod( tex, puv - vec2( st.x, -st.y ), lod ).rgb, 0.0, 1.0 ),
-                                            Luma );
+            float      around = 0.25
+                                * dot( clamp( textureLod( tex, puv + st, lod ).rgb, 0.0, 1.0 )
+                                           + clamp( textureLod( tex, puv - st, lod ).rgb, 0.0, 1.0 )
+                                           + clamp( textureLod( tex, puv + vec2( st.x, -st.y ), lod ).rgb, 0.0, 1.0 )
+                                           + clamp( textureLod( tex, puv - vec2( st.x, -st.y ), lod ).rgb, 0.0, 1.0 ),
+                                       Luma );
             light += musicHit.z * 4.0 * smoothstep( 0.02, 0.22, here - around );
             fine = exp2( musicClear * clamp( log2( ( here + 0.04 ) / ( around + 0.04 ) ), -1.5, 1.5 ) );
             // the glints: round, each at its own place, out of the picture's own light (a black sky has none)

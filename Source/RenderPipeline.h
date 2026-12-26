@@ -1132,6 +1132,14 @@ public:
      *   True if it has to wait for it; false if building it now takes a few ms (or if nobody else can build it).
      **/
     static bool waitsForBuild( EffectShader *s );
+    /**  Whether a scene can be shown in this very frame.
+     *
+     * @param s  The scene. (in)
+     *
+     * @return
+     *   True if its program is loaded, or built and loaded in a few ms.
+     **/
+    static bool loadsAtOnce( EffectShader *s );
 
 private:
     QHash<EffectShader *, qint64> m_progLastUse; ///< Last frame stamp at which a 2D scene was active, fading in or
@@ -2141,8 +2149,8 @@ private:
     void bindSceneInputs();
     /**  Binds the photos the scenes read: both cross-fading photos and the second photo's two slots.
      *
-     * @param instead  A texture that stands in for all of them (a live input, the scene in a kaleidoscope's chamber); 0:
-     *                 the photos. (in)
+     * @param instead  A texture that stands in for all of them (a live input, the scene in a kaleidoscope's chamber);
+     * 0: the photos. (in)
      **/
     void bindPhotos( GLuint instead );
     /**  Decides which kaleidoscope holds a running scene and draws those scenes' pictures (LiveChamber).
@@ -2455,7 +2463,8 @@ private:
                                ///< 0..2, default 1): times the preset's (setMusicLight()).
     static bool M_ShipStories;        ///< The ships of the space journeys have stories (ini shipStories, default on;
                                       ///< shipStories()).
-    static float M_LiveChamber; ///< How often a kaleidoscope holds a running scene instead of the photo (ini liveChamber).
+    static float M_LiveChamber;       ///< How often a kaleidoscope holds a running scene instead of the photo (ini
+                                      ///< liveChamber).
     static bool M_LabJourneys; ///< One photo goes through several labs now and then (ini labJourneys, default on;
                                ///< labJourneys()).
     static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.

@@ -687,11 +687,11 @@ void SceneScheduler::tick( const Tick &t )
     // does.  If no drop comes, the scene's own time ends it.  Not in a calm preset, which never cuts on a drop.
     const float beat_secs = 60.f / ( 40.f + 160.f * std::max( t.estimatedBPM, 0.004f ) );
     // A PIECE HEARD BEFORE (26.12.2026, SongMemory): its drops and turning points are known ahead, to half a second.
-    const bool  knows = !bench && t.turnIn >= 0.f;
-    const bool  run_up = !bench && m_sceneFadeMin <= 0.f
+    const bool knows = !bench && t.turnIn >= 0.f;
+    const bool run_up = !bench && m_sceneFadeMin <= 0.f
                         && ( knows ? t.dropIn > 0.f && t.dropIn <= 16.f * beat_secs
-                                    : m_regieWarm > 20.f && t.buildUp > 0.45f && t.phraseSecsLeft > 0.f
-                                          && t.phraseSecsLeft <= 16.f * beat_secs );
+                                   : m_regieWarm > 20.f && t.buildUp > 0.45f && t.phraseSecsLeft > 0.f
+                                         && t.phraseSecsLeft <= 16.f * beat_secs );
     // ANSWERED: a natural change waits for the phrase and its fade ends on the 8-bar boundary -- where a new section
     // begins.  The analyser names the section a fraction of a second later, and the scene that had just come in for
     // that very boundary was cut away after the two-second minimum (20 of 47 section cuts in the structure track).
@@ -732,7 +732,7 @@ void SceneScheduler::tick( const Tick &t )
     // same way.
     // In a piece heard before the drop itself is known, each one is prepared for once, and no other is expected.
     const bool  drop_told = knows && t.dropIn >= 4.f && t.dropIn <= 40.f
-                           && std::fabs( m_logClock + t.dropIn - m_dropTold ) > 5.0;
+                            && std::fabs( m_logClock + t.dropIn - m_dropTold ) > 5.0;
     const float drop_in = drop_told ? t.dropIn : t.phraseSecsLeft;
     if ( drop_told )
         m_dropTold = m_logClock + t.dropIn;
@@ -1074,8 +1074,8 @@ void SceneScheduler::tick( const Tick &t )
                                           : 0.5f * std::clamp( full_fade, std::max( m_sceneFadeMin, 3.f ), 16.f );
         const bool  on_turn = turns && t.turnIn <= turn_lead && t.turnIn > 0.5f * turn_lead;
         const bool  turn_due = on_turn && !forced
-                              && ts > std::max( calm_music ? m_calmStay : 6.f,
-                                                ( tex[m_actTexture]->walksWithMusic() ? 0.8f : 0.5f ) * m_texFadeDur );
+                               && ts > std::max( calm_music ? m_calmStay : 6.f,
+                                                 ( tex[m_actTexture]->walksWithMusic() ? 0.8f : 0.5f ) * m_texFadeDur );
         if ( ( passes_on ? hand_over : ts > m_texFadeDur ) || ( forced && ts > min_solo ) || guard_end || turn_due )
         {
             if ( !m_pendingEffectChange )
@@ -1507,8 +1507,8 @@ void SceneScheduler::beginSolo( const Tick &t )
         m_pendingSectionStore = -1;
     }
 
-    const int leg = m_voyage.follow( m_actTexture );  // the next scene of a space journey, if one is under way
-    const int lab = m_labTrip.follow( m_actTexture ); // the next laboratory of a photo's journey
+    const int leg = m_voyage.follow( m_actTexture ); // the next scene of a space journey, if one is under way
+    const int lab = m_labTrip.follow( m_actTexture );               // the next laboratory of a photo's journey
     const int out = m_unveilFor ? m_unveilFor( m_actTexture ) : -1; // the scene in the kaleidoscope on screen
     m_wholeAsked = -1.f;
     m_aloneFor = 0.f;
@@ -1596,7 +1596,8 @@ void SceneScheduler::beginSolo( const Tick &t )
         m_nextTexture = static_cast<unsigned int>( lab );
         m_nextHow = "labs";
     }
-    else if ( out >= 0 && static_cast<size_t>( out ) < tex.size() && !isRecentTexture( static_cast<unsigned int>( out ) )
+    else if ( out >= 0 && static_cast<size_t>( out ) < tex.size()
+              && !isRecentTexture( static_cast<unsigned int>( out ) )
               && !( m_bannedFor && m_bannedFor( tex[out]->fragmentName() ) ) )
     {
         m_nextTexture = static_cast<unsigned int>( out );

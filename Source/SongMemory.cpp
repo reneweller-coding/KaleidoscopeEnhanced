@@ -26,7 +26,7 @@ namespace fs = std::filesystem;
 
 std::string SongMemory::M_Folder;
 
-static const char     Magic[4] = { 'K', 'S', 'M', '1' }; ///< A sketch's first bytes; another layout gets another number.
+static const char Magic[4] = { 'K', 'S', 'M', '1' }; ///< A sketch's first bytes; another layout gets another number.
 static const char    *Ending = ".sketch";                ///< The files' ending: nothing else in the folder is touched.
 static const float    QuantCode = 127.f / 0.7f;          ///< The codes' unit (no weighted component is above 0.65).
 static const uint32_t MostSteps = 1u << 16;              ///< A longer sketch is a broken file.
@@ -162,7 +162,8 @@ void SongMemory::save( PieceS &p )
     const fs::path to = fs::u8path( p.file ), draft = fs::u8path( p.file + ".new" );
     {
         std::ofstream  out( draft, std::ios::binary | std::ios::trunc );
-        const uint32_t head[3] = { static_cast<uint32_t>( p.steps() ), static_cast<uint32_t>( p.turns.size() ), p.plays };
+        const uint32_t head[3] = { static_cast<uint32_t>( p.steps() ), static_cast<uint32_t>( p.turns.size() ),
+                                   p.plays };
         out.write( Magic, 4 );
         out.write( reinterpret_cast<const char *>( head ), sizeof( head ) );
         out.write( reinterpret_cast<const char *>( p.raw.data() ), static_cast<std::streamsize>( p.raw.size() ) );
@@ -210,7 +211,8 @@ void SongMemory::findTurns( PieceS &p, const std::vector<float> &drops )
         for ( int s = 0; s < n; ++s )
             top = std::max( top, x[static_cast<size_t>( s ) * Dims + i] );
         for ( int s = 0; s < n; ++s )
-            x[static_cast<size_t>( s ) * Dims + i] = std::max( x[static_cast<size_t>( s ) * Dims + i], top - 45.f / 6.f );
+            x[static_cast<size_t>( s ) * Dims + i] = std::max( x[static_cast<size_t>( s ) * Dims + i],
+                                                               top - 45.f / 6.f );
     }
     std::vector<float> weight( side );
     for ( int i = 0; i < side; ++i )
@@ -276,7 +278,7 @@ void SongMemory::findTurns( PieceS &p, const std::vector<float> &drops )
                 break;
             const float at = s * Step;
             if ( std::none_of( p.turns.begin(), p.turns.end(), [at]( const TurnS &t )
-                 { return std::fabs( t.at - at ) < 12.f; } ) )
+            { return std::fabs( t.at - at ) < 12.f; } ) )
                 p.turns.push_back( { at, rise[s], 0 } );
         }
     }
@@ -295,7 +297,7 @@ void SongMemory::learn()
     // Between the two it is neither: two sketches of one piece would stand in each other's way for ever (a song that
     // repeats itself all the time was known after two minutes only, 26.12.2026).
     const auto most = std::max_element( m_pieces.begin(), m_pieces.end(), []( const PieceS &a, const PieceS &b )
-                                        { return a.taken < b.taken; } );
+    { return a.taken < b.taken; } );
     PieceS    *known = most != m_pieces.end() && 2 * most->taken > steps ? &*most : nullptr;
     if ( !known && most != m_pieces.end() && 7 * most->taken > steps )
         return;
@@ -349,7 +351,7 @@ void SongMemory::newSong()
 
 void SongMemory::closeStep()
 {
-    float dB[2 * Shape], mean = 0.f;
+    float  dB[2 * Shape], mean = 0.f;
     double total = 0.;
     for ( int b = 0; b < 2 * Shape; ++b )
     {
@@ -362,7 +364,8 @@ void SongMemory::closeStep()
         all += c;
     int8_t raw[Raw];
     for ( int i = 0; i < Shape; ++i )
-        raw[i] = static_cast<int8_t>( std::clamp( std::lround( dB[2 * i] + dB[2 * i + 1] - 2.f * mean ), -127l, 127l ) );
+        raw[i] = static_cast<int8_t>(
+            std::clamp( std::lround( dB[2 * i] + dB[2 * i + 1] - 2.f * mean ), -127l, 127l ) );
     for ( int i = 0; i < 12; ++i )
         raw[Shape + i] = static_cast<int8_t>( std::lround( 127.f * std::sqrt( std::max( m_chroma[i], 0.f ) / all ) ) );
     raw[Raw - 1] = static_cast<int8_t>(
@@ -412,8 +415,8 @@ void SongMemory::judge()
     {
         const std::vector<float> &run = m_pieces[k].run;
         // the place that began with the piece, where it was heard from its beginning
-        const auto   at = std::max_element( run.begin(), run.end() );
-        const float  score = *at / m_norm;
+        const auto  at = std::max_element( run.begin(), run.end() );
+        const float score = *at / m_norm;
         if ( score > top )
         {
             second = top;
@@ -459,7 +462,8 @@ void SongMemory::judge()
     {
         m_told = true;
         fprintf( stderr, "SONGS: known again after %.0f s, at %.0f s of %.0f (heard %u times, %.2f against %.2f)\n",
-                 heard * Step, place * Step, run.size() * Step, m_pieces[static_cast<size_t>( best )].plays, top, second );
+                 heard * Step, place * Step, run.size() * Step, m_pieces[static_cast<size_t>( best )].plays, top,
+                 second );
     }
 }
 

@@ -8,16 +8,16 @@
  *  @brief
  *  A running scene in the chamber of a kaleidoscope, where the photo was.
  *
- *  The kaleidoscopes of the library (Tools/scenegen/mirror_lib.glsl) look at a photo between their mirrors: a still, however
- *  much the mirrors turn.  Here another scene of the preset, the GUEST, is drawn into a square picture of the photos' size
- *  each frame, and the kaleidoscope, the HOST, reads that picture instead of the photo (26.12.2026).
+ *  The kaleidoscopes of the library (Tools/scenegen/mirror_lib.glsl) look at a photo between their mirrors: a still,
+ * however much the mirrors turn.  Here another scene of the preset, the GUEST, is drawn into a square picture of the
+ * photos' size each frame, and the kaleidoscope, the HOST, reads that picture instead of the photo (26.12.2026).
  *
  *  Two ways lead from one to the other.  The scene that was on screen can go into the mirrors: it is the guest while it
- *  fades out and runs on inside without a break.  And the guest can come out: it is the next scene, and the fade unveils it
- *  at the moment it has reached.  Neither starts the guest anew (SceneScheduler::setKeepCallback()).
+ *  fades out and runs on inside without a break.  And the guest can come out: it is the next scene, and the fade
+ * unveils it at the moment it has reached.  Neither starts the guest anew (SceneScheduler::setKeepCallback()).
  *
- *  Which scenes can be guests is asked of the scene: a flat picture of its own that needs nothing of the pipeline but the
- *  photos and the music (canEnter()).
+ *  Which scenes can be guests is asked of the scene: a flat picture of its own that needs nothing of the pipeline but
+ * the photos and the music (canEnter()).
  *
  *  @author René Weller
  */
@@ -36,7 +36,8 @@ struct AudioFeatures;
 
 /** @class LiveChamber
  *
- * Up to two kaleidoscopes at a time (the one on screen and the one fading in), each with its guest and the picture of it.
+ * Up to two kaleidoscopes at a time (the one on screen and the one fading in), each with its guest and the picture of
+ * it.
  **/
 class LiveChamber
 {
@@ -59,22 +60,23 @@ public:
      **/
     void setWish( const std::string &name ) { m_wish = name; }
 
-    /**  Decides, as soon as a kaleidoscope is the next scene, whether it has a guest and which: a guest with a model has
-     * the time of a scene to load it.  Lets the guests of those that have gone go.  Once a frame, before the scenes are
-     * drawn.
+    /**  Decides, as soon as a kaleidoscope is the next scene, whether it has a guest and which: a guest with a model
+     * has the time of a scene to load it.  Lets the guests of those that have gone go.  Once a frame, before the scenes
+     * are drawn.
      *
      * @param tex     The preset's scenes. (in)
      * @param act     The scene on screen. (in)
      * @param next    The scene to come. (in)
      * @param fading  True while both are drawn. (in)
      * @param suits   Whether the picture of a scene gains by mirrors (SceneScheduler::suitsMirrors()). (in)
+     * @param loads   Whether a scene's program is loaded, or built and loaded in a few ms. (in)
      **/
     void plan( const std::vector<EffectShader *> &tex, unsigned int act, unsigned int next, bool fading,
-               const std::function<bool( unsigned int )> &suits );
+               const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ) );
 
-    /**  Draws the guests' pictures.  Leaves the framebuffer, the viewport and the program to the caller; the photos stay
-     * bound.  A guest whose model has not arrived when its kaleidoscope begins stays away: the photo is shown, for no
-     * picture may change at once.
+    /**  Draws the guests' pictures.  Leaves the framebuffer, the viewport and the program to the caller; the photos
+     * stay bound.  A guest whose model has not arrived when its kaleidoscope begins stays away: the photo is shown, for
+     * no picture may change at once.
      *
      * @param tex     The preset's scenes. (in)
      * @param act     The scene on screen. (in)
@@ -180,12 +182,16 @@ private:
      * @param host   The kaleidoscope. (in)
      * @param other  The other scene on screen, -1: none. (in)
      * @param suits  Whether the picture of a scene gains by mirrors. (in)
+     * @param loads  Whether a scene's program is loaded, or built and loaded in a few ms. (in)
      *
      * @return
      *   The guest's index, -1: none.
+     *
+     * @sideeffects
+     *   Loads its program if need be.
      **/
     int choose( const std::vector<EffectShader *> &tex, int host, int other,
-                const std::function<bool( unsigned int )> &suits );
+                const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ) );
 
     /**  Makes a slot's picture where there is none yet.
      *
@@ -196,14 +202,14 @@ private:
      **/
     static bool ensurePicture( SlotS &s );
 
-    SlotS              m_slot[2];     ///< The kaleidoscopes on screen.
+    SlotS              m_slot[2];        ///< The kaleidoscopes on screen.
     GLuint             m_solidFbo = 0;   ///< The 3D guests' framebuffer, four samples a pixel.
     GLuint             m_solidColor = 0; ///< Its colours.
     GLuint             m_solidDepth = 0; ///< Its depth.
-    std::vector<int>   m_lately;      ///< The last guests, the newest behind: they wait before they come again.
-    std::string        m_wish;        ///< setWish()
-    float              m_share = 0.f; ///< setShare()
-    unsigned long long m_state = 0;   ///< roll()'s stream; 0: not started.
+    std::vector<int>   m_lately;         ///< The last guests, the newest behind: they wait before they come again.
+    std::string        m_wish;           ///< setWish()
+    float              m_share = 0.f;    ///< setShare()
+    unsigned long long m_state = 0;      ///< roll()'s stream; 0: not started.
 };
 
 #endif

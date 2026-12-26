@@ -81,6 +81,15 @@ public:
      *   True when drawing the world builds nothing; in a video export always.
      **/
     static bool built( const ChainSource &source, const ChainWorld &c );
+    /**  Has the helper process build a lab's passes before the lab is on screen, one after the other (shaderAhead()).
+     *
+     * @param source  The lab's tables. (in)
+     * @param all     Those of every class; else those that any world may need. (in)
+     *
+     * @return
+     *   True when they are there, and without the helper: then they are built while the lab runs (warmPasses()).
+     **/
+    static bool ahead( const ChainSource &source, bool all );
     /**  The geometry program of a 3D lab for a world, both ends of a structure fade included.
      *
      * @param source  The lab's tables. (in)

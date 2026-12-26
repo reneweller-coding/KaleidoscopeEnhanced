@@ -72,8 +72,8 @@ static bool fillsChamber( const char *frag )
 bool LiveChamber::isHost( const char *frag )
 {
     // The library's kaleidoscopes with the photo in the chamber.  Not here: those with an object of their own in it (a
-    // ship, crystals, gas, beams), those that read its light as a landscape (KaleidoFiligree, whose threads would jump with
-    // every lamp), and the first ones, which read the photo for its colours only.
+    // ship, crystals, gas, beams), those that read its light as a landscape (KaleidoFiligree, whose threads would jump
+    // with every lamp), and the first ones, which read the photo for its colours only.
     static const char *names[] = {
         "KaleidoBrilliant",
         "KaleidoCurvedWorlds",
@@ -128,7 +128,7 @@ float LiveChamber::roll()
 }
 
 int LiveChamber::choose( const std::vector<EffectShader *> &tex, int host, int other,
-                         const std::function<bool( unsigned int )> &suits )
+                         const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ) )
 {
     const int n = static_cast<int>( tex.size() );
     if ( !m_wish.empty() )
@@ -149,20 +149,31 @@ int LiveChamber::choose( const std::vector<EffectShader *> &tex, int host, int o
     const auto fits = [&]( int i )
     {
         return i != host && !isHost( tex[i]->fragmentName() ) && fillsChamber( tex[i]->fragmentName() )
-               && suits( static_cast<unsigned int>( i ) ) && canEnter( tex[i] );
+               && suits( static_cast<unsigned int>( i ) )
+               && ( tex[i]->isCompiled() ? canEnter( tex[i] ) : loads( tex[i] ) );
     };
     // The scene that goes out goes into the mirrors.
-    if ( other >= 0 && fits( other ) && roll() < FollowShare )
+    if ( other >= 0 && tex[other]->isCompiled() && fits( other ) && roll() < FollowShare )
         return other;
     std::vector<int> pool;
     for ( int i = 0; i < n; ++i )
         if ( i != other && std::find( m_lately.begin(), m_lately.end(), i ) == m_lately.end() && fits( i ) )
             pool.push_back( i );
-    return pool.empty() ? -1 : pool[std::min( static_cast<size_t>( roll() * pool.size() ), pool.size() - 1 )];
+    // One whose program lies on the disk is loaded now; only then it can be asked what it needs (canEnter()).
+    for ( int k = 0; k < 3 && !pool.empty(); ++k )
+    {
+        const size_t at = std::min( static_cast<size_t>( roll() * pool.size() ), pool.size() - 1 );
+        const int    guest = pool[at];
+        tex[guest]->ensureCompiled();
+        if ( canEnter( tex[guest] ) )
+            return guest;
+        pool.erase( pool.begin() + static_cast<std::ptrdiff_t>( at ) );
+    }
+    return -1;
 }
 
 void LiveChamber::plan( const std::vector<EffectShader *> &tex, unsigned int act, unsigned int next, bool fading,
-                        const std::function<bool( unsigned int )> &suits )
+                        const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ) )
 {
     if ( act >= tex.size() || next >= tex.size() )
         return;
@@ -188,7 +199,7 @@ void LiveChamber::plan( const std::vector<EffectShader *> &tex, unsigned int act
             continue;
         SlotS &s = m_slot[m_slot[0].host < 0 ? 0 : 1];
         s.host = scene;
-        s.guest = choose( tex, scene, seen[1 - k], suits );
+        s.guest = choose( tex, scene, seen[1 - k], suits, loads );
         s.out = s.guest >= 0 && s.guest != seen[1 - k] && m_wish.empty() && roll() < UnveilShare;
         s.drawn = false;
         if ( s.guest < 0 )
@@ -293,10 +304,11 @@ void LiveChamber::draw( const std::vector<EffectShader *> &tex, unsigned int act
         {
             EffectShader *e = tex[s.guest];
             // On its way out of the mirrors it finds back to its own pace.
-            const bool outside = s.guest == static_cast<int>( act ) || ( fading && s.guest == static_cast<int>( next ) );
+            const bool outside = s.guest == static_cast<int>( act )
+                                 || ( fading && s.guest == static_cast<int>( next ) );
             const bool leaves = outside && s.host == static_cast<int>( act );
             e->setPace( leaves ? 1.f : Pace, !s.drawn && !outside );
-            const bool    solid = e->is3D() && ensureSolid();
+            const bool solid = e->is3D() && ensureSolid();
             glBindFramebuffer( GL_FRAMEBUFFER, solid ? m_solidFbo : s.fbo );
             glViewport( 0, 0, Size, Size );
             glDisable( GL_DEPTH_TEST );

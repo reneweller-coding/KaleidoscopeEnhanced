@@ -19,7 +19,8 @@
  *    the picture guard's tiny sample (PresentPass::guardSample()), the scene BEFORE this light.  What the scene does
  *    itself is taken off what is wanted; a scene that answers in full gets nothing.
  *  - **In calm music** (AudioFeatures::calm) the light leans to the side the sound comes from and up or down with the
- *    timbre, a bright timbre brings the fine structure out of the picture and a dark one lets it go soft, and a chord change sends a wide soft ring of light across the picture, from the side of the panorama.
+ *    timbre, a bright timbre brings the fine structure out of the picture and a dark one lets it go soft, and a chord
+ * change sends a wide soft ring of light across the picture, from the side of the panorama.
  *
  *  - **The tune** lifts the light with its high notes and lowers it with its low ones.
  *  - **Each part of the piece** (AudioFeatures::sectionId) has its own light -- a darker or a brighter rim, a floor or
@@ -61,21 +62,21 @@ public:
         float wave[2][4] = {}; ///< Two rings: centre x and y (screen heights from the middle), radius, strength.
     };
 
-    static constexpr int   Lag = 12;          ///< A sample shows the picture this many frames ago (PresentPass).
-    static constexpr float WantKick = 0.11f;  ///< The change of the picture's log brightness a full kick should make.
-    static constexpr float WantSnare = 0.09f; ///< The same for a full snare.
-    static constexpr float WantHat = 0.08f;   ///< The same for a full hi-hat.
-    static constexpr float ClearHat = 0.5f;   ///< Out::clear of a full hi-hat.
+    static constexpr int   Lag = 12;           ///< A sample shows the picture this many frames ago (PresentPass).
+    static constexpr float WantKick = 0.11f;   ///< The change of the picture's log brightness a full kick should make.
+    static constexpr float WantSnare = 0.09f;  ///< The same for a full snare.
+    static constexpr float WantHat = 0.08f;    ///< The same for a full hi-hat.
+    static constexpr float ClearHat = 0.5f;    ///< Out::clear of a full hi-hat.
     static constexpr float ClearBright = 0.9f; ///< Out::clear of the brightest timbre in a calm piece ...
     static constexpr float ClearDark = 0.45f;  ///< ... and, below 0, of its darkest.
-    static constexpr float GlintMost = 1.6f;  ///< What a full hi-hat adds to the light in the middle of a glint.
-    static constexpr float LeanMost = 0.14f;  ///< The lean's largest change of the light at the picture's edge.
-    static constexpr float TuneMost = 0.10f;  ///< The tune's largest lean.
-    static constexpr float PartSecs = 2.5f;   ///< How fast a part's light comes (two stages of it).
-    static constexpr float WaveMost = 0.18f;  ///< A chord ring's largest change of the light.
-    static constexpr float WaveSecs = 7.f;    ///< A ring's life.
-    static constexpr float WaveReach = 2.2f;  ///< How far it runs, screen heights.
-    static constexpr float WaveApart = 3.f;   ///< Seconds between two rings at least.
+    static constexpr float GlintMost = 1.6f;   ///< What a full hi-hat adds to the light in the middle of a glint.
+    static constexpr float LeanMost = 0.14f;   ///< The lean's largest change of the light at the picture's edge.
+    static constexpr float TuneMost = 0.10f;   ///< The tune's largest lean.
+    static constexpr float PartSecs = 2.5f;    ///< How fast a part's light comes (two stages of it).
+    static constexpr float WaveMost = 0.18f;   ///< A chord ring's largest change of the light.
+    static constexpr float WaveSecs = 7.f;     ///< A ring's life.
+    static constexpr float WaveReach = 2.2f;   ///< How far it runs, screen heights.
+    static constexpr float WaveApart = 3.f;    ///< Seconds between two rings at least.
 
     /**  One frame.
      *

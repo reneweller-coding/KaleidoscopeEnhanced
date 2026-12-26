@@ -809,13 +809,13 @@ private:
                                    ///< limit).
     float m_harmCutCooldown = 0.f; ///< Seconds until another harmonic cut is allowed (45 s apart: chord changes are
                                    ///< frequent, a cut on each would be restless).
-    int   m_lastSectionCount = 0;  ///< Last seen Tick::sectionCount, to detect the rising edge of a new section.
-    int   m_lastDropCount = 0;     ///< Last seen Tick::dropCount, to detect the rising edge of a new drop.
-    bool  m_dropInSong = false;    ///< A drop has come in this song (newSong() clears it): the phrase grid is anchored.
-    float m_secsSinceDrop = 1e9f;  ///< Seconds since the last drop; the phrase grid drifts with the tempo error.
-    double m_dropTold = -1.e9;     ///< When the last drop of a known piece falls that the show prepared for (#m_logClock).
-    float m_spectacleFor = 0.f;    ///< Seconds the spectacle reserve still waits for its predicted drop (0 = none).
-    int   m_missedDrops = 0;       ///< Reserves that ran out without a drop since the last drop (2: no more).
+    int    m_lastSectionCount = 0; ///< Last seen Tick::sectionCount, to detect the rising edge of a new section.
+    int    m_lastDropCount = 0;    ///< Last seen Tick::dropCount, to detect the rising edge of a new drop.
+    bool   m_dropInSong = false;   ///< A drop has come in this song (newSong() clears it): the phrase grid is anchored.
+    float  m_secsSinceDrop = 1e9f; ///< Seconds since the last drop; the phrase grid drifts with the tempo error.
+    double m_dropTold = -1.e9; ///< When the last drop of a known piece falls that the show prepared for (#m_logClock).
+    float  m_spectacleFor = 0.f;   ///< Seconds the spectacle reserve still waits for its predicted drop (0 = none).
+    int    m_missedDrops = 0;      ///< Reserves that ran out without a drop since the last drop (2: no more).
     // A drop triggered the change: when it fires, it becomes a HARD cut
     // (music-video look) or the shatter transition instead of the normal
     // cross-fade.
