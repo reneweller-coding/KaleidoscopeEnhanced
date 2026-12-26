@@ -32,7 +32,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -128,6 +129,30 @@ void finish( vec3 col )
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
 }
 
+/**  The film with a whole number of creases round its middle, so that the way round ends as it began.
+ *
+ * @param uv     The point in the photo. (in)
+ * @param r      Distance from the middle. (in)
+ * @param th     Angle, radians. (in)
+ * @param n      Number of creases, whole. (in)
+ * @param pull   How far a face shifts the photo. (in)
+ * @param sheen  Light on the creases. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 film( vec2 uv, float r, float th, float n, float pull, float sheen )
+{
+    float warp = ( valueNoise2( vec2( r * 4.0, 3.1 ) + 1.6 * vec2( cos( th ), sin( th ) ) ) - 0.5 ) * 0.5 * r;
+    float arc = th * n / 6.2831853 + warp * 4.0;
+    float fr = abs( fract( arc ) - 0.5 ) * 2.0;
+    float crease = exp( -pow( fr / 0.05, 2.0 ) ) * smoothstep( 0.0, 0.12, r );
+    float face = mod( floor( arc ), n );
+    vec2  off = ( hash22( vec2( face, 5.0 ) ) - 0.5 ) * pull * smoothstep( 0.0, 0.5, r );
+    return imgLod( uv + off, 0.5 ) * ( 0.85 + 0.25 * hash21( vec2( face, 1.0 ) ) )
+           + crease * sheen * vec3( 1.0, 0.98, 0.95 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -139,15 +164,9 @@ void main()
     float r = length( d );
     float th = atan( d.y, d.x );
     float N = 7.0 + 8.0 * clamp( creasesP, 0.0, 1.0 ) + 4.0 * clamp( audioSwell, 0.0, 1.0 );
-    float warp = ( valueNoise2( vec2( r * 4.0, floor( th * N / 6.2831853 ) * 3.1 ) ) - 0.5 ) * 0.5 * r;
-    float s = sin( 0.5 * ( N * th + 6.2831853 * 0.0 ) );
-    float arc = th * N / 6.2831853 + warp * 4.0;
-    float fr = abs( fract( arc ) - 0.5 ) * 2.0;
-    float crease = exp( -pow( fr / 0.05, 2.0 ) ) * smoothstep( 0.0, 0.12, r );
-    float face = floor( arc );
-    vec2  off = ( hash22( vec2( face, 5.0 ) ) - 0.5 ) * ( 0.02 + 0.07 * clamp( reachP, 0.0, 1.0 ) )
-                * smoothstep( 0.0, 0.5, r );
-    vec3  col = imgLod( uv + off, 0.5 ) * ( 0.85 + 0.25 * hash21( vec2( face, 1.0 ) ) )
-                + crease * 0.5 * vec3( 1.0, 0.98, 0.95 ) * ( 0.5 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) );
+    // whole numbers of creases, the next one melting in as the swell asks for more
+    float pull = 0.02 + 0.07 * clamp( reachP, 0.0, 1.0 ), sheen = 0.25 + 0.25 * clamp( audioSwell, 0.0, 1.0 );
+    vec3  col = mix( film( uv, r, th, floor( N ), pull, sheen ), film( uv, r, th, floor( N ) + 1.0, pull, sheen ),
+                     smoothstep( 0.0, 1.0, fract( N ) ) );
     finish( col );
 }

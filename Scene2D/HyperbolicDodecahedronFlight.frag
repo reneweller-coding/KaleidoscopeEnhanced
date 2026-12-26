@@ -35,7 +35,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -197,9 +198,10 @@ void main()
         vec3  x = rd * t;
         float hd = 2.0 * atanh( min( t, 0.999 ) ); // the hyperbolic distance travelled
         vec3  photo = imgLod( gF.xz * 0.6 + 0.5, 0.5 );
-        vec3  tn = imgPalette( 0.15 + 0.11 * gN + 0.03 * audioPhase );
-        vec3  c = mix( tn * 1.3, photo * 1.4, 0.4 + 0.5 * clamp( photoP, 0.0, 1.0 ) )
-                  * ( 0.8 + 0.8 * clamp( audioKick, 0.0, 1.0 ) );
+        // (toned by the way there: the count of cells begins anew where the flight does)
+        vec3 tn = imgPalette( 0.15 + 0.055 * hd + 0.03 * audioPhase );
+        vec3 c = mix( tn * 1.3, photo * 1.4, 0.4 + 0.5 * clamp( photoP, 0.0, 1.0 ) )
+                 * ( 0.8 + 0.8 * clamp( audioKick, 0.0, 1.0 ) );
         col = mix( col, c, exp( -0.28 * hd ) );
     }
     col += tone * glow;

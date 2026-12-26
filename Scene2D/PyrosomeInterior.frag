@@ -39,7 +39,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
@@ -365,15 +366,21 @@ void main()
     vec2       qa = mod( w, R ) - 0.5 * R, qb = mod( w - 0.5 * R, R ) - 0.5 * R;
     vec2       q = dot( qa, qa ) < dot( qb, qb ) ? qa : qb;
     vec2       cid = w - q;
-    float      hz = hash21( floor( cid * 2.0 + 0.5 ) );
+    vec2       iz = floor( cid * 2.0 + 0.5 );
+    float      hz = hash21( vec2( mod( iz.x, 2.0 * n ), iz.y ) ); // the way round ends at the first zooid
     float      rq = length( q / vec2( 0.42, 0.36 ) );
     float      zooid = smoothstep( 1.0, 0.45, rq ) * 0.6 + exp( -pow( ( rq - 0.55 ) / 0.12, 2.0 ) ) * 0.6;
     // the waves: from touch points spaced along the tube, each at its own angle
-    float src = floor( z / 3.0 + 0.5 ) * 3.0;
-    float a0 = 6.2831853 * fract( sin( src * 12.9898 ) * 43758.5453 );
-    float da = abs( fract( ( a - a0 ) / 6.2831853 + 0.5 ) - 0.5 ) * 6.2831853;
-    float age = length( vec2( z - src, da ) ) / speed;
-    float wave = onsetAgo( age ) * exp( -0.35 * age );
+    // (the two nearest: each wave has died where the next touch point takes over)
+    float wave = 0.0;
+    for ( int i = 0; i < 2; ++i )
+    {
+        float src = ( floor( z / 3.0 ) + float( i ) ) * 3.0;
+        float a0 = 6.2831853 * fract( sin( src * 12.9898 ) * 43758.5453 );
+        float da = abs( fract( ( a - a0 ) / 6.2831853 + 0.5 ) - 0.5 ) * 6.2831853;
+        float age = length( vec2( z - src, da ) ) / speed;
+        wave += onsetAgo( age ) * exp( -0.35 * age ) * smoothstep( 3.0, 1.0, abs( z - src ) );
+    }
     float lit = rest * ( 0.7 + 0.6 * hz ) + 2.2 * wave;
     float fade = exp( -0.22 * dz ) * smoothstep( 0.0, 0.25, dz );
     vec3  col = famLight( fh, 0.3 + 0.4 * hz, 0.3 + 0.5 * wave ) * zooid * lit * fade;

@@ -89,7 +89,8 @@ void main()
         vec3 x = rd * t;
         float hd = 2.0 * atanh(min(t, 0.999));                  // the hyperbolic distance travelled
         vec3 photo = imgLod(gF.xz * 0.6 + 0.5, 0.5);
-        vec3 tn = imgPalette(0.15 + 0.11 * gN + 0.03 * audioPhase);
+        // (toned by the way there: the count of cells begins anew where the flight does)
+        vec3 tn = imgPalette(0.15 + 0.055 * hd + 0.03 * audioPhase);
         vec3 c = mix(tn * 1.3, photo * 1.4, 0.4 + 0.5 * clamp(photoP, 0.0, 1.0)) * (0.8 + 0.8 * clamp(audioKick, 0.0, 1.0));
         col = mix(col, c, exp(-0.28 * hd));
     }

@@ -214,7 +214,10 @@ void main()
     float in_cell = smoothstep( wire_w * 0.9, wire_w * 1.6, seam ) * filled;
     col = mix( col, cell_col * lamp, in_cell );
     // A spark from the kiln lights one cell at a time on the kick.
-    float spark_cell = step( 0.93, hash21( vec2( id, floor( clock * 0.7 ) ) ) );
+    // (each spark is out before the next cells are chosen)
+    float turn = fract( clock * 0.7 );
+    float spark_cell = step( 0.93, hash21( vec2( id, floor( clock * 0.7 ) ) ) ) * smoothstep( 0.0, 0.12, turn )
+                       * smoothstep( 1.0, 0.88, turn );
     col += enamel * in_cell * spark_cell * audioKick * 0.7;
 
     // The gold wire: the cloison itself, standing proud of the enamel.

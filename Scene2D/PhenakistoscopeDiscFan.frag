@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -114,8 +115,9 @@ void main()
     float fk = fract( kf );
     float step_ = 0.018 + 0.03 * clamp( audioSwell, 0.0, 1.0 );
     vec2  dir = vec2( cos( 0.6 ), sin( 0.6 ) );
-    vec2  sh = ( k + 6.0 ) * step_ * dir;
-    float zoom = 1.0 + 0.012 * k;
+    k = 6.0 - abs( mod( k, 12.0 ) - 6.0 ); // the steps go there and back: the ring closes
+    vec2  sh = ( k + 3.0 ) * step_ * dir;
+    float zoom = 1.0 + 0.012 * ( k - 3.0 );
     vec3  c = imgLod( ( rot2( rot ) * p ) * 0.9 / zoom + 0.5 - sh * 0.5, 0.4 );
     float gap = smoothstep( 0.0, 0.03, fk ) * ( 1.0 - smoothstep( 0.97, 1.0, fk ) );
     float sa = a - 1.7 * rot;

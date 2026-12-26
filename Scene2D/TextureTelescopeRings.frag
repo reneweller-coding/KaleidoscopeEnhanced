@@ -40,15 +40,17 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;      ///< Spectral spread, 0..1.
+uniform float audioSpread;      ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;        ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSnare;       ///< Snare envelope, 0..1.
 uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
 uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                 ///< silence).
 uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -322,7 +324,7 @@ void main()
     // Profile across the ring: bevel at the outer step, knurling at the inner rim.
     float bevel = smoothstep( 0.82, 0.9, fu );
     float knurl_zone = smoothstep( 0.18, 0.1, fu );
-    float kn = 0.5 + 0.5 * sin( ang * ( 60.0 + 60.0 * clamp( knurlP, 0.0, 1.0 ) ) + fu * 20.0 );
+    float kn = 0.5 + 0.5 * sin( ang * floor( 60.5 + 60.0 * clamp( knurlP, 0.0, 1.0 ) ) + fu * 20.0 );
     vec3  col = face * ( 0.55 + 0.45 * smoothstep( 0.0, 0.5, fu ) );
     col = mix( col, metal * ( 0.3 + 0.7 * kn ), knurl_zone * 0.8 );
     // Bevel lit by a light from the upper left.
@@ -333,7 +335,7 @@ void main()
     float edge = exp( -( 1.0 - fu ) / ( px_u * 2.0 ) );
     col += mix( gc, vec3( 1.0 ), 0.5 ) * edge * lit * ( 0.3 + 1.0 * kick );
     // Scale ticks engraved on the face.
-    float nt = 2.0 * floor( 18.0 + 18.0 * clamp( tickP, 0.0, 1.0 ) );
+    float nt = 10.0 * floor( 4.0 + 3.99 * clamp( tickP, 0.0, 1.0 ) ); // tens: every fifth is a long one, all round
     float ta = abs( fract( ang * nt / 6.2831853 ) - 0.5 );
     float tpx = fw_a * nt / 6.2831853 + 1e-4;
     float tick = smoothstep( tpx * 1.5, 0.0, ta - 0.02 ) * smoothstep( 0.65, 0.6, fu ) * smoothstep( 0.3, 0.35, fu );
