@@ -9,6 +9,7 @@ Ephemeris (Tools/manual/make_preview.py). GitHub takes it by hand: Settings, Gen
 Social preview.
 """
 import os
+import re
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -27,6 +28,10 @@ def font(name, size):
     except OSError:
         return ImageFont.load_default()
 
+
+# How many scenes there are: the catalogue counts them, so the picture cannot fall behind.
+with open(os.path.join(ROOT, "docs", "Catalog", "Katalog.md"), encoding="utf-8") as f:
+    SCENES = int(re.search(r"_(\d+) Szenen", f.read(4000)).group(1))
 
 img = Image.new("RGB", (W, H), BG)
 d = ImageDraw.Draw(img)
@@ -49,7 +54,7 @@ img.paste(logo, (56, 78), logo)
 d.text((56, 240), "KALEIDOSCOPE", font=font("segoeuib.ttf", 44), fill=NAME)
 d.text((58, 292), "ENHANCED", font=font("segoeuib.ttf", 30), fill=NAME)
 y = 350
-for line in ("A music visualizer that listens", "to whatever is playing:", "2,427 scenes, 3D models, photos,", "driven by rhythm and mood."):
+for line in ("A music visualizer that listens", "to whatever is playing:", f"{SCENES:,} scenes, 3D models, photos,", "driven by rhythm and mood."):
     d.text((58, y), line, font=font("segoeui.ttf", 23), fill=TEXT)
     y += 32
 for line in ("Windows and Linux, Qt 6 / OpenGL 4.3,", "free and open source"):
