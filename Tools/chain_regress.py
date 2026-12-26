@@ -7,25 +7,26 @@ run the lab's own uber shader.  Both must give the same picture.  With
 KALEIDO_FREEZE_TIME (the scene stands at one moment, silent audio),
 KALEIDO_FIXED_PHOTO and KALEIDO_SEED two runs are pixel-identical, so any
 difference is a bug in the generator or the runner.  Only the passes look on beyond
-a photo's edge (endless_lib.glsl, 25.12.2026); here both mirror it.
+a photo's edge (endless_lib.glsl, 25.12.2026), after the last stage and between two;
+here both sides mirror it (KALEIDO_NO_ENDLESS).
 
 Run i pins every stage to position i modulo its number of classes (the 2D lab's
 positions, pickStage(knob, n) in the shader; the counts come from
 Tools/scenegen/chain_classes.py -- 72, 33, 26 and 28 on 21.11.2026), so every
 class of every stage is shown at least once in as many runs as stage A has
 classes; the order, the time tilt and the look vary with i too.  Each run is a
-full-resolution screenshot of the app (web remote /api/screenshot), once with
-the runner and once without, on a private copy of the settings (KALEIDO_SETTINGS).
+picture the app takes itself (640 x 360), once with the runner and once without,
+on a private copy of the settings (KALEIDO_SETTINGS).
 Until 21.11.2026 the counts were written in here (58, 23, 18, 20) and had fallen
 behind the labs: run i showed another position than it printed, and 14 classes of
 stage A were never shown.
 
-  python Tools/chain_regress.py                 # all combinations (72, ~80 min)
-  python Tools/chain_regress.py --every 6       # every 6th (12, ~14 min)
+  python Tools/chain_regress.py                 # all combinations (72, ~25 min)
+  python Tools/chain_regress.py --every 6       # every 6th (12, ~4 min)
   python Tools/chain_regress.py --only 12 30    # these combinations
 Exit code: the number of combinations whose mean difference exceeds --tol.
 """
-import argparse, io, os, re, shutil, subprocess, sys, time, urllib.request
+import argparse, io, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REL = os.path.join(ROOT, "Release")
@@ -54,37 +55,26 @@ def preset(pins):
             'ConfigurationName="_regress" hidden="true">\n' + blk + "\n" + fx + "\n</configuration>\n")
 
 
-def shot(pins, out, runner, photo, wait):
+def shot(pins, out, runner, photo):
+    """One frozen picture: the app takes it itself and ends (KALEIDO_FREEZE_SHOT, as Tools/scene_snapshots.py does): it
+    waits for its programs, runs its 600 fixed steps without vsync and reads the frame until two reads agree.  Until
+    26.12.2026 this went through the web remote after a fixed wait, 35 s a picture, and could come before the freeze."""
     io.open(os.path.join(ROOT, "Presets", "_regress.xml"), "w", encoding="utf-8").write(preset(pins))
-    env = PS.env(dict(os.environ, KALEIDO_MAX_RUNTIME_SECS=str(int(wait) + 10), KALEIDO_NO_ACTIVATE="1",
+    if os.path.exists(out):
+        os.remove(out)
+    env = PS.env(dict(os.environ, KALEIDO_MAX_RUNTIME_SECS="75", KALEIDO_NO_ACTIVATE="1",
                       KALEIDO_FREEZE_TIME="30", KALEIDO_FIXED_PHOTO=photo, KALEIDO_SEED="7",
+                      KALEIDO_NO_VSYNC="1", KALEIDO_FREEZE_SHOT=out,
+                      KALEIDO_NP_FAKE="none|none@999999",   # whatever the machine plays has no title in the picture
                       KALEIDO_CHAIN_SS="0",    # supersampling changes the sparkling classes on purpose
                       KALEIDO_NO_ENDLESS="1"))   # so do the photos beyond their edges, which only the passes know
     if not runner:
         env["KALEIDO_NO_CHAINPASS"] = "1"
-    p = subprocess.Popen([os.path.join(REL, EXE), "-c", "_regress", "-l"], cwd=REL, env=env,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        for attempt in range(4):                              # the uber shader may still be compiling
-            time.sleep(wait if attempt == 0 else 3)
-            lg = io.open(os.path.join(REL, "kaleidoscope.log"), encoding="utf-8", errors="replace").read()
-            m = re.search(r"WEB REMOTE: http://<this-pc>:(\d+)/", lg)
-            try:
-                urllib.request.urlopen(urllib.request.Request(
-                    "http://127.0.0.1:%s/api/screenshot" % (m.group(1) if m else "8091"),
-                    headers={"X-Kaleido": "1"}), timeout=5).read()   # an action: the remote wants the header
-            except OSError:
-                continue
-            time.sleep(1.5)
-            lg = io.open(os.path.join(REL, "kaleidoscope.log"), encoding="utf-8", errors="replace").read()
-            saved = re.findall(r"Saved screenshot: (.*)", lg)
-            if saved:
-                f = saved[-1].strip()
-                shutil.move(f if os.path.isabs(f) else os.path.join(REL, f), out)
-                return True
-        return False
-    finally:
-        p.wait(timeout=60)
+    p = subprocess.run([os.path.join(REL, EXE), "-c", "_regress", "-t", "0"], cwd=REL, env=env,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=120)
+    log = p.stderr.decode("utf-8", "replace")
+    io.open(out[:-4] + ".log", "w", encoding="utf-8").write(log)
+    return "FREEZE shot saved" in log and os.path.exists(out)
 
 
 def main():
@@ -93,8 +83,6 @@ def main():
     ap.add_argument("--only", type=int, nargs="*", help="these combinations (0..%d)" % (COMBOS - 1))
     ap.add_argument("--tol", type=float, default=0.5, help="mean absolute difference (0..255) that counts as a failure")
     ap.add_argument("--photo", default=None, help="the fixed photo (default: the first in Images/)")
-    ap.add_argument("--wait", type=float, default=22.0,
-                    help="seconds before the screenshot (the exposure settles on the frozen frame: ~20 s)")
     ap.add_argument("--pin", action="append", default=[], metavar="NAME=VALUE",
                     help="pin one more knob of the entry in every run, e.g. --pin depthLook=6")
     ap.add_argument("--keep", help="keep the screenshots in this folder")
@@ -102,7 +90,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     from PIL import Image
     import numpy as np
-    photo = a.photo or sorted(os.listdir(os.path.join(ROOT, "Images")))[0]
+    photo = a.photo or min(f for f in os.listdir(os.path.join(ROOT, "Images")) if f.lower().endswith((".jpg", ".png")))
     work = a.keep or os.path.join(os.environ.get("TEMP", "."), "chain_regress")
     os.makedirs(work, exist_ok=True)
     combos = a.only if a.only else list(range(0, COMBOS, a.every))
@@ -117,7 +105,7 @@ def main():
             pins.update(dict(x.split("=", 1) for x in a.pin))
             # the class the shader picks from the pinned knob: pickStage(x, n) = min(floor(x * n), n - 1)
             names = " | ".join(cc.CLASSES[k][min(int(float(pins[k]) * n), n - 1)] or "none" for k, n in N.items())
-            ra, rb = os.path.join(work, "run_%02d.png" % i), os.path.join(work, "uber_%02d.png" % i)
+            ra, rb = os.path.join(work, "run_%02d.jpg" % i), os.path.join(work, "uber_%02d.jpg" % i)
             # A combination that fails is shown once more, with a longer wait.  After a change of the lab's text the
             # driver's shader cache is cold for every specialised copy it has not seen: the first start of a
             # combination then compiles past the wait and the screenshot shows the fallback or nothing (27.11.2026:
@@ -125,8 +113,7 @@ def main():
             # start).  A real difference fails twice.
             d, got, again = 0.0, False, ""
             for attempt in (0, 1):
-                w = a.wait + 18.0 * attempt
-                got = shot(pins, ra, True, photo, w) and shot(pins, rb, False, photo, w + 2)
+                got = shot(pins, ra, True, photo) and shot(pins, rb, False, photo)
                 if got:
                     x = np.asarray(Image.open(ra).convert("RGB")).astype(float)
                     y = np.asarray(Image.open(rb).convert("RGB")).astype(float)

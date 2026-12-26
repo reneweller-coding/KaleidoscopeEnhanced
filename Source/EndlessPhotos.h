@@ -17,7 +17,8 @@
  *  Each photo slot of RenderPipeline (the photo on screen, the next one, the second photo's two) has a tile of its own;
  *  tiles change places with their photos and are never copied.
  *
- *  `KALEIDO_NO_ENDLESS=1` switches the tiles off: every photo is mirrored at its edge, for comparisons.
+ *  `KALEIDO_NO_ENDLESS=1` switches the tiles off, for comparisons: every photo is mirrored at its edge, and the chain
+ *  labs' passes mirror between two stages (ChainPasses.cpp).
  *
  *  @author René Weller
  */

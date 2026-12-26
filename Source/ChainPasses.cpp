@@ -643,7 +643,10 @@ void ChainPasses::run( const LabScene &scene, const ChainWalk &walk, const Chain
     m_run.scene = &scene;
     m_run.walk = &walk;
     m_run.speed = scene.knobs.value( "speedP", 0.5f );
-    m_run.endless = glGetUniformLocation( scene.prog, "endlessAmt" ) >= 0; // (not where a finished scene is bent)
+    // Not where a finished scene is bent, and not where every photo is mirrored for a comparison (EndlessPhotos.h): the
+    // lab's own shader, which Tools/chain_regress.py holds the passes against, mirrors between two stages as well.
+    static const char *Mirrored = getenv( "KALEIDO_NO_ENDLESS" );
+    m_run.endless = glGetUniformLocation( scene.prog, "endlessAmt" ) >= 0 && !( Mirrored && atoi( Mirrored ) != 0 );
     std::copy( was.view, was.view + 4, m_run.view );
     if ( m_source.is3D() )
         draw3D( cam );

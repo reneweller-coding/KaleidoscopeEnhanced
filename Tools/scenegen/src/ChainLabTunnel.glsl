@@ -268,7 +268,7 @@ vec2 stageC(vec2 uv)
 vec2 breathD(vec2 uv, vec2 r, int b)
 {
     if (b == 0 || b == 1 || b == 5) return r;
-    return morphMix(uv, r, 0.55 + 0.45 * clamp(audioSwell, 0.0, 1.0));
+    return mix(uv, r, 0.55 + 0.45 * clamp(audioSwell, 0.0, 1.0)); // (not mirrored first: that put a crease where the warp leaves the photo)
 }
 #ifndef SPEC_D0
 vec2 stageDs(vec2 uv, int k, float v) { return breathD(uv, stageDk(uv, k, v), ordd(k)); }

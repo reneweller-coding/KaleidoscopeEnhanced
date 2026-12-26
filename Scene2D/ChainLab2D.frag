@@ -6632,7 +6632,8 @@ vec2 breathD( vec2 uv, vec2 r, int b )
 {
     if ( b == 0 || b == 1 || b == 5 )
         return r;
-    return morphMix( uv, r, 0.55 + 0.45 * clamp( audioSwell, 0.0, 1.0 ) );
+    return mix( uv, r, 0.55 + 0.45 * clamp( audioSwell, 0.0, 1.0 ) ); // (not mirrored first: that put a crease where
+                                                                      // the warp leaves the photo)
 }
 #ifndef SPEC_D0
 /**  Stage D's transform k, its displacement breathing with the swell (see breathD()).
@@ -6969,7 +6970,7 @@ vec2 pcH2( vec2 c, float s )
 /**  What the music does to part id: every part has a place of its own in the bar, for as long as the world stands, so
  * the pattern of the drums wanders through the parts instead of moving them all at once.
  *
- * @param id  (in)
+ * @param id  The part's number (its cell). (in)
  *
  * @return
  *   x the low, y the middle, z the high hit, w the layer of the sound, each 0..1.
@@ -6980,8 +6981,8 @@ vec4 pcBeat( vec2 id )
 }
 /**  Its turn: the middle hit tilts the part one way or the other.
  *
- * @param id  (in)
- * @param b   (in)
+ * @param id  The part's number (its cell). (in)
+ * @param b   What the music does to it (pcBeat()). (in)
  *
  * @return
  *   The angle, in radians.
@@ -6992,7 +6993,7 @@ float pcTilt( vec2 id, vec4 b )
 }
 /**  Its closeness: the low hit and the layer bring the picture in the part nearer.
  *
- * @param b  (in)
+ * @param b  What the music does to it (pcBeat()). (in)
  *
  * @return
  *   A factor for the size of what it shows, below 1: nearer.
@@ -7003,7 +7004,7 @@ float pcNear( vec4 b )
 }
 /**  Its light: the high hit and the layer.
  *
- * @param b  (in)
+ * @param b  What the music does to it (pcBeat()). (in)
  *
  * @return
  *   A factor for its light.
