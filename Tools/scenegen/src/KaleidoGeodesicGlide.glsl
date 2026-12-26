@@ -37,9 +37,9 @@ void main()
     vec2 p = screenP(), w = vec2(Middle[i], Corner[i]);
     float wide = mix(2.25, 2.70, widthP) + 0.10 * sin(0.07 * sceneTime);                 // hyperbolic length over the frame's height
     float lean = 0.05 * (2.0 * slopeP - 1.0) + 0.015 * sin(0.05 * sceneTime);
-    float period = mirrorWorldPeriod(w.x, w.y), size = mirrorWorldSize(w.x, w.y);
+    float size = mirrorWorldSize(w.x, w.y);
     vec4 r = mirrorMove(mirrorRay(p), wide, lean, vec2(0.0));
-    r.x = mod(r.x + 0.045 * sceneTime + 1.0 * sceneAdvance + 0.5 * period, period) - 0.5 * period;
+    r.x = mirrorGlide(r.x + 0.045 * sceneTime + 1.0 * sceneAdvance, w.x, w.y);
     r = mirrorWorld(mirrorMove(mirrorRibbon(r), 1.0 / size, 0.0, vec2(0.0)), w.x, w.y);
     float n = r.w;
     vec3 axis = mirrorWorldAxis(w.x, w.y);

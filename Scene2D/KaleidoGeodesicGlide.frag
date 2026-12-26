@@ -327,6 +327,27 @@ float mirrorWorldPeriod( float p, float q )
     return 2.0 * ( inner + outer + ( mod( q, 2.0 ) < 0.5 ? 0.0 : acosh( cos( a ) / sin( b ) ) ) );
 }
 
+/**  A way along the ribbon's middle line, folded at the two nearest places where a mirror crosses the line at a right
+ * angle.
+ *
+ * @param x  The way in hyperbolic length. (in)
+ * @param p  The petals round the origin. (in)
+ * @param q  The petals round the other corners. (in)
+ *
+ * @return
+ *   The place on the half period that ends at the middle of the origin tile's side.
+ *
+ * The way may be as long as it likes, and the place stays near the origin, where the numbers are exact.  The fold is a
+ * reflection of the world itself: it changes neither the pattern nor, on either side of the fold, how many mirrors
+ * mirrorWorld() counts.  A mod() over the period kept the pattern, too, but for an odd p the two ends of a period lie a
+ * different number of tiles from the origin, and the row's light stepped there: a line across the picture.
+ **/
+float mirrorGlide( float x, float p, float q )
+{
+    float full = mirrorWorldPeriod( p, q ), side = acosh( cos( 3.14159265 / q ) / sin( 3.14159265 / p ) );
+    return side - 0.5 * full + abs( mod( x - side, full ) - 0.5 * full );
+}
+
 /**  The hyperbolic plane as an endless ribbon: from the ribbon to the unit disc.
  *
  * @param r  The ray on the ribbon: x the way along the line in hyperbolic length, y -pi/2 .. pi/2 its two far
@@ -696,9 +717,9 @@ void main()
     float wide = mix( 2.25, 2.70, widthP ) + 0.10 * sin( 0.07 * sceneTime ); // hyperbolic length over the frame's
                                                                              // height
     float lean = 0.05 * ( 2.0 * slopeP - 1.0 ) + 0.015 * sin( 0.05 * sceneTime );
-    float period = mirrorWorldPeriod( w.x, w.y ), size = mirrorWorldSize( w.x, w.y );
+    float size = mirrorWorldSize( w.x, w.y );
     vec4  r = mirrorMove( mirrorRay( p ), wide, lean, vec2( 0.0 ) );
-    r.x = mod( r.x + 0.045 * sceneTime + 1.0 * sceneAdvance + 0.5 * period, period ) - 0.5 * period;
+    r.x = mirrorGlide( r.x + 0.045 * sceneTime + 1.0 * sceneAdvance, w.x, w.y );
     r = mirrorWorld( mirrorMove( mirrorRibbon( r ), 1.0 / size, 0.0, vec2( 0.0 ) ), w.x, w.y );
     float n = r.w;
     vec3  axis = mirrorWorldAxis( w.x, w.y );
