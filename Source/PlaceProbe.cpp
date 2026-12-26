@@ -665,6 +665,13 @@ SweepS sweep( const ShootF &shoot, float way, int steps, int w, int h, bool all 
     return s;
 }
 
+/**  Draws the scene n times, small and out of sight, and hands every picture on once all of them are drawn.
+ *
+ * @param n      How many pictures; more than the buffer holds are left out. (in)
+ * @param paint  Draws the scene; its argument says whether the whole screen is meant. (in)
+ * @param set    Called with a picture's number before it is drawn: sets what that picture is to show. (in)
+ * @param read   Called with the pixels of each picture in turn, RGBA, W x H. (in)
+ **/
 void draw( int n, const std::function<void( bool )> &paint, const std::function<void( int )> &set,
            const std::function<void( const unsigned char * )> &read )
 {

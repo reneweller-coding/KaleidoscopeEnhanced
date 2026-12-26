@@ -6970,6 +6970,9 @@ vec2 pcH2( vec2 c, float s )
  * the pattern of the drums wanders through the parts instead of moving them all at once.
  *
  * @param id  (in)
+ *
+ * @return
+ *   x the low, y the middle, z the high hit, w the layer of the sound, each 0..1.
  **/
 vec4 pcBeat( vec2 id )
 {
@@ -6979,6 +6982,9 @@ vec4 pcBeat( vec2 id )
  *
  * @param id  (in)
  * @param b   (in)
+ *
+ * @return
+ *   The angle, in radians.
  **/
 float pcTilt( vec2 id, vec4 b )
 {
@@ -6987,6 +6993,9 @@ float pcTilt( vec2 id, vec4 b )
 /**  Its closeness: the low hit and the layer bring the picture in the part nearer.
  *
  * @param b  (in)
+ *
+ * @return
+ *   A factor for the size of what it shows, below 1: nearer.
  **/
 float pcNear( vec4 b )
 {
@@ -6995,6 +7004,9 @@ float pcNear( vec4 b )
 /**  Its light: the high hit and the layer.
  *
  * @param b  (in)
+ *
+ * @return
+ *   A factor for its light.
  **/
 float pcLit( vec4 b )
 {

@@ -58,7 +58,7 @@ public:
     SongMemory &operator=( const SongMemory & ) = delete;
 
     /**  Where the sketches are kept, for every memory that starts listening afterwards.  Called once, before the
-     * analyser runs.  KALEIDO_SONG_MEMORY=<folder> goes before it, in every program (0: none).
+     * analyser runs.  KALEIDO_SONG_MEMORY, set to a folder, goes before it, in every program (0: none).
      *
      * @param path  The folder (made if needed), empty: the program remembers nothing. (in)
      **/

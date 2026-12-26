@@ -273,6 +273,29 @@ def role(entry, ships):
     return "" if tag == attribute(entry, "voyage") else tag
 
 
+# Where a ship's crew ring sits, as the yard built it (parts.crew_ring; shares of her length): its middle along her, half its
+# width, the height of its axis; 0 for one without a ring.  A story's entry is made from another ship's and would turn the ring
+# where that one has hers.
+RING_KNOBS = ("ringZP", "ringWP", "axisP")
+RINGS = {
+    "CarrierMeridian": ("0.2128", "0.0566", "0"),
+    "CarrierVantage": ("0.2128", "0.0566", "0"),
+    "HaulerNorthwardLine": ("0.3545", "0.0308", "0.0554"),
+    "HaulerOxbowNine": ("0.3545", "0.0308", "0.0544"),
+    "HaulerTamsinGray": ("0.3545", "0.0308", "0.0554"),
+    "LinerEveningTide": ("0.213", "0.0896", "0"),
+    "LinerQueenOfHalloran": ("0.213", "0.0896", "0"),
+    "MerchanterAdeleMarrow": ("0.3042", "0.0309", "0"),
+    "MerchanterLanternOfVire": ("0.3042", "0.0333", "-0.0666"),
+    "MerchanterQuillanRoss": ("0.3042", "0.0333", "-0.058"),
+    "MerchanterSaintElian": ("0.3042", "0.0356", "0"),
+    "OreCarrierBlackSeam": ("0", "0", "0"),
+    "SurveyFartherShore": ("-0.051", "0.0359", "-0.0109"),
+    "SurveyQuietReach": ("-0.051", "0.0359", "0"),
+    "TankerBlueLedger": ("0.3318", "0.0343", "0"),
+}
+
+
 def casts(ordinary, ships):
     """The entries a story alone calls, made from the ordinary ones so that every knob keeps a value that was looked
     at: the same scene, the ship another.  A scene that is gone from the master has none.  Returns their texts in order."""
@@ -293,6 +316,9 @@ def casts(ordinary, ships):
         e = re.sub(r'(\sprobability=")[^"]*"', r'\g<1>0"', e, count=1)
         for which, ship in (("model", one), ("model2", two)):
             e = with_model(e, which, ship) if ship else e
+        if one and 'name="ringZP"' in e:
+            for knob, value in zip(RING_KNOBS, RINGS[one]):
+                e = with_knob(e, knob, value)
         for knob, value in knobs:
             e = with_knob(e, knob, value)
         out.append(e)

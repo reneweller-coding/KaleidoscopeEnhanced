@@ -61,16 +61,22 @@ const int TWorkB = 4;    ///< its second field
 const int TLight = 5;    ///< x the height of everything, yz its slope, w the share of light the heights around let through
 
 /// The processes, the classes of the acts' first slot.
+/** @{ */
 const int PRivers = 0, PFrost = 1, PMoss = 2, PMarble = 3, PSand = 4, PFire = 5;
 const int PTide = 6, PSkin = 7, PCrack = 8, PThreads = 9, PStream = 10;
+/** @} */
 
 /// The views, the classes of the second slot: the whole photo, near by, a land under a tilted camera, turned, petals, a lattice.
+/** @{ */
 const int VWhole = 0, VNear = 1, VLand = 2, VTurn = 3, VPetals = 4, VTiles = 5;
+/** @} */
 
 /// Where the control row keeps the last hits, the last great hits and the views of the mirrors' next places.  Before them:
 /// 0 process, act, seed, age; 1 how much, healing, variant, pace; 2 direction, cushions, time; 3 to 6 the camera, its
 /// mirrors and their paces; 7 and 12 lamp and lantern; 8 and 9 the hits' clocks; 10 what changes only out of sight; 11 the view.
+/** @{ */
 const int CRings = 16, CGreat = 24, CBoxes = 40;
+/** @} */
 
 /**  The petals a variant's scope has.
  *

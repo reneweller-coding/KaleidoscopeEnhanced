@@ -100,7 +100,8 @@ vec2 gCw, gCt; ///< gCw: Centre of the wandering transforms this frame (drifts s
 /** @} */
 uniform vec4 pieceW; ///< The pieces: the world's cut (seed), the view shown (seed), the next view (seed), the change to
                      ///< it 0..1.
-uniform vec4 pieceBeat[16];
+uniform vec4 pieceBeat[16]; ///< What the music does to the parts of each sixteenth of the bar: the low, the middle, the
+                            ///< high hit that falls there, the loudness of their layer of the sound.
 /** @{ */
 float gPcD = 9.0, gPcS = 1.0, gPcB = 0.0; ///< gPcD: Distance to the nearest joint between the pieces, in picture
                                           ///< heights; gPcS: The light on the piece, a factor; gPcB: Share of the
@@ -175,18 +176,48 @@ vec2 pcH2( vec2 c, float s )
     return mix( hash22( c * 1.13 + s * 5.17 + pieceW.y * 2.71 ), hash22( c * 1.13 + s * 5.17 + pieceW.z * 2.71 ),
                 pcGo( c ) );
 }
+/**  What the music does to part id: every part has a place of its own in the bar, for as long as the world stands, so
+ * the pattern of the drums wanders through the parts instead of moving them all at once.
+ *
+ * @param id  The part's number (its cell). (in)
+ *
+ * @return
+ *   x the low, y the middle, z the high hit, w the layer of the sound, each 0..1.
+ **/
 vec4 pcBeat( vec2 id )
 {
     return pieceBeat[int( 15.99 * pcK( id, 61.0 ) )];
 }
+/**  Its turn: the middle hit tilts the part one way or the other.
+ *
+ * @param id  The part's number (its cell). (in)
+ * @param b   What the music does to it (pcBeat()). (in)
+ *
+ * @return
+ *   The angle, in radians.
+ **/
 float pcTilt( vec2 id, vec4 b )
 {
     return 0.11 * b.y * ( pcK( id, 62.0 ) < 0.5 ? -1.0 : 1.0 );
 }
+/**  Its closeness: the low hit and the layer bring the picture in the part nearer.
+ *
+ * @param b  What the music does to it (pcBeat()). (in)
+ *
+ * @return
+ *   A factor for the size of what it shows, below 1: nearer.
+ **/
 float pcNear( vec4 b )
 {
     return 1.0 - 0.08 * b.x - 0.06 * b.w;
 }
+/**  Its light: the high hit and the layer.
+ *
+ * @param b  What the music does to it (pcBeat()). (in)
+ *
+ * @return
+ *   A factor for its light.
+ **/
 float pcLit( vec4 b )
 {
     return 1.0 + 0.28 * b.z + 0.26 * b.w;

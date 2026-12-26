@@ -534,9 +534,10 @@ const int Classes = 7;
 /** A class: x the azimuth in halves of a sector (0 over an edge, 1 over a corner), y the slope, below 0 under the
  * girdle, z where it meets the girdle's plane. */
 vec3 gFacet[Classes];
-/** Half a sector's angle, and how many sectors the stone has. */
+/** Half a sector's angle. */
 float gHalf = 0.5;
-int   gSides = 6;
+/** How many sectors the stone has. */
+int gSides = 6;
 /** The table's height. */
 float gTable = 0.32;
 

@@ -867,12 +867,12 @@ private:
     Taint                                               m_space;       ///< What the fragment's coordinate reaches.
     /** What it reaches without passing a step: floor( p * 4.0 ) is the same over a whole cell, and a hash of it, a
      * threshold on that hash, its fract are a switch per cell, not an edge that moves (03.12.2026). */
-    Taint m_spaceS;
-    /** What an angle from atan() reaches before a periodic or bounded call takes it: a factor of it must stay a whole
-     * number, or the angle's jump of 2 pi where atan() wraps becomes a seam (04.12.2026). */
+    Taint         m_spaceS;
     Taint m_coord; ///< What the coordinate reaches without a bounded call: the place itself, not a pattern of it.
     mutable ViewS m_view;  ///< prepareView()
-    Taint         m_angle;
+    /** What an angle from atan() reaches before a periodic or bounded call takes it: a factor of it must stay a whole
+     * number, or the angle's jump of 2 pi where atan() wraps becomes a seam (04.12.2026). */
+    Taint m_angle;
     /** What a position reaches that starts anew at its end (audioPhrasePos, fract() of a clock) before a call that
      * closes it takes it: what a factor of it turns or shifts must come out whole there, or the picture springs at
      * every end (HemiolaRotors' 3.0 turns a phrase, 25.12.2026). */

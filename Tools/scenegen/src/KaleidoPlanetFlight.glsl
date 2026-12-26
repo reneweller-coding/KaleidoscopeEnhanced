@@ -34,7 +34,9 @@ const float Gone = 1.15;  ///< how far behind the eye a world is given up, in ga
 const int   Seen = 6;     ///< how many of them are looked at
 
 /// The kinds of surface.
+/** @{ */
 const int KIco = 0, KRosette = 1, KIce = 2, KOcta = 3, KMosaic = 4, KMarble = 5, KGas = 6, KTetra = 7;
+/** @} */
 
 /** A ball in space. */
 struct World {

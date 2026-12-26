@@ -53,14 +53,16 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSnare;       ///< Snare envelope, 0..1.
 uniform float audioHat;         ///< Hi-hat / cymbal onset envelope, 0..1.
-uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 over the tracked range.
+uniform float audioMelodyPitch; ///< Pitch of the melody, 0..1 (60 .. 1200 Hz, searched above 150); held while none
+                                ///< sounds.
 uniform float audioMelodyConf;  ///< How sure the analysis is that a melody sounds, 0..1 (0 for drums, noise and
                                 ///< silence).
 uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left .. 0 centre (and mono) .. +1 right, a
@@ -68,8 +70,8 @@ uniform float audioStereoBal;   ///< Where the weight of the sound sits: -1 left
 uniform float audioBuildUp;     ///< Build-up toward a drop, 0..1.
 uniform float audioBarPhase;    ///< Position within the current bar, 0..1.
 
-uniform float seedP; ///< Seed knob: places, manners, sizes.
-uniform float paceP; ///< Pace knob: 0 a canvas for a visit of some minutes .. 1 one for a long piece.
+uniform float seedP; ///< Seed knob: places, manners, sizes, 0..1.
+uniform float paceP; ///< Pace knob: 0 a canvas for a visit of some minutes .. 1 one for a long piece, 0..0.65.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 // @state 1280 1441 60 32
 uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
@@ -271,7 +273,9 @@ const float Search = 30.0;                   ///< the steps that look for the ne
 /// 2 the front: how far, how fast, the share covered, the hits; 3 time, the kick before, the time since a hit, the
 /// canvas' beginning; 4 and 5 the camera and its pace; 6 where it grows, how much, the silence; 7 the last bud, the
 /// time since, the number of hits.
+/** @{ */
 const int CFirst = 8, CPatch = 16;
+/** @} */
 const int Patches = 1024; ///< patches that are remembered
 
 /**  A number of the control row (as the last step left it).

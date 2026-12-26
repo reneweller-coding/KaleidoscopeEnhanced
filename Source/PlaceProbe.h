@@ -10,9 +10,9 @@
  *
  *  ShaderModScan reads a shader and judges its numbers from the text.  It has to hold back whatever it cannot prove
  * harmless: a noise's lattice, a tile's number, an angle -- a third of all numbers, and often the ones that shape the
- * picture.  With KALEIDO_PLACES=<file> the program measures them instead: every number of the scene that no clock is
- * multiplied with becomes a uniform, and out of sight the scene is drawn again and again, at several moments and with
- * other knobs.
+ * picture.  With KALEIDO_PLACES set to a file the program measures them instead: every number of the scene that no
+ * clock is multiplied with becomes a uniform, and out of sight the scene is drawn again and again, at several moments
+ * and with other knobs.
  *
  *  - measure(): one number at a time is moved a little further each time (sweep()).  A number that may move changes the
  *    picture little by little; one that may not makes a piece of it jump, dots blink or a seam open.  On the way the

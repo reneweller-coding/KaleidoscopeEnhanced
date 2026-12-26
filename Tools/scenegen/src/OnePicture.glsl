@@ -47,7 +47,9 @@ const float Search  = 30.0;                 ///< the steps that look for the nex
 /// its place, how good it is, steps since; 2 the front: how far, how fast, the share covered, the hits; 3 time, the kick
 /// before, the time since a hit, the canvas' beginning; 4 and 5 the camera and its pace; 6 where it grows, how much, the
 /// silence; 7 the last bud, the time since, the number of hits.
+/** @{ */
 const int CFirst = 8, CPatch = 16;
+/** @} */
 const int Patches = 1024;  ///< patches that are remembered
 
 /**  A number of the control row (as the last step left it).

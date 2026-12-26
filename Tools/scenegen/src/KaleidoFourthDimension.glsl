@@ -16,10 +16,10 @@
 //@params sizeP starP depthP pieceP
 //@audio audioSwell audioHarmAdvance audioSpectrumSlow[32]
 //@body
-// The walls between which a place of the four-dimensional sphere is folded, and the corner opposite to each: the group of the
-// 600-cell, sixty mirrors.
+// The walls between which a place of the four-dimensional sphere is folded: the group of the 600-cell, sixty mirrors.
 const vec4 mirrorFourWall[4] = vec4[4](
     vec4(-0.5, 0.5, -0.5, 0.5), vec4(-0.5, 0.5, 0.5, -0.5), vec4(0.5, -0.8090170, 0.0, 0.3090170), vec4(0.8090170, 0.3090170, 0.0, -0.5));
+// The corner opposite to each of them.
 const vec4 mirrorFourCorner[4] = vec4[4](
     vec4(0.2628656, 0.4253254, 0.5257311, 0.6881910), vec4(0.2185080, 0.3535534, 0.7071068, 0.5720614), vec4(0.2886751, 0.2886751, 0.6454972, 0.6454972), vec4(0.5));
 

@@ -275,6 +275,7 @@ VAR_DOCS = {
     "walkO": "The stage order of the app's walk: (shown order, target order, fade).",
     "walkPiece": "The app's walk of stage P: the class shown (it changes with the world, never by a fade).",
     "pieceP": "Stage P class knob (the photo taken apart), 0..1; 0: whole.",
+    "pieceBeat": "What the music does to the parts of each sixteenth of the bar: the low, the middle, the high hit that falls there, the loudness of their layer of the sound.",
     "pieceW": "The pieces: the world's cut (seed), the view shown (seed), the next view (seed), the change to it 0..1.",
     "gPcD": "Distance to the nearest joint between the pieces, in picture heights.",
     "gPcS": "The light on the piece, a factor.",
