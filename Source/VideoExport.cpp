@@ -810,7 +810,8 @@ int VideoExport::endGL( bool cancelled )
         m_writer.join();
     }
 
-    glDeleteBuffers( ReadbackDepth, m_pbo );
+    if ( m_pbo[0] ) // else beginGL() never ran, and the GL functions are not even loaded
+        glDeleteBuffers( ReadbackDepth, m_pbo );
     for ( GLuint *fb : { &m_fbo, &m_accumFbo, &m_yuvFbo } )
         if ( *fb )
             glDeleteFramebuffers( 1, fb );

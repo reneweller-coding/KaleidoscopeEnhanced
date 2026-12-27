@@ -1686,6 +1686,8 @@ Scene3D/AuroraCrossing.frag	audioSwell	aurora: return [sum] / ( 1.0 + 0.42 * max
 Scene3D/AuroraCrossing.frag	audioSwell	backdrop: col += ( 0.25 + cloud ) * hsv2rgb ( vec3 ( 0.385 + 0.10 * sin ( tintP ) , 0.75 , 1.0 ) ) * over * 0.14 * ( 0.7 + 0.6 * [audioSwell] )
 Scene3D/AuroraCrossing.frag	hueP	aurora: return [sum] / ( 1.0 + 0.42 * max ( sum . r , max ( sum . g , sum . b ) ) )
 Scene3D/AuroraCrossing.frag	hueP	aurora: sum += [tone] * dens * ( shape * bright + hem * ( 0.30 + 0.35 * audioKick ) * ray ) * min ( go , 2.0 * thick / flat_ ) * exp ( - t / 300.0 )
+Scene3D/BandedCourier.frag	audioSwell	main: col += mix ( vec3 ( 1.0 , 0.45 , 0.25 ) , vec3 ( 0.50 , 0.75 , 1.0 ) , 0.5 + 0.5 * z ) * s * ( 0.35 + 0.7 * [audioSwell] )
+Scene3D/BandedCourier.frag	audioSwell	main: col = [hue] * ( sum * 1.8 + 0.6 * stars ( from , wide ) )
 Scene3D/BlackHoleSurvey.frag	audioKick	backdrop: col += [left] * l . rgb
 Scene3D/BlackHoleSurvey.frag	audioKick	disc: float glow = ( 0.10 + 1.25 * body ) * hot * shift * shift * ( 0.56 + 0.62 * hear + 0.28 * audioSwell + 0.26 * [audioKick] )
 Scene3D/BlackHoleSurvey.frag	audioKick	disc: glow += 0.5 * exp ( - pow ( ( r - 3.15 ) / 0.22 , 2.0 ) ) * shift * shift * ( 0.8 + 0.4 * [audioKick] )
@@ -1695,6 +1697,8 @@ Scene3D/BrakingBurn.frag	audioKick	flame: vec3 c = core * exp ( - 7.0 * u * u ) 
 Scene3D/BrakingBurn.frag	audioKick	main: col += [sum] / ( 1.0 + 0.35 * max ( sum . r , max ( sum . g , sum . b ) ) )
 Scene3D/BrakingBurn.frag	audioSwell	flame: return c * through * ( 0.70 + 0.40 * [audioSwell] ) * smoothstep ( - 4.0 , 4.0 , far_ - s )
 Scene3D/BrakingBurn.frag	audioSwell	main: col += [sum] / ( 1.0 + 0.35 * max ( sum . r , max ( sum . g , sum . b ) ) )
+Scene3D/BubbleBoats.frag	audioSwell	main: col = ( haze ( r , max ( px , 0.002 ) ) + skins ( vec3 ( at . x , 0.0 , at . y ) , r , 1e6 , px * 2.0 ) ) * [mirror] * vec3 ( 0.80 , 0.78 , 0.80 )
+Scene3D/BubbleBoats.frag	audioSwell	main: tilt += u / max ( [r] , 0.2 ) * 0.020 * sin ( 3.4 * r - 1.5 * sceneTime + float ( i ) ) * exp ( - 0.45 * r ) * smoothstep ( 0.6 , 1.6 , r ) * exp ( - foot * 1.5 )
 Scene3D/ColdHold.frag	audioSwell	main: col += mix ( cold , vec3 ( 1.0 ) , 0.5 ) * m . r * 0.55 * ( 0.5 + 0.5 * sin ( 1.1 * time + 40.0 * m . g ) ) * ( 0.6 + 0.5 * [audioSwell] )
 Scene3D/CollisionCathedral.vert	audioAmbient	main: float wide = length ( v ) * 0.0024 * [c] . y * ( 0.62 + 0.68 * note ) * smoothstep ( 0.0 , 0.16 , u ) * ( 1.0 - smoothstep ( 0.96 , 1.0 , u ) )
 Scene3D/CollisionCathedral.vert	audioAmbient	main: w = p0 + normalize ( cross ( [p1] - p0 , v ) + 1e-6 ) * side * wide
@@ -1713,6 +1717,12 @@ Scene3D/FogHarp.frag	audioKick	main: col = col * [fog] . a + fog . rgb
 Scene3D/FogHarp.frag	audioSwell	main: col = col * [fog] . a + fog . rgb
 Scene3D/FoldingRings.vert	audioPhrasePos	main: n = lie * ( [f] . ex * n . x + f . ey * n . y + f . ez * n . z )
 Scene3D/FoldingRings.vert	audioPhrasePos	main: vec3 w = at + lie * ( [f] . o + f . ex * p . x + f . ey * p . y + f . ez * p . z )
+Scene3D/HoopEclipse.frag	audioKick	main: col = [col] * ( 1.0 - shade . a * ( 1.0 - before ) ) + shade . rgb * ( 1.0 - before )
+Scene3D/HoopEclipse.frag	audioSwell	main: col += sunDisc ( dir , Sun , size , vec3 ( 1.0 , 0.88 , 0.70 ) ) * ( 0.85 + 0.30 * [audioSwell] ) * ( 1.0 - before ) * ( 1.0 - 0.9 * shade . a )
+Scene3D/HoopEclipse.frag	audioSwell	main: col = [col] * ( 1.0 - shade . a * ( 1.0 - before ) ) + shade . rgb * ( 1.0 - before )
+Scene3D/HoopFromOutside.frag	audioKick	main: col = [col] * ( 1.0 - shade . a ) + shade . rgb
+Scene3D/HoopFromOutside.frag	audioSwell	main: col += sunDisc ( dir , Sun , 0.024 / length ( p ) , vec3 ( 1.0 , 0.90 , 0.74 ) ) * ( 0.80 + 0.35 * [audioSwell] ) * ( 1.0 - before )
+Scene3D/HoopFromOutside.frag	audioSwell	main: col = [col] * ( 1.0 - shade . a ) + shade . rgb
 Scene3D/KelpSanctum.frag	audioSwell	main: col += ( [h] . sun * 0.35 + 0.04 ) * specks ( d , dist , px )
 Scene3D/KelpSanctum.vert	audioAmbient	main: float beat = 9.0 * t * ( 0.85 + 0.3 * [own] ) + 16.0 * sceneAdvance + 40.0 * own , back = 0.5 - q . z
 Scene3D/KelpSanctum.vert	audioBarPhase	main: float beat = 9.0 * t * ( 0.85 + 0.3 * [own] ) + 16.0 * sceneAdvance + 40.0 * own , back = 0.5 - q . z
@@ -1734,12 +1744,17 @@ Scene3D/LongShadow.frag	audioSwell	main: [else] col += lit ( k , v , normalize (
 Scene3D/MarbleSpiral.vert	audioBarPhase	main: n = [in_] * n . x + vec3 ( 0.0 , n . y , 0.0 ) + cross ( in_ , vec3 ( 0.0 , 1.0 , 0.0 ) ) * n . z
 Scene3D/MarbleSpiral.vert	audioBarPhase	main: n = [way] * n . x + up * n . y + side * n . z
 Scene3D/MarbleSpiral.vert	audioBarPhase	main: up = normalize ( up - [way] * dot ( up , way ) )
+Scene3D/MinderDance.frag	audioSwell	main: col = col * clamp ( 0.20 + [fres] , 0.0 , 1.0 ) + vec3 ( 0.002 , 0.007 , 0.010 )
+Scene3D/MinderDance.frag	audioSwell	main: vec2 tilt = ( vec2 ( bump ( at * 1.1 + go ) , bump ( at . yx * 1.2 - go ) ) - 0.5 + 0.5 * vec2 ( bump ( at * 3.1 - go ) , bump ( at . yx * 3.3 + go ) ) - 0.25 ) * exp ( -
 Scene3D/NebulaTrawlers.frag	hueP	main: col += [tones] * spark . x * ( 0.55 + 1.1 * loud )
 Scene3D/ObservationLounge.frag	audioKick	backdrop: return ( sky * ( 1.0 - g . a ) + g . rgb ) * ( 0.72 + 0.40 * audioSwell + 0.16 * [audioKick] )
 Scene3D/ObservationLounge.frag	audioSwell	backdrop: return ( sky * ( 1.0 - g . a ) + g . rgb ) * ( 0.72 + 0.40 * [audioSwell] + 0.16 * audioKick )
 Scene3D/OvergrownHall.frag	hueP	main: col += [hsv2rgb] ( vec3 ( hueP / 6.2831853 + 0.12 * ( spark . y - 0.5 ) , 0.55 , 1.0 ) ) * spark . x * ( 0.55 + 1.2 * loud )
 Scene3D/RainPort.frag	audioKick	field: col += c * streak * shine * 0.85 * ( 1.0 + 0.18 * [audioKick] )
 Scene3D/RollerCoaster.vert	audioKick	main: bright = ( 0.45 + 0.18 * pass * [audioKick] + 0.6 * audioDropSlow + 0.4 * audioBuildUp ) * clamp ( 1.0 - dist / 100.0 , 0.0 , 1.0 ) * 1.2
+Scene3D/ShellTowers.frag	audioKick	main: col = [col] * ( 0.9 + 1.1 * lightHere ) + haze * 0.05
+Scene3D/ShellTowers.frag	audioSwell	main: col += seen * tone * ( 1.6 * smoothstep ( 7.6 , 6.4 - 1.5 * px * s , off ) + ( 0.42 + 0.25 * [audioSwell] ) * exp ( - off / 26.0 ) ) * exp ( - s / 1900.0 )
+Scene3D/ShellTowers.frag	audioSwell	main: col = [col] * ( 0.9 + 1.1 * lightHere ) + haze * 0.05
 Scene3D/SilverShoal.vert	audioAmbient	main: float arm = max ( abs ( p . x ) - 0.26 , 0.0 ) * smoothstep ( 0.5 , 0.1 , [p] . z )
 Scene3D/SilverShoal.vert	audioAmbient	main: float s = TURN * ( 1.0 + 0.5 * [h] . y ) * t + 4.0 * sceneAdvance + TURN * g . y - 5.5 * p . z , k = smoothstep ( - 0.45 , 0.55 , p . z )
 Scene3D/SilverShoal.vert	audioAmbient	main: float z0 = eye . z - 10.0 + mod ( LENGTH * [g] . x + 3.4 * c - eye . z , LENGTH )
@@ -1768,8 +1783,14 @@ Scene3D/SilverShoal.vert	audioBarPhase	main: w += ( [right] * n . x + top * n . 
 Scene3D/SilverShoal.vert	audioBarPhase	main: w = at + ( ( formP < 0.5 ? 0.80 : 0.95 ) + 0.45 * [g] . z ) * ( s1 * p . x + u1 * p . y - way * p . z )
 Scene3D/SilverShoal.vert	audioBarPhase	main: w = cow ( t ) + WHALE * ( [side] * p . x + up * p . y - way * p . z )
 Scene3D/SilverShoal.vert	audioBarPhase	main: w = eye + mod ( BOX * [h] + drift - eye , BOX ) - 0.5 * BOX
+Scene3D/SnowOnDeck.frag	audioKick	main: col = [col] * ( 1.0 - g . a ) + g . rgb * 0.8
+Scene3D/SnowOnDeck.frag	audioSwell	main: col += mix ( cold , vec3 ( 0.70 , 0.88 , 1.0 ) , 0.5 ) * s * ( 0.10 + 0.40 * [audioSwell] )
+Scene3D/SnowOnDeck.frag	audioSwell	main: col = [col] * ( 1.0 - g . a ) + g . rgb * 0.8
 Scene3D/StellarNurseryCollapse.vert	audioSwell	main: float omega = sqrt ( 2.0 / ( [r] * r * r + 0.2 ) ) * ( time * 0.4 + audioAdvance * 0.2 )
+Scene3D/TheOldRim.frag	audioSwell	main: col += vec3 ( 1.0 , 0.36 , 0.10 ) * hot * ( 0.5 + 0.9 * [audioSwell] ) * ( 0.5 + 0.5 * k . shade )
 Scene3D/Tornado.vert	audioSwell	main: float ang = r3 * 6.2831853 + ( time * 0.55 + audioAdvance * 1.15 ) * [om]
+Scene3D/TwinHoops.frag	audioSwell	oneLand: col += sunDisc ( d , at , 0.030 / away , light ) * ( 0.80 + 0.35 * [audioSwell] ) * ( 1.0 - max ( before , shade . a ) )
+Scene3D/TwinHoops.frag	audioSwell	oneLand: col = [col] * ( 1.0 - shade . a * ( 1.0 - before ) ) + shade . rgb * ( 1.0 - before )
 Scene3D/UnderDeck.frag	audioKick	main: col += k . base * vec3 ( 1.0 , 0.14 , 0.06 ) * 1.5 * exp ( - length ( vec2 ( lock , P . y - 2.3 ) ) / 0.9 ) * ( 0.7 + 0.5 * [audioKick] )
 Scene3D/UnderDeck.frag	audioKick	main: col += lit ( k , v , ( side * q . x + up * q . y + ahead * q . z ) / sqrt ( r2 ) , vec3 ( 1.0 , 0.58 , 0.24 ) * 2.6 * ( 0.8 + 0.3 * audioSwell + 0.25 * [audioKick] ) / ( r2 + 0.35
 Scene3D/UnderDeck.frag	audioKick	main: col += lit ( k , v , l , sodium * 13.0 * [burns] ( z ) * well * smoothstep ( 12.0 , 7.0 , abs ( z - s ) ) / ( r2 + 1.0 ) )
@@ -1777,6 +1798,9 @@ Scene3D/UnderDeck.frag	audioKick	main: col += sodium * [burns] ( z ) * well * ( 
 Scene3D/UnderDeck.frag	audioSwell	main: col += lit ( k , v , ( side * q . x + up * q . y + ahead * q . z ) / sqrt ( r2 ) , vec3 ( 1.0 , 0.58 , 0.24 ) * 2.6 * ( 0.8 + 0.3 * [audioSwell] + 0.25 * audioKick ) / ( r2 + 0.35
 Scene3D/UnderDeck.frag	audioSwell	main: col += lit ( k , v , l , sodium * 13.0 * [burns] ( z ) * well * smoothstep ( 12.0 , 7.0 , abs ( z - s ) ) / ( r2 + 1.0 ) )
 Scene3D/UnderDeck.frag	audioSwell	main: col += sodium * [burns] ( z ) * well * ( 0.10 * exp ( - off / 0.5 ) + 0.030 * exp ( - off / 1.6 ) ) * smoothstep ( - 0.8 , 1.2 , dist - t ) * smoothstep ( 0.0 , 2.5 , t ) * smoothstep ( 27.0 , 18.0 ,
+Scene3D/UnderSpace.frag	audioSwell	main: col += c * [haze] * ( a + 0.9 * knot + 0.9 * wake * ( 0.25 + a ) + 0.035 )
+Scene3D/UnderSpace.frag	audioSwell	swells: h += ( 0.6 + 0.8 * [audioSwell] ) * ( 3.4 * wake * cos ( 0.42 * ( side + 0.6 * back ) ) + 2.2 * inner * cos ( 0.30 * back ) )
+Scene3D/WinterBerth.frag	audioSwell	main: col += lamp * [power] * ( 0.30 * haze * exp ( - max ( s , 0.0 ) / 900.0 ) )
 Scene3D/XenobiologicalBioship.frag	audioKick	main: col += motes ( dir , px , vPart < 0.5 ? 1e4 : dist ) * ( 0.35 + 0.65 * audioSwell + 0.25 * [audioKick] )
 Scene3D/XenobiologicalBioship.frag	audioSwell	main: col += motes ( dir , px , vPart < 0.5 ? 1e4 : dist ) * ( 0.35 + 0.65 * [audioSwell] + 0.25 * audioKick )
 Transitions/FireflyGlowHandoff.frag	audioSwell	trans: float halo = exp ( - [best] * best * ( 7.0 / gKB ) ) * pulse * m

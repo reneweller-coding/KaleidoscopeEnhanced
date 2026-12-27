@@ -167,3 +167,59 @@ StackYardGreyling	stack_block	619	iron	Greyling Yard	GY-7	Greyling	0.55	1.6
 RaftHubLongTable	raft_hub	631	sand	Long Table	LT-1	Long Table	0.65	1.2
 HarvesterCoraWinters	ice_harvester	641	white	Cora Winters	IH-52	Tallow Ring	0.5	1.5
 HarvesterBlueApron	ice_harvester	643	olive	Blue Apron	IH-19	Tallow Ring	0.5	1.7
+CityHullAsYouWere	terrace_hull	71	silk	As You Were, Only Kinder			0.7	0.2
+CityHullNoHurryAtAll	terrace_hull	72	apricot	No Hurry At All			0.7	0.2
+CityHullLateForSupper	terrace_hull	75	ink	Late For Supper			0.8	0.2
+CityHullTwoMindsAboutIt	canyon_hull	73	celadon	Two Minds About It			0.7	0.2
+CityHullUnderTheWeather	plate_hull	74	silk	Under The Weather			0.7	0.2
+CityHullLeaveTheDoorOpen	horseshoe	76	rose	Leave The Door Open			0.7	0.2
+CityHullMindThePuddle	sea_lens	77	silk	Mind The Puddle			0.7	0.2
+CityHullSmallHill	mountain_hull	78	alp	It Was A Small Hill Once			0.7	0.2
+DropFirstGuess	drop	81	silk	First Guess			0.6	0.1
+DropOnReflection	drop	82	ink	On Reflection			0.6	0.1
+DropSlightlyRude	drop	85	apricot	Slightly Rude			0.6	0.1
+PrismSecondThoughts	prism	83	celadon	Second Thoughts			0.6	0.1
+PrismSideways	prism	86	rose	Sideways By Preference			0.6	0.1
+FlowerOpenIfSunny	flower	84	rose	Open If Sunny			0.6	0.1
+NeedleBackByTea	needle	87	silk	Back By Tea			0.6	0.1
+GlasshouseWaterTwiceWeekly	glasshouse	88	silk	Water Twice Weekly			0.6	0.1
+MachineFolk	machine_folk	89	silk	Machine Folk			0.6	0.1
+PodSwarm	pod_swarm	90	silk	Pods			0.6	0.1
+LooseHullKeepTogether	loose_hull	91	autumn	Keep Together Now			0.7	0.2
+GreatMeeting	great_meeting	92	silk	The Great Meeting			0.7	0.2
+SkyGiantMossback	sky_giant	95	moss	Mossback			0.7	0.2
+SkyGiantGrandmotherRain	sky_giant	96	rainy	Grandmother Rain			0.7	0.2
+LanternFolk	lantern_folk	97	paper	Lantern Folk			0.6	0.1
+SeedShips	seed_ships	98	seed	Seeds			0.6	0.1
+TankFarmLowden	tank_farm	701	bone	Lowden Reach	LR-3	Lowden	0.6	1.4
+TankFarmSaltHouse	tank_farm	703	iron	Salt House	SH-8	Salt House	0.5	1.6
+RadioNetFarEar	radio_net	705	white	Far Ear			0.6	1.0
+YoungStationMarrow	young_station	707	steel	Marrow Station	ST-61	Marrow	0.7	0.4
+RingPieceMarrow	ring_piece	708	steel	Marrow Station	ST-61	Marrow	0.7	0.4
+DomeTownHalfAcre	dome_town	711	field	Half Acre	HA-2	Half Acre	0.6	0.8
+SledgeTrain	sledges	713	umber	Cold Road	CR-9	Cold Road	0.6	1.5
+ShuttleFlock	shuttles	717	bone	Daily Bread	DB-4	Marrow	0.6	0.8
+TangleLowVoice	black_tangle	719	tangle	Low Voice			0.3	0.4
+TangleSlowChord	black_tangle	727	tangle	Slow Chord			0.3	0.4
+MoonShards	moon_shards	731	iron	Shattered Moon			0.6	0.0
+TallShipHundredMornings	tall_ship	741	sails	Hundred Mornings			0.7	0.6
+TallShipWestOfWeather	tall_ship	743	tideway	West of Weather			0.7	0.4
+BayEverybodyHome	great_bay	745	silk	Everybody Home			0.6	0.2
+WellTheLongWayDown	city_well	747	celadon	The Long Way Down			0.7	0.2
+TowerHolderOfSkies	shell_tower	749	apricot	Holder of Skies			0.6	0.3
+IcePalaceSlowThaw	ice_palace	751	glacier	Slow Thaw			0.6	0.1
+CoralHullStillGrowing	coral_hull	753	coral	Still Growing			0.6	0.2
+ShaftTwelveHundredDown	mine_shaft	761	gabbro	Twelve Hundred Down			0.7	0.8
+CagesShaftTwelve	lift_cages	763	gabbro	Shaft Twelve			0.6	1.0
+FogHallSlowBreath	fog_hall	765	violet	Slow Breath			0.6	0.1
+FogFolk	fog_folk	767	moth	Fog Folk			0.7	0.0
+HullPieceHarrowmere	hull_piece	769	slate	HARROWMERE	MM-417	Tessaly	0.5	0.8
+HoopPlateLastButOne	hoop_plate	771	lawn	Last But One			0.6	0.3
+LibraryMoonAllTheRest	library_moon	773	vellum	All the Rest			0.7	0.3
+IceTownUnderneath	ice_town	775	abyss	Underneath			0.8	0.6
+DiversOfUnderneath	divers	777	abyss	Diver			0.6	0.7
+QuarryTenthStep	quarry	779	gabbro	Tenth Step			0.6	0.9
+TrucksTenthStep	ore_trucks	781	sand	Tenth Step			0.6	1.1
+BrakeshipLongWayRound	loop_ship	783	bone	Long Way Round	MS-1190	Tessaly	0.6	0.7
+DoorOpenHouse	great_door	785	pearl	Open House			0.7	0.1
+DoorOpenHouseLeaf	door_leaf	787	pearl	Open House			0.6	0.1

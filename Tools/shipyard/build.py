@@ -38,8 +38,14 @@ import dark         # noqa: E402
 import below        # noqa: E402
 import route        # noqa: E402
 import yonder       # noqa: E402
+import glide        # noqa: E402
+import drift        # noqa: E402
+import claims       # noqa: E402
+import havens       # noqa: E402
+import nights       # noqa: E402
+import reaches      # noqa: E402
 
-YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below, route, yonder)
+YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below, route, yonder, glide, drift, claims, havens, nights, reaches)
 CLASSES, LENGTHS = {}, {}
 TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0)
 PICTURES, SHADES = {}, {}                                    # classes with pictures or a way of shading of their own
@@ -72,6 +78,33 @@ LIVERIES = {
     "wet": dict(hull="6a7068", accent="8f4a22", dark="1f231f", trim="555a52"),
     "seam": dict(hull="b9b6ab", accent="b0702a", dark="2d2f34", trim="7d8084", rock="57504a"),
     "dusk": dict(hull="8f8cc4", accent="33307e", dark="191634", bloom="ff7ae0", lamps=("ffe0fa", "ffc8f0", "ff5a9a", "9a8cff", "ff9ae8", "7aa8ff")),
+    # the smooth ships and the land on them (glide.py)
+    "silk": dict(hull="dcdad4", accent="2f6f86", dark="3a4048", bloom="bfe4ff", land=("6f8a42", "8fa050", "41653a"), sea="2f6f86"),
+    "apricot": dict(hull="d9b79a", accent="2c6a78", dark="40342e", bloom="ffd49a", land=("8d9447", "b09a55", "4d6a3a"), sea="2c6a78"),
+    "ink": dict(hull="3b4150", accent="1f4f66", dark="1c2028", bloom="9ab8ff", land=("4f7444", "6d8a4c", "2f5238"), sea="1f4f66"),
+    "celadon": dict(hull="b4c6b8", accent="2a7a78", dark="2e3a36", bloom="a8ffe0", land=("7a9a4a", "a4ac5c", "3f6e44"), sea="2a7a78"),
+    "rose": dict(hull="d2b4b6", accent="3a6684", dark="3e3236", bloom="ffc0d0", land=("86924c", "b48c6c", "55683e"), sea="3a6684"),
+    "alp": dict(hull="cfd3d6", accent="35708c", dark="343a40", bloom="d0ecff", land=("76934a", "8ea257", "3a5e38"), sea="35708c", alps="1"),
+    "autumn": dict(hull="d8cfc0", accent="3c6470", dark="3c3830", bloom="ffe2a8", land=("a07c3c", "b4622e", "7a4428"), sea="3c6470"),
+    "field": dict(hull="a8a49a", accent="a4622e", dark="33353a", trim="6d7278", land=("6f8a42", "8fa050", "41653a"), sea="2f6f86"),
+    "tangle": dict(hull="2b2a33", accent="4a2f6a", dark="17161d", bloom="8dffb8", lamps=("d8fbff", "ffd9a0", "ff5a6a", "8dffb8", "d58cff", "58a8ff")),
+    "sails": dict(hull="8a5a3c", accent="b8402c", dark="3a2a20", bloom="ffd9a0", land=("6f8a42", "8fa050", "41653a"), sea="2f6f86", cloth="f0e6d0"),
+    "tideway": dict(hull="cfd6d2", accent="2a6a7a", dark="2e363a", bloom="a8f0ff", land=("6f8a42", "8fa050", "41653a"), sea="2f6f86", cloth="d2e4e6"),
+    "violet": dict(hull="8a6a96", accent="7fd8c8", dark="2a2032", trim="6d5a7c", rock="4a3a58"),
+    "moth": dict(hull="d8b8c8", accent="ffd68a", dark="3a2a38", trim="a88a9a", rock="b06a8a"),
+    "gabbro": dict(hull="8a857c", accent="c98a2a", dark="33312e", trim="77736c", rock="5a5450"),
+    "lawn": dict(hull="b8bcc0", accent="c2872c", dark="2b3038", trim="7f868d", rock="8c7a5e"),
+    "vellum": dict(hull="cbbfa6", accent="7a4a2a", dark="33291f", trim="8c7a60", rock="8a8278"),
+    "abyss": dict(hull="9fb4b8", accent="d08a2a", dark="1e2a30", trim="6a7f86", rock="6f8a94"),
+    "glacier": dict(hull="a9c6d6", accent="3f7fa6", dark="22303c", bloom="bfeaff", land=("a9c6d6", "c8dce6", "7fa8c0"), sea="3f7fa6", rock="9fbccb"),
+    "coral": dict(rock="b9607e", hull="d98a72", accent="2a7a88", dark="5a3038", bloom="ffd0b8", land=("8a9a4c", "b0a05c", "4f7044"), sea="2a7a88"),
+    # what floats and was not launched (drift.py)
+    "moss": dict(hull="6f7f86", accent="b8705a", dark="c2b49c", bloom="8affc8", land=("5f7f3a", "7f9448", "35572f"), sea="2f6f86",
+                 lamps=("d8fbff", "ffd9a0", "ff5a6a", "7dffb0", "ffb45a", "58c8ff")),
+    "rainy": dict(hull="8a7f92", accent="5a7fae", dark="d0c4bc", bloom="a8d8ff", land=("4f7a5a", "6f8f7a", "2f5548"), sea="2f5f86",
+                  lamps=("d8fbff", "ffd9a0", "ff5a6a", "9adcff", "ffb45a", "b48cff")),
+    "paper": dict(hull="cfc4ae", accent="b8402c", dark="3a2c22", bloom="ffd9a0", land=("8d9447", "b09a55", "4d6a3a"), sea="2c6a78", paper="fff0d4", ink="6e1f14"),
+    "seed": dict(hull="8a6a44", accent="c8a468", dark="4a3a28", bloom="fff2dc", land=("8d9447", "b09a55", "4d6a3a"), sea="2c6a78"),
 }
 
 

@@ -1063,6 +1063,14 @@ GLwidget::GLwidget( QWidget *parent )
             exit( 2 );
         }
         RenderPipeline::setRenderScale( 1.f );
+        // The first step hangs on initializeGL(), and that on the window being exposed.  With the screen locked or
+        // asleep it never is: a run stood for half an hour without a frame, until its watchdog ended it (27.12.2026).
+        // Grabbing the framebuffer makes the context without anybody looking.
+        QTimer::singleShot( 0, this, [this]
+        {
+            if ( !isValid() && !m_exportEnded )
+                grabFramebuffer();
+        } );
     }
 
     m_configurationList.clear();

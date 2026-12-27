@@ -19681,3 +19681,158 @@ BrimstonePass are strange places at the other end; RingHarvest is met on the way
 The sweep that takes the pictures held each scene for 48 s, but the review walk under it took every scene away after 25 and
 the sweep put it back, begun anew: the last picture of each showed the beginning once more.  Where a run pins the scenes'
 span (`KALEIDO_SOLO_SECS`) the walk keeps to it now.
+
+## 27.12.2026 (146): the Commons and their great ships
+
+The user asked for a second people beside the merchants, stations and haulers of sections 101 to 145: ships and places
+such as a very old, very rich society without want would build.  Names, ships and places are this project's own; the
+people are called *the Commons*, their largest ships *city hulls*, their machines *minders*, their ring-shaped lands
+*hoops*.  Nothing in these scenes is armed.
+
+**The yard.**  `Tools/shipyard/glide.py` builds what the rest of the yard cannot: smooth bodies with land on them.  Every
+other class is made of plates, frames and pipes; here a hull is one plain surface, and its sheet is painted anew
+(`pictures()`): satin skin, terraces with hedges and lit rooms, parkland and towns seen from above, water, panes, bands of
+light.  The helpers work on outlines seen from above -- a superellipse whose points lie evenly along it (`outline()`), a
+wall between two outlines (`wall()`), the ground inside one or between two (`land()`), a storey (`tier()`), houses
+(`town()`), towers (`spires()`), a lake (`lake()`).  `sheet()` lays a picture on a grid of points at the craft's texels a
+metre and folds it back where the region ends, so that no seam shows; on land the picture lies as seen from above.
+
+**Shared parts of the scenes.**
+
+- `film()` is a skin of force: a thin ellipsoid of light round something, worked out on the ray and added to whatever lies
+  behind it.  It is brightest where one looks along it; its outline fades over a pixel's width of the discriminant, so it
+  has no stair-step edge, and it hides nothing.
+- `hoop()` is a land bent into a ring round its sun, seen from space or from its own shore.  The ring's radius is 1; a
+  camera at a height of 0.0007 over the ground needs `dot(p,p) - 1` to more digits than a float has left after the
+  subtraction, so the caller passes it in (`h*h - 2h`), and the nearer root is taken as `c / q`, not as a difference.
+- `shades()` are the five panes that run between the land and its sun and make its nights.  `hoop()` darkens the land by
+  the same angle, so pane and night always belong together.
+
+**What the music does in them.**  Lamps, windows and bands of light follow the slowed spectrum as in the other space
+scenes.  Beyond that it changes the scenes' own shapes, always through slowed values: the width and the banding of the
+skins of force (FieldSkins), how thick a flock is in each part of its stream (ModuleSwarm), how high the mesh under space
+swells (UnderSpace), how far the sky in the black sphere is folded (StillSphere), the reach of each machine's aura
+(MinderDance).
+
+## 27.12.2026 (147): folk of paper, seeds and air
+
+Thirteen more scenes from the side of the Commons (section 146) and of peoples nobody has asked yet: couriers with three
+plain rings, a dive over a sun, a desert of glass, boats in bubbles, needles that weave light between stars, a harbour
+where nothing ever happens, the ring land and its sun in eclipse, two ring lands round one sun, a globe of water with a
+city in it, seven hundred paper ships with a lamp in each, seeds that travel with their gardens furled, an endless blue air
+without ground and the giants that live in it.
+
+**The yard.**  `Tools/shipyard/drift.py` builds what floats and was not launched: `sky_giant` (an animal two and a half
+kilometres long with woods and houses on its back; the vertex stage lets its fins beat, `beat()`), and the kits
+`lantern_folk` and `seed_ships`.  Hide, fins and belly come from `grown.py`, the woods from `glide.py`, the paper is a
+picture of its own on the sheet's region for cans.
+
+**The endless air.**  `blueAir()` has no ground to stop a ray, so it is made of two decks of cloud at fixed heights, towers
+round the horizon that are only a direction, and a haze whose colour depends on the angle to the sun.  What stands in it
+fades into the same haze, which is why the giants look their size.
+
+## 27.12.2026 (148): claims: where nobody has been long
+
+Twelve scenes among the merchants and stations again, about places that are new, half built or on their own: a farm of
+tanks over a giant, a dish of nets four kilometres wide, a wheel with a third of its ring still missing, farms under glass
+on a moon, sledges on a frozen sea, a ship of threads, the change of shifts round a hub, a train of ore carriers that bends
+round a world, pilot boats before a huge bow, a lane of lamps through the dust, two wheels that turn against each other, a
+moon in twenty-seven pieces.
+
+**The yard.**  `Tools/shipyard/claims.py`.  Three things in it are new:
+
+- `radio_net` has only the ribs and hoops.  Its nets are 1.6 metres thick and four kilometres away, a third of a pixel: as
+  a mesh they would shimmer with every move of the camera.  The scene works them out on the ray instead (`nets()`: where the
+  ray meets the paraboloid, how much of the pixel the lines there cover) and turns them into an even veil where they are
+  finer than the pixels.
+- `moon_shards` is a kit whose pieces fit together.  The breaks are the edges of a spherical Voronoi diagram, bent by a
+  noise that depends on the direction only, so two neighbours have the same edge; the scene knows from a piece's number
+  where it stood (`shard_dirs()`, a spiral over the sphere) and sets it there again, a little further out.
+- `young_station` and `ring_piece` come from the same `wheel()`, so the piece the tugs bring has the profile of the ring it
+  is meant for.
+
+**One light, three uses.**  The lamps of LaneMarkers and PilotFish shine on hulls (`lampLight()`), are seen themselves, and
+make the dust round them glow.  The last is the integral of 1/r2 along the ray up to the first solid thing, which has a
+closed form (two arcus tangents): no steps, no noise, and it ends where a hull stands in the way.
+
+## 27.12.2026 (149): havens: what people build who need nothing
+
+Eleven scenes and seven models from the neighbourhood of section 146: a sailing ship nine hundred metres long on a ring
+land's sea, seven kilometres of hangar, a well of gardens through a city hull, a storey of a world made of shells, halls
+cut into a comet, a hull that grew like coral, gates with another sky behind each, winter on a park deck, a city that folds
+itself up, a sea that runs over a ring land's rim, a ship in the fire of the upper air.
+
+**The yard.**  `Tools/shipyard/havens.py`.  `great_bay`, `city_well` and `shell_tower` are pieces that stand many times: the
+scene sets them one behind the other (eighteen lengths of hangar, sixteen of the well, forty towers), so seven kilometres
+cost the memory of four hundred metres.  Their ends fit, and nothing on them may be so odd that one recognises it again.
+
+**What is worked out on the ray instead of being a mesh.**
+
+- `RingOfGates`: the zones between the gates are counted.  The ray goes from gate plane to gate plane; as long as it
+  passes inside the rim it enters the next zone, and where it stops it shows that zone's sky.  Nine planes are enough,
+  every zone's sky is a hash of its number, so the row never ends and never repeats.  A ship's fragment is lit by the zone
+  of its own z: half of her stands in the old light while her bow is already in the new.
+- `FoldedAway`: at any moment only one fold is under way, so the folded city is two rectangles with a common edge.  The
+  first draft bent the mesh, and the large triangles of the hull's underside tore along the creases.  Now the towers sink
+  into a drawing of the city (`plan()`), the mesh takes on that drawing, and once it is flat the leaf takes over with the
+  same picture.  What a place on the leaf shows follows from the mirrors of the folds before it.
+- `HoopRimFalls`: water that leaves an edge at one pace lies on x² = -c·y.  Three such sheets with different paces give
+  the fall its depth; its threads run in the root of the depth, so they fall as fast as falling things do and are drawn
+  long as they go.  The wall of the ring bends up with the land: the depth under the water's edge is the distance from the
+  ring's axis less its radius, written without the difference of two large numbers.
+- `ComingDown`: the fire is three paraboloids in one another, each met at two known places.  A march through the volume
+  needed a jitter against its steps, and the jitter was seen as grain round the bow.
+
+**The light.**  Large halls came out black at first, as scenes of space do.  A hall has its own air: the haze is now as
+bright as the light in it warrants, and every surface gets a second light from where the first one is thrown back.
+
+## 27.12.2026 (150): work and night
+
+Ten scenes among the merchants again, most of them dark: ships laid up in two rows and one lamp that goes round, slag
+that falls on a moon for minutes, a station's night going round its ring, an old rim cut off and taken away, twenty-four
+people on a hull in dock, a shaft through an asteroid, the half of a station where the air is not air, a lamp over a world
+without a sun, two merchants who talk with lamps, the evening shift's shuttles.
+
+**The yard.**  `Tools/shipyard/nights.py`: `mine_shaft` and `fog_hall` are pieces that fit to themselves (their roughness is a
+sum of waves with whole numbers round and along: `waves()`), `lift_cages` and `fog_folk` are kits, `hull_piece` is a strip of a
+drum's skin at twenty-four texels a metre, which the scene continues on the ray as a plain cylinder with the same plates.
+
+**Many lamps.**  The people on the hull each carry one; `walker()` stands in both stages of HullWalkers, so the fragment
+knows where all twenty-four are and lights what is near them (30 m, and nothing beyond).  The same trick carries the words
+of FamilyQuarrel: eight lamps a ship, the first ship's hold the lower half of the spectrum and the second's the upper, and
+each is seen, glows, and stands as a patch of light on the other's hull.
+
+**Going round, not blinking.**  NightWatch puts the decks out along the ring with edges that take half an hour of the
+station's time; its lit windows are the sheet's window rows close by and their mean further off, so they do not shimmer.
+The marker's beam in ClaimMarker turns once in twenty seconds.
+
+## 27.12.2026 (151): large works
+
+Six scenes, each with a work of its own: the last plate of a ring land, a moon hollowed into shelves, a town that hangs
+under the ice, an open pit, a ship that brakes with a loop of wire, a door in a great hull.
+
+**The yard.**  `Tools/shipyard/reaches.py`.  `hoop_plate` is one plate of a ring land; HoopJoining lays twenty-four of
+them along the ring and reckons the rest on the ray (floor, slab and rim walls of a cylinder), with the same land function
+for both, so that no seam shows where the models end.  `quarry` keeps its steps true to a metre because cars drive on them;
+the wheels of its five diggers are turned by the vertex stage (`Wheels` holds their middles, as the yard placed them).
+`door_leaf` is the sector between two bent lines; twelve of them close a round without a gap, and drawn outwards they part
+like petals.
+
+**Shelves.**  A storey of the moon is forty metres high; its spines are drawn by the fragment stage in metres of the model
+(width, height, colour from a hash; the mean of all that where a pixel is wider than a spine).  What is being read
+shines: every storey is a band of the spectrum, the lows below.
+
+**A circle and a ray.**  The wire of BrakingLoop is a circle of a kilometre and a half, thinner than a pixel for the most
+part.  The place on it nearest to the ray is found by going to and fro between the two, seven times, from both sides of the
+circle; from there on it is a line like any other.  The three skins round it are paraboloids, as in ComingDown (149).
+
+**What the progress does.**  Two scenes tell an event: the plate sits at nine tenths of its scene, the door is open at
+eighty-five hundredths.  Everything else runs on the scene's clock.
+
+### An export that needs no screen
+
+An export makes its first step in `initializeGL()`, and Qt calls that once the window is exposed.  A run of pictures stood
+for twenty-eight minutes without a frame, until its watchdog ended it, and then fell over its own end: `endGL()` called GL
+functions that nobody had loaded.  Now the widget grabs its framebuffer in the first turn of the event loop, which makes the
+context whether or not anybody looks; the window of a tool's export (`KALEIDO_NO_ACTIVATE` with `-e`) is never mapped at all;
+and a run that ends before its first frame leaves the GL functions alone.

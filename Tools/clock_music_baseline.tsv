@@ -123,7 +123,11 @@ Scene3D/SilverShoal.vert	main	w = at + ( ( formP < 0.5 ? 0.80 : 0.95 ) + 0.45 * 
 Scene3D/SilverShoal.vert	main	w = cow( t ) + WHALE * ( side * p.x + up * p.y - way * p.z )
 Scene3D/StellarNurseryCollapse.vert	main	float omega = sqrt( 2.0 / ( r * r * r + 0.2 ) ) * ( time * 0.4 + audioAdvance * 0.2 )
 Scene3D/Tornado.vert	main	float ang = r3 * 6.2831853 + ( time * 0.55 + audioAdvance * 1.15 ) * om
+Scene3D/UnderSpace.frag	swells	h += ( 0.6 + 0.8 * audioSwell ) * ( 3.4 * wake * cos( 0.42 * ( side + 0.6 * back ) ) + 2.2 * inner * cos( 0.30 * back ) )
+Scene3D/UnderSpace.frag	swells	wake = open * exp( -arm * arm / ( width * width ) )
+Scene3D/UnderTheIce.frag	main	vec2 c = floor( p / cell ), g = p / cell - c
 Scene3D/WindHarvest.frag	lamps	sum += ( RED * ( core * 5.0 * smoothstep( -5.0, 0.0, far - t ) + halo * 6.0 * smoothstep( -12.0, 8.0, far - t ) ) + vec3( 0.9, 0.5, 0.35 ) * core * core * 1.5 * smoothstep( -5.0, 0.0, far - t ) ) * gl
 Scene3D/WindHarvest.frag	lamps	sum += RED * ( exp( -v2 / ( rw * rw ) ) * min( 1.0, 0.6 / rw + 0.06 ) * 2.6 + 0.10 * exp( -sqrt( v2 ) / 5.0 ) ) * smoothstep( -2.0, 1.0, far - tw ) * step( 1.0, tw ) * exp( -0.7 * tw / a.reach ) * ( 0
 Scene3D/WindHarvest.frag	lamps	sum += RED * exp( -y * y / ( r * r ) ) * min( 1.0, 0.5 / r + 0.05 ) * 1.3 * smoothstep( -4.5, 0.0, far - tc ) * step( 1.0, tc ) * exp( -0.7 * tc / a.reach ) * ( 0.14 + 0.40 * glow + 1.1 * loud )
 Scene3D/WindHarvest.frag	lamps	sum += vec3( 1.0, 0.62, 0.26 ) * ( exp( -g * g / ( r * r ) ) * min( 1.0, 0.8 / r + 0.08 ) * 2.4 * step( 1.0, tc ) + 0.030 * exp( -g / 7.0 ) * smoothstep( 1.0, 40.0, tc ) ) * smoothstep( -9.0, 0.0, far
+Scene3D/WinterBerth.frag	lampLight	lit( k, v, d / sqrt( max( r2, 1e-3 ) ), c / ( 1.0 + r2 / ( reach * reach ) ) )

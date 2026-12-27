@@ -965,6 +965,7 @@ int main( int argc, char *argv[] )
         window.setWindowFlags( window.windowFlags() | Qt::Tool | Qt::FramelessWindowHint
                                | Qt::WindowDoesNotAcceptFocus );
         window.move( -20000, -20000 );
+        window.setAttribute( Qt::WA_DontShowOnScreen ); // never mapped: GLwidget makes its context by itself
     }
     if ( VideoExport::requested() )
     {
