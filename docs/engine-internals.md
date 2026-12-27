@@ -19628,3 +19628,56 @@ more or less exactly the original photo and only wobble it a little."  Both are 
 
 The sky no longer turns (it was 4.9 degrees a second).  The stars stand, the planet passes slowly from right to left, and a
 freighter goes by, bow first, on a straight course.
+
+## 27.12.2026 (145): twelve more places in space
+
+Wanted: more space scenes, roughly in the manner of the Alliance-Union novels, mostly from outside.  Twelve scenes, each with
+three or four entries (`viewP`: places for the camera), none of them a variation of the 122 there were.  Names, hulls and
+places are this project's own; everything is civil and unarmed.
+
+| Scene | What one sees | What the music does (light only) |
+|---|---|---|
+| RimPassing | we hang still, and a station's rim goes by: berths, ships, cranes, terraces, trams | every few degrees of the rim one band; the floodlights |
+| EclipsedGiant | a ringed giant before its own sun; after half a minute the sun comes out from behind it | the rings from the inside out: lows to highs |
+| HoldingPattern | 135 freighters in one row wound five times round a station | the row, a band to each stretch of it |
+| TetheredPair | two ships on a kilometre of cable swing round each other for weight | the lamps on the cable, from the middle to the bows |
+| BrakingBurn | a convoy comes in stern first on four long flames | each flame along its length |
+| PulsarLight | two beams go round over a station like a lighthouse's; one comes over it every half minute | the rings the star's wind has blown |
+| FirstLight | sunrise: the world's shadow goes down over a station, deck by deck | the decks, the glow on the horizon |
+| BrimstonePass | low over a sulphur moon: lava lakes, umbrellas of volcanic dust | the lava, each field a band of its own |
+| GeyserGate | low over an ice moon between fountains that stand against the sun | the fountains, each a band of its own |
+| StackYard | racks of cargo cans like the blocks of a city; gantries, trolleys, lighters | the lamps, each rack a band of its own |
+| RaftUp | eighteen merchant ships in three rafts round lit halls, beside a dead star | each ship a band of its own; the halls |
+| RingHarvest | a harvester ploughs through a giant's rings, her maw full of ice | the floodlights and the lamps along the hull |
+
+### How they are made
+
+* The shared parts (sky, globe, hull's material, light) are word for word those of the older scenes.  New among several of them:
+  `bandAt(u)`, the slowed spectrum as one smooth row from the lows (0) to the highs (1): what runs along a ring, a flame, a cable or
+  a queue shows the whole spectrum side by side; and in the vertex stage `craft()`, `crewRing()`, `heading()`.
+* Everything moves by `sceneTime` at one pace: ships and cameras on straight lines or circles, stations by turning.  Only
+  gantries, trolleys and the harvester's arms go to and fro, as such things do.
+* Flames, cables, beams, fountains and plumes are worked out in the fragment stage from the ray's distance to a line or an axis
+  (`nearest()`), on hulls and sky alike, faded over some units where a hull stands before them.
+* The two moons are a sphere with relief in the shader: a march of at most 44 steps over two octaves finds the ground, up
+  to six more give its slope where they are wider than a pixel.
+* StackYard and RingHarvest repeat their field; a rack comes again in the haze at the far end, a lump of ice grows in at the edge.
+
+### New models (`Tools/shipyard/yonder.py`)
+
+`dock_rim` (60 degrees of a rim of 1500 m radius, six make it; the berth at 37.5 degrees is free for a second model),
+`waiting_line` (a kit of 27 freighters with few quads), `stack_block` (rack, gantry, trolley, lighter), `raft_hub` (hub and
+boarding tube), `ice_harvester` (hull and sorting arm).  Eight files; the scale of each is fixed, the scenes know the places by
+heart.
+
+### In the journeys
+
+RimPassing and FirstLight are departures, and arrivals in a ship's story; BrakingBurn is an arrival there; HoldingPattern
+and StackYard show a harbour and none of the ships; TetheredPair is a passage; EclipsedGiant, PulsarLight, GeyserGate and
+BrimstonePass are strange places at the other end; RingHarvest is met on the way.  RaftUp stands alone.
+
+### The review walk's span
+
+The sweep that takes the pictures held each scene for 48 s, but the review walk under it took every scene away after 25 and
+the sweep put it back, begun anew: the last picture of each showed the beginning once more.  Where a run pins the scenes'
+span (`KALEIDO_SOLO_SECS`) the walk keeps to it now.

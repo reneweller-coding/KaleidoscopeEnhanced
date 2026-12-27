@@ -63,6 +63,11 @@ ROLES = {
     "Hologram": "repair:{ship}",                # her plans on the yard's table
     "ObservationLounge": "way:{ship},meet:{liner}+{ship}",   # but see ALONG_THE_GLASS
     # Scenes that show none of the ships.
+    "BrakingBurn": "arrive:{ship}",             # stern first, down from the voyage's speed
+    "FirstLight": "depart:{ship},arrive:{ship}",
+    "RimPassing": "depart:{ship},arrive:{ship}",
+    "HoldingPattern": "depart:*,arrive:*",
+    "StackYard": "depart:*,arrive:*",
     "NebulaShipyard": "depart:*,repair:*",
     "SpaceWalk": "depart:*,repair:*",
     "EngineHeart": "way:*,repair:*",

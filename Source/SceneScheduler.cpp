@@ -43,9 +43,23 @@ void SceneScheduler::setReviewMode( bool on )
     publishReview();
 }
 
+/**  The review walk's span: ReviewSoloSecs, or longer where a measuring run pins the scenes' span (KALEIDO_SOLO_SECS).
+ *
+ * Without it a sweep that holds each scene for 48 s had every one of them taken away after 25 and begun anew, so
+ * its later pictures showed the scene's beginning again (27.12.2026).
+ *
+ * @return
+ *   Seconds.
+ **/
+static float reviewSoloSecs()
+{
+    static const int Pinned = qEnvironmentVariableIntValue( "KALEIDO_SOLO_SECS" );
+    return std::max( SceneScheduler::ReviewSoloSecs, static_cast<float>( Pinned ) );
+}
+
 void SceneScheduler::publishReview() const
 {
-    EffectShader::M_ReviewSolo = m_reviewMode ? ReviewSoloSecs : 0.f;
+    EffectShader::M_ReviewSolo = m_reviewMode ? reviewSoloSecs() : 0.f;
 }
 
 // Basename of a fragment path, and a case-insensitive comparison of two (the review order).
@@ -1136,8 +1150,8 @@ void SceneScheduler::tick( const Tick &t )
         // REVIEW MODE: a fixed span per scene, regardless of config/music
         // pacing -- long enough to actually judge a scene's motion, which is
         // why it is a named constant rather than a number buried here.
-        if ( m_reviewMode && m_texFadeDur > ReviewSoloSecs )
-            m_texFadeDur = ReviewSoloSecs;
+        if ( m_reviewMode && m_texFadeDur > reviewSoloSecs() )
+            m_texFadeDur = reviewSoloSecs();
         // The rating walk: the viewer's span, taken at once when it changes (setRateSecs()).
         if ( m_rateSecs > 0.f )
             m_texFadeDur = m_rateSecs;
@@ -1483,7 +1497,7 @@ void SceneScheduler::tick( const Tick &t )
                     m_plannedTiming = timingOf( m_nextTexture, t );
                     m_plannedSolo = soloOf( m_nextTexture, t );
                     tex[m_nextTexture]->setStayIn(
-                        m_texFadeDur + ( bench ? std::min( m_plannedSolo, ReviewSoloSecs ) : m_plannedSolo ),
+                        m_texFadeDur + ( bench ? std::min( m_plannedSolo, reviewSoloSecs() ) : m_plannedSolo ),
                         fadeAhead() );
                 }
 
@@ -1862,7 +1876,8 @@ void SceneScheduler::beginSolo( const Tick &t )
     m_soloTiming = planned ? m_plannedTiming : timingOf( m_actTexture, t );
     m_plannedSolo = 0.f;
     // The scene's sceneProgress ends with this solo and its fade, not with the solo rolled from its config.
-    tex[m_actTexture]->setStayIn( m_reviewMode ? std::min( m_texFadeDur, ReviewSoloSecs ) : m_texFadeDur, fadeAhead() );
+    tex[m_actTexture]->setStayIn( m_reviewMode ? std::min( m_texFadeDur, reviewSoloSecs() ) : m_texFadeDur,
+                                  fadeAhead() );
 
     restart( m_clockEffectTexture );
 }

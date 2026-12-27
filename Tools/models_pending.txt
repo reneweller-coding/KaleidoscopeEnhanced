@@ -1,2 +1,10 @@
 # Models scenes of this repository use whose archive is not published yet (Tools/make_content_list.py --check).  Empty
 # before a release: the archive comes first.
+HarvesterBlueApron.glb
+HarvesterCoraWinters.glb
+RaftHubLongTable.glb
+RimHighAnnescourt.glb
+RimOldCandlemas.glb
+StackYardGreyling.glb
+StackYardTennant.glb
+WaitingLineMixed.glb

@@ -159,3 +159,11 @@ TugCorrieBell	harbour_tug	507	sand	Corrie Bell	HT-9		0.6	1.5
 PassageOttolineDray	ring_passage	509	olive	Ottoline Dray	AM-3141	Lantry	0.5	1.5
 StationTolliversTurn	tumbler	511	iron	Tolliver's Turn	TT-02		0.6	1.2
 HoldTolliversTurn	cargo_mouth	513	slate	Tolliver's Turn	TT-02		0.55	1.4
+RimHighAnnescourt	dock_rim	601	steel	High Annescourt	ST-44	High Annescourt	0.6	1.0
+RimOldCandlemas	dock_rim	607	umber	Old Candlemas	ST-12	Old Candlemas	0.55	1.5
+WaitingLineMixed	waiting_line	611	bone	Waiting Line		Halloran	0.6	1.2
+StackYardTennant	stack_block	613	slate	Tennant Yard	TY-3	Tennant	0.55	1.3
+StackYardGreyling	stack_block	619	iron	Greyling Yard	GY-7	Greyling	0.55	1.6
+RaftHubLongTable	raft_hub	631	sand	Long Table	LT-1	Long Table	0.65	1.2
+HarvesterCoraWinters	ice_harvester	641	white	Cora Winters	IH-52	Tallow Ring	0.5	1.5
+HarvesterBlueApron	ice_harvester	643	olive	Blue Apron	IH-19	Tallow Ring	0.5	1.7

@@ -1691,6 +1691,10 @@ Scene3D/BlackHoleSurvey.frag	audioKick	disc: float glow = ( 0.10 + 1.25 * body )
 Scene3D/BlackHoleSurvey.frag	audioKick	disc: glow += 0.5 * exp ( - pow ( ( r - 3.15 ) / 0.22 , 2.0 ) ) * shift * shift * ( 0.8 + 0.4 * [audioKick] )
 Scene3D/BlackHoleSurvey.frag	audioSwell	backdrop: col += [left] * l . rgb
 Scene3D/BlackHoleSurvey.frag	audioSwell	disc: float glow = ( 0.10 + 1.25 * body ) * hot * shift * shift * ( 0.56 + 0.62 * hear + 0.28 * [audioSwell] + 0.26 * audioKick )
+Scene3D/BrakingBurn.frag	audioKick	flame: vec3 c = core * exp ( - 7.0 * u * u ) * exp ( - x / 60.0 ) * cells * ( 1.35 + 0.35 * [audioKick] + 0.45 * e )
+Scene3D/BrakingBurn.frag	audioKick	main: col += [sum] / ( 1.0 + 0.35 * max ( sum . r , max ( sum . g , sum . b ) ) )
+Scene3D/BrakingBurn.frag	audioSwell	flame: return c * through * ( 0.70 + 0.40 * [audioSwell] ) * smoothstep ( - 4.0 , 4.0 , far_ - s )
+Scene3D/BrakingBurn.frag	audioSwell	main: col += [sum] / ( 1.0 + 0.35 * max ( sum . r , max ( sum . g , sum . b ) ) )
 Scene3D/ColdHold.frag	audioSwell	main: col += mix ( cold , vec3 ( 1.0 ) , 0.5 ) * m . r * 0.55 * ( 0.5 + 0.5 * sin ( 1.1 * time + 40.0 * m . g ) ) * ( 0.6 + 0.5 * [audioSwell] )
 Scene3D/CollisionCathedral.vert	audioAmbient	main: float wide = length ( v ) * 0.0024 * [c] . y * ( 0.62 + 0.68 * note ) * smoothstep ( 0.0 , 0.16 , u ) * ( 1.0 - smoothstep ( 0.96 , 1.0 , u ) )
 Scene3D/CollisionCathedral.vert	audioAmbient	main: w = p0 + normalize ( cross ( [p1] - p0 , v ) + 1e-6 ) * side * wide
