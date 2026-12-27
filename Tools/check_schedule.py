@@ -48,7 +48,8 @@ which makes drops, sections and phrases; silence runs on the solo times alone.  
            which can hand a photo on, never one twice, never two of a kind in a row; the show follows them; each but the
            last hands over when the photo stands whole (reason "whole"), after 60 % of its visit at the earliest and 40 s
            after it at the latest, or is left by hand; five other scenes at least between two journeys; and in runs of
-           6 hours or more a preset that can have them does, for at most half of its visits to labs
+           6 hours or more a preset that can have them does, for no more of its visits to labs than the share it asks for
+           (labJourneys, absent 0.25), chance reckoned in: four standard deviations of so many throws
   fxfloor  the same for the overlay (combine) fades of a calm preset: a natural one at least timeSceneFadeMin, a
            musical trigger only after 20 s and as a natural change, never a cut
 
@@ -321,9 +322,14 @@ def check_voyages(entries, rows, bad):
     return journeys
 
 
-def check_labtrips(entries, scene_rows, trip_rows, hours, bad):
+def lab_journeys(preset_file):
+    """How many of the visits to a lab the preset wants to become a journey, 0..1 (its attribute labJourneys)."""
+    return float(ET.parse(os.path.join(ROOT, "Presets", preset_file)).getroot().get("labJourneys", "0.25"))
+
+
+def check_labtrips(entries, scene_rows, trip_rows, hours, bad, share=0.25):
     """The rule "labtrip" (see above); returns the journeys, each {start, files, rows}: rows are the scene changes that
-    left its labs -- they have solos of their own."""
+    left its labs -- they have solos of their own.  share: how many of the visits to a lab may become a journey."""
     kind = {e["file"]: e["kind"] for e in entries if e["kind"] != "-"}
     trips, ended = [], None
     for r in trip_rows:
@@ -366,8 +372,10 @@ def check_labtrips(entries, scene_rows, trip_rows, hours, bad):
         labs = {e["file"] for e in entries if e["lab"]} | set(kind)
         inside = {id(s) for t in trips for s in t["rows"]}
         visits = len(trips) + sum(1 for s in scene_rows if s["scene"] in labs and id(s) not in inside)
-        if not trips or len(trips) > 0.5 * visits:
-            bad["labtrip"].append("%d journeys among %d visits to labs" % (len(trips), visits))
+        # Every visit throws for itself: seventeen visits may well bring nine journeys, seventy may not bring thirty-five.
+        most = share * visits + 4.0 * (share * (1.0 - share) * visits) ** 0.5
+        if not trips or len(trips) > most:
+            bad["labtrip"].append("%d journeys among %d visits to labs, %.1f at most" % (len(trips), visits, most))
     return trips
 
 
@@ -458,7 +466,8 @@ def check(path):
     whys = collections.Counter()
     lab_secs = all_secs = 0.0
     scene_rows = [r for r in rows if r["kind"] == "scene"]
-    trips = check_labtrips(entries, scene_rows, [r for r in rows if r["kind"] == "labtrip"], hours, bad)
+    trips = check_labtrips(entries, scene_rows, [r for r in rows if r["kind"] == "labtrip"], hours, bad,
+                           lab_journeys(head["file"]))
     on_trip = {id(s) for t in trips for s in t["rows"]}
     on_route = long_rows([r for r in rows if r["kind"] in ("scene", "voyage")])
     # The long route shows no lab for half an hour, and the lab clock makes up for it afterwards: a run that ends within
