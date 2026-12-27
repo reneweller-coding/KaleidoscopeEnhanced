@@ -1,6 +1,8 @@
 # Accepted findings of Tools/check_knob_clock.py: stage, value, statement (04.12.2026).  Screened: light
 # amplitudes on a term whose ray marched from a moving eye, hashes of a cell, bounded functions of the clock;
 # the real ones -- a music value or a moving knob as a factor of a growing clock -- were repaired first.
+Engine/PhotoWorlds.frag	audioKick	mirrorPlay: q = ( 1.0 - 0.24 * clamp ( [audioKick] , 0.0 , 1.0 ) * heart ) * ( cos ( t ) * q + sin ( t ) * vec2 ( - q . y , q . x ) )
+Engine/PhotoWorlds.frag	audioSnare	mirrorPlay: q = ( 1.0 - 0.24 * clamp ( audioKick , 0.0 , 1.0 ) * [heart] ) * ( cos ( t ) * q + sin ( t ) * vec2 ( - q . y , q . x ) )
 Engine/Present.frag	audioArousal	main: c *= ( 0.95 + ( [pk] - 0.95 ) / ( 1.0 + ( pk - 0.95 ) * 20.0 ) ) / pk
 Engine/Present.frag	audioArousal	main: c = [c] / ( 1.0 + max ( c - 0.8 , 0.0 ) )
 Engine/Present.frag	audioArousal	main: vec3 duo = mix ( paletteB , paletteA , smoothstep ( 0.10 , 0.85 , [lp] ) ) * lp * 1.6
@@ -1729,6 +1731,8 @@ Scene3D/MarbleSpiral.vert	audioBarPhase	main: n = [in_] * n . x + vec3 ( 0.0 , n
 Scene3D/MarbleSpiral.vert	audioBarPhase	main: n = [way] * n . x + up * n . y + side * n . z
 Scene3D/MarbleSpiral.vert	audioBarPhase	main: up = normalize ( up - [way] * dot ( up , way ) )
 Scene3D/NebulaTrawlers.frag	hueP	main: col += [tones] * spark . x * ( 0.55 + 1.1 * loud )
+Scene3D/ObservationLounge.frag	audioKick	backdrop: return ( sky * ( 1.0 - g . a ) + g . rgb ) * ( 0.72 + 0.40 * audioSwell + 0.16 * [audioKick] )
+Scene3D/ObservationLounge.frag	audioSwell	backdrop: return ( sky * ( 1.0 - g . a ) + g . rgb ) * ( 0.72 + 0.40 * [audioSwell] + 0.16 * audioKick )
 Scene3D/OvergrownHall.frag	hueP	main: col += [hsv2rgb] ( vec3 ( hueP / 6.2831853 + 0.12 * ( spark . y - 0.5 ) , 0.55 , 1.0 ) ) * spark . x * ( 0.55 + 1.2 * loud )
 Scene3D/RainPort.frag	audioKick	field: col += c * streak * shine * 0.85 * ( 1.0 + 0.18 * [audioKick] )
 Scene3D/RollerCoaster.vert	audioKick	main: bright = ( 0.45 + 0.18 * pass * [audioKick] + 0.6 * audioDropSlow + 0.4 * audioBuildUp ) * clamp ( 1.0 - dist / 100.0 , 0.0 , 1.0 ) * 1.2

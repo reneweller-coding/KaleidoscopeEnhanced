@@ -137,6 +137,22 @@ const std::unordered_map<std::string, std::pair<std::string, KnownS>> &table()
     }();
     return Table;
 }
+
+/**  A scene's name in the tables: "..\\Scene2D\\X.frag", "..\Scene2D\X.frag" and "../Scene2D/X.frag" are one file.
+ *
+ * @param scene  The shader's file. (in)
+ *
+ * @return
+ *   "Scene2D/X" or "Scene3D/X"; empty for no such file.
+ **/
+std::string tableName( const std::string &scene )
+{
+    const size_t dot = scene.rfind( ".frag" ), at = scene.find_last_of( "\\/" );
+    if ( at == std::string::npos || dot == std::string::npos || dot < at )
+        return std::string();
+    const std::string folder = scene.find( "Scene3D" ) != std::string::npos ? "Scene3D/" : "Scene2D/";
+    return folder + scene.substr( at + 1, dot - at - 1 );
+}
 } // namespace
 
 uint32_t drumsAsLight( const std::string &scene )
@@ -160,13 +176,25 @@ uint32_t drumsAsLight( const std::string &scene )
         }
         return t;
     }();
-    // "..\\Scene2D\\X.frag", "..\Scene2D\X.frag" and "../Scene2D/X.frag" are one file
-    const size_t dot = scene.rfind( ".frag" ), at = scene.find_last_of( "\\/" );
-    if ( at == std::string::npos || dot == std::string::npos || dot < at )
-        return 0u;
-    const std::string folder = scene.find( "Scene3D" ) != std::string::npos ? "Scene3D/" : "Scene2D/";
-    const auto        it = Table.find( folder + scene.substr( at + 1, dot - at - 1 ) );
+    const auto it = Table.find( tableName( scene ) );
     return it == Table.end() ? 0u : it->second;
+}
+
+float tempo( const std::string &scene )
+{
+    static const std::unordered_map<std::string, float> Table = []
+    {
+        std::unordered_map<std::string, float> t;
+        std::ifstream                          in( "../Engine/pace.tsv" );
+        std::string                            line;
+        while ( std::getline( in, line ) )
+            if ( const size_t tab = line.find( '\t' ); !line.empty() && line[0] != '#' && tab != std::string::npos )
+                t[line.substr( 0, tab )] =
+                    std::clamp( static_cast<float>( std::atof( line.c_str() + tab + 1 ) ), 0.25f, 8.f );
+        return t;
+    }();
+    const auto it = Table.find( tableName( scene ) );
+    return it == Table.end() ? 1.f : it->second;
 }
 
 KnownS KnownS::of( const std::string &line, std::string &name, std::string &hash )

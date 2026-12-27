@@ -126,6 +126,7 @@ const char *AudioConditioner::firstNonFinite( const AudioFeatures &f )
     } vals[] = {
         { "audioRotPhase", f.audioRotPhase },
         { "audioAdvance", f.audioAdvance },
+        { "drive", f.drive },
         { "harmAdvance", f.harmAdvance },
         { "beatPhase", f.beatPhase },
         { "barPhase", f.barPhase },
@@ -228,6 +229,7 @@ AudioFeatures AudioConditioner::update( const AudioFeatures &audio, float rawDt,
     m_motion.step( s );
     m_harmony.step( s );
     m_pulses.step( s );
+    m_drive.step( s );
     m_chase.step( s );
     m_descriptors.step( s );
     m_drop.step( s );
@@ -1023,6 +1025,33 @@ void AudioConditioner::Pulses::step( Step &s )
     publish( s );
     s.kick = m_kickSmooth;
     s.downbeat = m_downbeatSmooth;
+}
+
+void AudioConditioner::Drive::step( Step &s )
+{
+    // Until December the clocks of the scenes followed the spectral flux of every block and jerked; then they were
+    // smoothed (Motion) until nothing of the music was left in them: measured on 27.12.2026, the flow of the picture
+    // after a kick was 1.02 times that before it, in the median of 51 scenes ("I hardly perceive any movement by the
+    // music").  Now every hit pushes the scene's own motion on and it slows down until the next one: always forward,
+    // its speed without a jump, and on average as fast as before.
+    AudioFeatures &f = s.out;
+    const float    dt = s.dt, raw[3] = { s.audio.onsetKick, s.audio.onsetSnare, s.audio.onsetHat };
+    const float    release[3] = { 0.20f, 0.17f, 0.11f }, weight[3] = { 1.f, 0.7f, 0.3f };
+    float          drums = 0.f;
+    for ( int i = 0; i < 3; ++i )
+    {
+        m_hit[i] = std::max( m_hit[i] * std::exp( -dt / release[i] ), std::min( raw[i], 1.f ) );
+        drums += weight[i] * m_hit[i];
+    }
+    const float notes = f.chordPulse + 0.8f * f.strikePulse + 0.4f * f.timbrePulse;
+    const float hit = std::min( drums, 1.4f ) + s.calm * ( notes - std::min( drums, 1.4f ) );
+    m_push += ( hit - m_push ) * ( 1.f - std::exp( -dt / 0.03f ) );
+
+    const float pace = 0.20f + 0.25f * f.overallLevel + 1.9f * m_push + 0.5f * f.swell;
+    m_mean += ( pace - m_mean ) * ( 1.f - std::exp( -dt / 5.f ) );
+    m_loud += ( f.overallLevel - m_loud ) * ( 1.f - std::exp( -dt / 2.5f ) );
+    const float with = std::clamp( pace / std::max( m_mean, 0.3f ), 0.15f, 4.f ) * ( 0.65f + 0.75f * m_loud );
+    f.drive = 0.6f + s.gate * ( with - 0.6f ); // speech and silence: the scene goes on by itself, slowly
 }
 
 void AudioConditioner::Pulses::follow( const Step &s )

@@ -340,6 +340,7 @@ void RenderPipeline::applyLiveChamber()
     const float      share = env.toFloat( &number );
     m_chamber.setShare( env.isEmpty() || !number ? M_LiveChamber : std::clamp( share, 0.f, 1.f ) );
     m_chamber.setWish( number ? std::string() : env.toStdString() );
+    m_chamber.setWorlds( qEnvironmentVariable( "KALEIDO_PHOTO_WORLDS", "1" ) != "0" );
 }
 
 float RenderPipeline::longRoute()
@@ -3135,6 +3136,7 @@ AudioFeatures RenderPipeline::conditionAudio( const AudioFeatures &audio, float 
         m_audioConditioner.reset();
         out = m_audioConditioner.update( in, timeSinceLastFrameSec, ac_ctx );
     }
+    EffectShader::M_Drive = out.drive; // the music as the clock of the 2D scenes
     // the music as voices, for the scenes it plays (MusicPatch.h)
     m_voices.step( out, timeSinceLastFrameSec, M_Reactivity );
     // KALEIDO_VOICE_LOG=<file>: the voices frame by frame, for measurements
@@ -3852,6 +3854,7 @@ void RenderPipeline::stepSimulations( const AudioFeatures &audio, float timeSinc
 void RenderPipeline::bindPhotos( GLuint instead, GLuint second )
 {
     EffectShader::M_PhotoLives = instead ? 1.f : 0.f;
+    EffectShader::M_SecondLives = second != 0;
     // the second photo's slots (a live input or a chamber's scene stands in for both, as for the photos)
     glActiveTexture( GL_TEXTURE0 + EffectShader::PhotoBUnit );
     glBindTexture( GL_TEXTURE_2D, second ? second : m_photoBTex[0] );
@@ -3874,7 +3877,7 @@ void RenderPipeline::stepChambers( const AudioFeatures &audioFx )
         return;
     m_chamber.plan( m_effectTextures, m_scheduler.actTexture(), m_scheduler.nextTexture(), m_scheduler.texState() != 0,
                     [this]( unsigned int i )
-    { return m_scheduler.suitsMirrors( i ); }, loadsAtOnce );
+    { return m_scheduler.suitsMirrors( i ); }, loadsAtOnce, waitsForBuild );
     glcoreDebugMark( "chambers" );
     m_chamber.draw( m_effectTextures, m_scheduler.actTexture(), m_scheduler.nextTexture(), m_scheduler.texState() != 0,
                     m_globaltime, m_interpolationTexture, audioFx );

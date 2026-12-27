@@ -22,9 +22,12 @@
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <unordered_map>
 #include <unordered_set>
 
 static const size_t MemoryLength = 12; ///< So many guests wait before one comes again.
+static const int    WorldKinds = 13;   ///< So many worlds Engine/PhotoWorlds.frag draws (its Worlds).
+static const size_t WorldMemory = 8;   ///< So many others come before one of them comes again.
 static const float  MostGpuMs = 1.5f;  ///< A guest costs no more than this a frame at 1080p, where it was measured.
 
 /**  A shader's name without its folder.
@@ -119,6 +122,33 @@ bool LiveChamber::isHost( const char *frag )
     { return isNamed( frag, n ); } );
 }
 
+const LiveChamber::ViewS *LiveChamber::worldView( const char *frag )
+{
+    static const std::unordered_map<std::string, ViewS> Views = []
+    {
+        std::unordered_map<std::string, ViewS> v;
+        std::ifstream in( "../Engine/photo_worlds.tsv" ); // scene, heights shown, stretched, second photo
+        std::string                            line;
+        while ( std::getline( in, line ) )
+        {
+            const size_t tab = line.find( '\t' );
+            ViewS        w;
+            int          stretched = 0, second = 0;
+            if ( line.empty() || line[0] == '#' || tab == std::string::npos
+                 || sscanf( line.c_str() + tab, "%f %d %d", &w.shown, &stretched, &second ) < 2 )
+                continue;
+            w.shown = std::clamp( w.shown, 0.2f, 3.f );
+            w.stretched = stretched != 0;
+            w.second = second != 0;
+            v[line.substr( 0, tab )] = w;
+        }
+        return v;
+    }();
+    const char *base = frag ? baseOf( frag ) : "";
+    const auto  it = Views.find( std::string( base, strcspn( base, "." ) ) );
+    return it == Views.end() ? nullptr : &it->second;
+}
+
 bool LiveChamber::wantsTwo( const char *frag )
 {
     return isNamed( frag, "KaleidoMirrorDoors" );
@@ -201,8 +231,97 @@ int LiveChamber::choose( const std::vector<EffectShader *> &tex, int host, int o
     return -1;
 }
 
+void LiveChamber::rollWorlds( SlotS &s, const ViewS &view )
+{
+    s.world = true;
+    s.view = view;
+    s.two = view.second;
+    for ( int j = 0; j < ( s.two ? 2 : 1 ); ++j )
+    {
+        GuestS &g = s.guest[j];
+        if ( !g.own )
+        {
+            g.own = new EffectShader( "..\\Engine\\PhotoWorlds.frag", 600, 601, 1, 2 );
+            g.own->keepConstants(); // mirrors at moved angles close to no pattern
+        }
+        g.own->resetParameters();
+        g.drawn = false;
+        static const char *Wish = getenv( "KALEIDO_PHOTO_WORLD" ); // a test run: this one always, -1: in turn
+        int                kind = 0;
+        do
+            kind = std::min( static_cast<int>( roll() * WorldKinds ), WorldKinds - 1 );
+        while ( std::find( m_worldsLately.begin(), m_worldsLately.end(), kind ) != m_worldsLately.end() );
+        if ( Wish )
+        {
+            static int turn = 0;
+            kind = atoi( Wish ) < 0 ? turn++ % WorldKinds : std::clamp( atoi( Wish ), 0, WorldKinds - 1 );
+        }
+        m_worldsLately.push_back( kind );
+        if ( m_worldsLately.size() > WorldMemory )
+            m_worldsLately.erase( m_worldsLately.begin() );
+        g.at[0] = ( static_cast<float>( kind ) + 0.5f ) / static_cast<float>( WorldKinds );
+        g.at[1] = roll();
+    }
+}
+
+void LiveChamber::drawWorlds( SlotS &s, float time, float photos, const AudioFeatures &audio )
+{
+    GLint view[4] = { 0, 0, 0, 0 }, had[4] = { 0, 0, 0, 0 };
+    glGetIntegerv( GL_VIEWPORT, view );
+    const float up = 1.f / s.view.shown;
+    const float wide = static_cast<float>( view[2] ) / static_cast<float>( std::max( view[3], 1 ) );
+    for ( int j = 0; j < ( s.two ? 2 : 1 ); ++j )
+    {
+        GuestS &g = s.guest[j];
+        if ( !g.own || !g.own->isCompiled() )
+            continue;
+        // As fine as the part of it the scene shows; a photo has 1024 texels, twice that is enough for its pieces.
+        const int size = static_cast<float>( view[3] ) * up > 1250.f ? 2 * Size : Size;
+        if ( !ensurePicture( g, size ) )
+            continue;
+        float fade = photos;
+        if ( j == 1 ) // the second photo's two slots in the photos' place, the newer one first
+        {
+            for ( int k = 0; k < 4; ++k )
+            {
+                glActiveTexture( k < 2 ? GL_TEXTURE0 + k : GL_TEXTURE0 + EffectShader::PhotoBUnit + k - 2 );
+                glGetIntegerv( GL_TEXTURE_BINDING_2D, &had[k] );
+            }
+            glActiveTexture( GL_TEXTURE0 );
+            glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( had[3] ) );
+            glActiveTexture( GL_TEXTURE1 );
+            glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( had[2] ) );
+            const float m = std::clamp( EffectShader::M_PhotoBMix, 0.f, 1.f );
+            fade = m * m * ( 3.f - 2.f * m );
+        }
+        glBindFramebuffer( GL_FRAMEBUFFER, g.fbo );
+        glViewport( 0, 0, size, size );
+        glDisable( GL_DEPTH_TEST );
+        glDisable( GL_BLEND );
+        const float at[4] = { g.at[0], g.at[1], s.view.stretched ? up * wide : up, up };
+        std::copy( at, at + 4, EffectShader::M_WorldAt );
+        EffectShader::M_PhotoLives = j == 1 ? 1.f : 0.f; // (the surroundings at hand are the photos', not the second
+                                                         // one's)
+        g.own->drawSized( size, size, time, fade, audio );
+        EffectShader::M_PhotoLives = 0.f;
+        glActiveTexture( GL_TEXTURE2 );
+        glBindTexture( GL_TEXTURE_2D, g.tex );
+        glGenerateMipmap( GL_TEXTURE_2D );
+        if ( j == 1 )
+        {
+            glActiveTexture( GL_TEXTURE1 );
+            glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( had[1] ) );
+            glActiveTexture( GL_TEXTURE0 );
+            glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( had[0] ) );
+        }
+        g.drawn = true;
+    }
+    glViewport( view[0], view[1], view[2], view[3] );
+}
+
 void LiveChamber::plan( const std::vector<EffectShader *> &tex, unsigned int act, unsigned int next, bool fading,
-                        const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ) )
+                        const std::function<bool( unsigned int )> &suits, bool ( *loads )( EffectShader * ),
+                        bool ( *waits )( EffectShader * ) )
 {
     if ( act >= tex.size() || next >= tex.size() )
         return;
@@ -214,13 +333,33 @@ void LiveChamber::plan( const std::vector<EffectShader *> &tex, unsigned int act
             continue;
         const int had[2] = { s.guest[0].scene, s.guest[1].scene };
         s.host = s.guest[0].scene = s.guest[1].scene = -1;
-        s.guest[0].drawn = s.guest[1].drawn = s.out = false;
+        s.guest[0].drawn = s.guest[1].drawn = s.out = s.world = false;
         s.pastCount = 0;
         // Nobody shows it any more: what the scheduler left undone while it ran in here (setKeepCallback()).
         for ( const int guest : had )
             if ( guest >= 0 && guest != seen[0] && guest != seen[1] && !holds( static_cast<unsigned int>( guest ) ) )
                 tex[guest]->resetParameters();
     }
+    // The scenes that show the photo as it is: one of its worlds instead.
+    for ( int k = 0; k < 2 && m_worlds; ++k )
+    {
+        const ViewS *view = seen[k] >= 0 ? worldView( tex[seen[k]]->fragmentName() ) : nullptr;
+        if ( !view || m_slot[0].host == seen[k] || m_slot[1].host == seen[k] )
+            continue;
+        SlotS &s = m_slot[m_slot[0].host < 0 ? 0 : 1];
+        s.host = seen[k];
+        s.out = false;
+        s.pastCount = 0;
+        rollWorlds( s, *view );
+        fprintf( stderr, "WORLD %s sees the photo's world %d (%.3f)\n", baseOf( tex[seen[k]]->fragmentName() ),
+                 static_cast<int>( s.guest[0].at[0] * WorldKinds ), s.guest[0].at[1] );
+    }
+    // Their shader is there before they are: a scene goes by from the plan to the first picture.
+    for ( const SlotS &s : m_slot )
+        for ( const GuestS &g : s.guest )
+            if ( s.world && g.own && !g.own->isCompiled() && ( &g == s.guest || s.two )
+                 && ( s.host == seen[0] || fading || !waits( g.own ) ) )
+                g.own->ensureCompiled();
     if ( m_share <= 0.f && m_wish.empty() )
         return;
     for ( int k = 0; k < 2; ++k )
@@ -256,16 +395,23 @@ void LiveChamber::plan( const std::vector<EffectShader *> &tex, unsigned int act
     }
 }
 
-bool LiveChamber::ensurePicture( GuestS &g )
+bool LiveChamber::ensurePicture( GuestS &g, int size )
 {
-    if ( g.fbo )
+    if ( g.fbo && g.size == size )
         return true;
+    if ( g.fbo )
+    {
+        glDeleteFramebuffers( 1, &g.fbo );
+        glDeleteTextures( 1, &g.tex );
+        g.fbo = g.tex = 0;
+    }
+    g.size = size;
     GLint fbo = 0;
     glGetIntegerv( GL_FRAMEBUFFER_BINDING, &fbo );
     glGenTextures( 1, &g.tex );
     glBindTexture( GL_TEXTURE_2D, g.tex );
     // Eight bits, as a photo has: what the scene has above white ends there.
-    glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, Size, Size, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr );
+    glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, size, size, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT );
@@ -344,6 +490,17 @@ void LiveChamber::drawGuest( GuestS &g, EffectShader *e, float pace, bool fresh,
 void LiveChamber::draw( const std::vector<EffectShader *> &tex, unsigned int act, unsigned int next, bool fading,
                         float time, float photos, const AudioFeatures &audio )
 {
+    for ( SlotS &s : m_slot )
+        if ( s.world && ( s.host == static_cast<int>( act ) || ( fading && s.host == static_cast<int>( next ) ) ) )
+        {
+            glActiveTexture( GL_TEXTURE2 );
+            GLint had = 0;
+            glGetIntegerv( GL_TEXTURE_BINDING_2D, &had );
+            drawWorlds( s, time, photos, audio );
+            glActiveTexture( GL_TEXTURE2 );
+            glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( had ) );
+            glActiveTexture( GL_TEXTURE0 );
+        }
     for ( SlotS &s : m_slot )
         for ( GuestS &g : s.guest )
         {
@@ -427,7 +584,7 @@ void LiveChamber::keepPast( SlotS &s, float time )
 GLuint LiveChamber::pictureFor( unsigned int scene ) const
 {
     for ( const SlotS &s : m_slot )
-        if ( s.host == static_cast<int>( scene ) && s.guest[0].scene >= 0 && s.guest[0].drawn )
+        if ( s.host == static_cast<int>( scene ) && ( s.world || s.guest[0].scene >= 0 ) && s.guest[0].drawn )
             return s.guest[0].tex;
     return 0;
 }
@@ -436,8 +593,12 @@ GLuint LiveChamber::secondFor( unsigned int scene ) const
 {
     for ( const SlotS &s : m_slot )
         if ( s.host == static_cast<int>( scene ) && s.two )
-            return s.guest[1].scene >= 0 && s.guest[1].drawn ? s.guest[1].tex : 0;
-    return pictureFor( scene );
+            return ( s.world || s.guest[1].scene >= 0 ) && s.guest[1].drawn ? s.guest[1].tex : 0;
+    // (a world is the photo's, not the second one's)
+    return std::any_of( std::begin( m_slot ), std::end( m_slot ), [scene]( const SlotS &s )
+    { return s.world && s.host == static_cast<int>( scene ); } )
+               ? 0
+               : pictureFor( scene );
 }
 
 void LiveChamber::bindPast( int scene, float time ) const
@@ -484,7 +645,7 @@ void LiveChamber::reset()
     for ( SlotS &s : m_slot )
     {
         s.host = s.guest[0].scene = s.guest[1].scene = -1;
-        s.guest[0].drawn = s.guest[1].drawn = s.out = false;
+        s.guest[0].drawn = s.guest[1].drawn = s.out = s.world = false;
         s.pastCount = 0;
     }
     m_lately.clear();
@@ -502,6 +663,8 @@ void LiveChamber::release()
                 glDeleteTextures( 1, &g.tex );
             g.fbo = g.tex = 0;
             g.drawn = false;
+            delete g.own;
+            g.own = nullptr;
         }
         if ( s.past )
             glDeleteTextures( 1, &s.past );

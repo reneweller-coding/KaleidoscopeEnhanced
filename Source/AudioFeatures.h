@@ -718,7 +718,10 @@ struct AudioFeatures
      * in the piece's OWN range (docs/engine-internals.md (114)), and three slow pulses -- each against its own peak of
      * the last minute -- take the place of the drums in the shaders' light.
      * @{ */
-    float calm = 0.f;         ///< How calm the piece is: 0 a beat, 1 a drone (#ambientFactor, eased over seconds).
+    float calm = 0.f; ///< How calm the piece is: 0 a beat, 1 a drone (#ambientFactor, eased over seconds).
+    /** How fast the 2D scenes' clocks run (AudioConditioner::Drive): about 1 on average, a surge on every hit -- on a
+     * chord or a note in calm music -- and slower between them; never below 0, so a motion only ever goes forward. */
+    float drive = 1.f;
     float chordPulse = 0.f;   ///< A change of the harmony: rises over half a second, falls over two (0..1).
     float strikePulse = 0.f;  ///< A note that begins: the spectral flux against its own peak, falls over a second.
     float timbrePulse = 0.f;  ///< A change of the timbre: spread and centroid against their last seconds.

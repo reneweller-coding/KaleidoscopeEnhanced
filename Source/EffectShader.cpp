@@ -138,8 +138,11 @@ bool                      EffectShader::M_Frozen = false;
 float                     EffectShader::M_FixedDt = -1.f;
 float                     EffectShader::M_TimeRate = 1.f;
 float                     EffectShader::M_PhotoBMix = 0.f;
+float                     EffectShader::M_Drive = 1.f;
 float                     EffectShader::M_PhotoLives = 0.f;
 float                     EffectShader::M_PastAt[4] = { 0.f, 0.f, 0.f, 0.1f };
+float                     EffectShader::M_WorldAt[4] = { 0.f, 0.f, 1.f, 1.f };
+bool                      EffectShader::M_SecondLives = false;
 float                     EffectShader::M_PhotoDepthAmt[2] = { 0.f, 0.f };
 GLuint                    EffectShader::M_PhotoPartsTex[2] = { 0, 0 };
 float                     EffectShader::M_PhotoFocus[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
@@ -403,22 +406,38 @@ void EffectShader::setUniforms( double programTime, float interpolation, GLint t
         if ( !m_clocksRolled && M_Voices )
             rollClocks();
         m_clockT0 = programTime;
+        m_rampLag = programTime;
+    }
+    if ( m_onMusic < 0 )
+    {
+        // the space scenes and all others with a geometry of their own keep their steady pace (26.12.2026)
+        static const bool On = qEnvironmentVariable( "KALEIDO_MUSIC_CLOCK", "1" ) != "0";
+        m_onMusic = On
+                            && ( m_fragmentShaderFilename.find( "Scene2D" ) != std::string::npos
+                                 || m_fragmentShaderFilename.find( "PhotoWorlds" ) != std::string::npos )
+                        ? 1
+                        : 0;
+        m_tempo = m_onMusic ? placeprobe::tempo( m_fragmentShaderFilename ) : 1.f;
     }
     // Slower than the show (setPace()): the clock's origin goes along with the rest, so nothing jumps, whatever the
     // pace does.  Drawn twice in a frame, the scene has moved on once.
-    if ( m_paceT > -1.0e299 && M_FreezeTime < 0.f && ( m_pace != 1.f || m_paceTo != 1.f ) )
+    m_run = m_pace;
+    if ( m_paceT > -1.0e299 && M_FreezeTime < 0.f && ( m_onMusic > 0 || m_pace != 1.f || m_paceTo != 1.f ) )
     {
         const double step = programTime - m_paceT;
         if ( step > 0. )
         {
             const float to = m_paceTo - m_pace, most = 0.25f * std::min( static_cast<float>( step ), 0.1f );
             m_pace += std::clamp( to, -most, most );
-            m_clockT0 += ( 1. - m_pace ) * step;
+            m_rampLag += ( 1. - m_pace ) * step;
+            m_run = m_onMusic > 0 ? m_pace * m_tempo * M_Drive : m_pace;
+            m_clockT0 += ( 1. - m_run ) * step;
         }
     }
     m_paceT = programTime;
     const float time = ( M_FreezeTime >= 0.f ) ? static_cast<float>( programTime )
                                                : static_cast<float>( programTime - m_clockT0 ) + m_clockBaseT;
+    m_rampNow = M_FreezeTime >= 0.f ? time : static_cast<float>( programTime - m_rampLag ) + m_clockBaseT;
     m_exprTime = time;                      // formula layer reads this frame's time
     glUniform1i( m_texPointUni1, texLoc1 ); // combine unit 0, not to be confused with texId
     glUniform1i( m_texPointUni2, texLoc2 ); // combine unit 0, not to be confused with texId
@@ -442,11 +461,11 @@ void EffectShader::setUniforms( double programTime, float interpolation, GLint t
     if ( m_activationTime < -0.9e9f )
         m_activationTime = time;
     if ( m_progressT0 < -0.9e9f )
-        m_progressT0 = time - m_enterAt * m_soloAtReset;
+        m_progressT0 = m_rampNow - m_enterAt * m_soloAtReset;
     // The ramp does not stop dead at 1 (22.12.2026): the scene stays on screen for the whole fade that follows its
     // solo, and a camera that travels with the progress went from full speed to nothing in one frame -- SleeperHold's
     // 46 metres of aisle showed it as a jump.  The last 4 % run out softly instead, towards 1 and never quite there.
-    m_sceneProgress = std::max( progressRamp( time ), 0.f );
+    m_sceneProgress = std::max( progressRamp( m_rampNow ), 0.f );
     if ( m_sceneProgress > RampEaseFrom )
     {
         const float rest = 1.f - RampEaseFrom;
@@ -846,11 +865,11 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         m_clockH0 = features.harmAdvanceD;
     }
     m_audioSeen = features;
-    if ( m_pace != 1.f && m_paceA > -1.0e299 && M_FreezeTime < 0.f ) // the music's way as the clock (setUniforms())
+    if ( m_run != 1.f && m_paceA > -1.0e299 && M_FreezeTime < 0.f ) // the music's way as the clock (setUniforms())
     {
-        m_clockA0 += ( 1. - m_pace ) * ( features.audioAdvanceD - m_paceA );
-        m_clockR0 += ( 1. - m_pace ) * ( features.audioRotPhaseD - m_paceR );
-        m_clockH0 += ( 1. - m_pace ) * ( features.harmAdvanceD - m_paceH );
+        m_clockA0 += ( 1. - m_run ) * ( features.audioAdvanceD - m_paceA );
+        m_clockR0 += ( 1. - m_run ) * ( features.audioRotPhaseD - m_paceR );
+        m_clockH0 += ( 1. - m_run ) * ( features.harmAdvanceD - m_paceH );
     }
     m_paceA = features.audioAdvanceD;
     m_paceR = features.audioRotPhaseD;
@@ -1049,9 +1068,13 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
         glUniform1i( locs[AL_TEXPAST], LiveChamber::PastUnit );
     if ( locs[AL_PASTAT] >= 0 )
         glUniform4f( locs[AL_PASTAT], M_PastAt[0], M_PastAt[1], M_PastAt[2], M_PastAt[3] );
+    if ( locs[AL_WORLDAT] >= 0 )
+        glUniform4f( locs[AL_WORLDAT], M_WorldAt[0], M_WorldAt[1], M_WorldAt[2], M_WorldAt[3] );
+    // (a picture that stands in for the photos has neither their depth nor their surroundings)
+    const float photo = M_PhotoLives > 0.5f ? 0.f : 1.f, second = M_SecondLives ? 0.f : 1.f;
     // The photo's depth (alpha of tex0/tex1) and subject, per slot (RenderPipeline::updateImageState()).
     if ( locs[AL_PHOTODEPTHAMT] >= 0 )
-        glUniform2f( locs[AL_PHOTODEPTHAMT], M_PhotoDepthAmt[0], M_PhotoDepthAmt[1] );
+        glUniform2f( locs[AL_PHOTODEPTHAMT], photo * M_PhotoDepthAmt[0], photo * M_PhotoDepthAmt[1] );
     if ( locs[AL_PHOTOFOCUS] >= 0 )
         glUniform4f( locs[AL_PHOTOFOCUS], M_PhotoFocus[0], M_PhotoFocus[1], M_PhotoFocus[2], M_PhotoFocus[3] );
     if ( locs[AL_PHOTOSUBJECT] >= 0 )
@@ -1075,7 +1098,8 @@ void EffectShader::applyAudioFeatures( const AudioFeatures &features )
     if ( locs[AL_TEXENDLESSB1] >= 0 )
         glUniform1i( locs[AL_TEXENDLESSB1], EndlessPhotos::Unit + 3 );
     if ( locs[AL_ENDLESSAMT] >= 0 )
-        glUniform4f( locs[AL_ENDLESSAMT], M_EndlessAmt[0], M_EndlessAmt[1], M_EndlessAmt[2], M_EndlessAmt[3] );
+        glUniform4f( locs[AL_ENDLESSAMT], photo * M_EndlessAmt[0], photo * M_EndlessAmt[1], second * M_EndlessAmt[2],
+                     second * M_EndlessAmt[3] );
     // The fade's two scenes cut into parts: RenderPipeline binds the maps (renderTransitionPass()).
     if ( locs[AL_TEXPARTSA] >= 0 )
         glUniform1i( locs[AL_TEXPARTSA], FrameParts::UnitA );
@@ -1320,7 +1344,7 @@ void EffectShader::bendProgress( float target, float secs, float limit )
     if ( m_progressT0 < -0.9e9f || m_soloAtReset <= 0.01f || secs < 1.f )
         return;
     float       v0 = 0.f;
-    const float p0 = progressRamp( m_exprTime, &v0 );
+    const float p0 = progressRamp( m_rampNow, &v0 );
     if ( p0 >= limit )
         return; // already there; nothing to bend
     // Keep the CURRENT progress and its rate, and let the target land in `secs`.  A plain rescale would have thrown the
@@ -1335,7 +1359,7 @@ void EffectShader::bendProgress( float target, float secs, float limit )
     m_rampP0 = p0;
     m_rampV0 = v0;
     m_rampV1 = ( way - v0 * k ) / ( secs - k );
-    m_progressT0 = m_exprTime;
+    m_progressT0 = m_rampNow;
     m_soloAtReset = secs;
     m_rampBent = true;
 }

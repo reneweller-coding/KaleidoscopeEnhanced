@@ -19577,3 +19577,54 @@ measured as a change of brightness, and light had been laid over the finished pi
   labs wander through three times as much of the photo, and twelve older kaleidoscopes travel as well.
 * The first of 2015 took 3 to 13 seconds to fill its wedge with something new.  That is the measure: how long until the
   picture shows other things, not how much brighter it gets.
+
+## 27.12.2026 (144): the music as the clock, and no scene that only shows the photo
+
+The day after (143): "I hardly perceive any movement by the music.  What I do see is that by now very, very many scenes show
+more or less exactly the original photo and only wobble it a little."  Both are true, and both can be measured
+(`Tools/scene_look.py`: every scene once on one photo with strong drawing, 8 seconds each).
+
+### The music as the clock (`AudioConditioner::Drive`, `EffectShader::setUniforms()`)
+
+* In December the speeds behind `audioAdvance` and `audioPhase` were smoothed twice, so that fine photos do not tremble.  With
+  that the music was gone from the motion of nearly every scene, and light laid on top hid it.  Without the light nothing
+  was left: in the fifth of a second after a kick the picture moved 1.02 times as fast as before it (median of 51 scenes).
+* `AudioFeatures::drive` is a pace, about 1 on average, never below 0.  Kick, snare and hi-hat push it (peaks held, released
+  within a fifth of a second, corners rounded by 30 ms); in calm music chords, notes and changes of timbre do.  It is
+  divided by its own average of five seconds and raised by the loudness, so a loud passage runs faster as a whole.
+* All clocks of a 2D scene run at that pace: `time`, `sceneTime`, `sceneAdvance`, `audioAdvance`, `audioPhase`,
+  `audioHarmAdvance`, and with `sceneTime` a scene's own field.  2,030 of the 2,074 scenes move by one of them.  So a hit
+  pushes whatever the scene does itself: the wave runs, the spiral turns, the stream flows.  Nothing leaps, for a clock's
+  speed changes and never its place, and nothing goes back.
+* `sceneProgress` keeps the show's time (`m_rampNow`): a scene's story does not end earlier because the music is loud.
+* Space scenes and everything else with a geometry of its own keep their steady pace.
+* `Engine/pace.tsv` gives a scene a factor of its own on that, from the flow measured in its picture: half of them moved by
+  less than 1.6 % of the height a second.  43 that raced already (tunnels, above 40 %) are held back.
+* Measured afterwards on 82 scenes from all over the list: after a kick the picture moves 57 % faster than before it (median;
+  1.02 times became 1.57), in 72 of 82 by more than 30 %, while its light changes by 1.2 %.
+* `KALEIDO_MUSIC_CLOCK=0` switches it off for a comparison.
+
+### The photo's worlds (`Source/LiveChamber.h`, `Engine/PhotoWorlds.frag`)
+
+* A scene that draws its threads, its glass, its waves on the photo and shows for the rest the photo as it is does not get
+  the photo any more but a picture of one of its worlds: the photo through a wedge of mirrors, a field of triangles, a well
+  that winds inwards, two wells, touching circles, the hyperbolic plane, the ball of mirrors, ellipses, turning stars, groups
+  of petals, a field laid over a ball that rolls, a shaft of mirrors.  Thirteen, each with proportions of its own on every
+  visit; eight others come before one comes again.  (Three without mirrors, the whole photo as a stream, a globe, a tunnel,
+  went again at once: in many a photo they were the photo, only bent.)
+* The mechanism is the one of the running scenes in the kaleidoscopes: the scene's own shader is not touched, its effect works
+  on the world as it did on the photo.  The world travels through the photo by the music's clock and has the drums in its
+  chamber (`mirrorPlay()`).
+* 552 of the 2,074 scenes are among them: on at least 30 % of the frame they showed the photo itself, 376 on more than 60 %.
+* `Engine/photo_worlds.tsv` names the scenes and how each looks at the photo (its size, stretched over the frame or not), so
+  that a circle is a circle on the screen.  A scene that reads the second photo gets a second world from it.
+* Not in a comparison run and not on the places bench; `KALEIDO_PHOTO_WORLDS=0` switches it off, `KALEIDO_PHOTO_WORLD=<0..12>`
+  shows one of them always, `-1` one after the other.
+* A picture that stands in for the photo has neither its depth nor its surroundings: `photoDepthAmt` and `endlessAmt` are 0
+  then.  Since (143) the kaleidoscopes read the photo beyond its edges and so showed the photo where a running scene should
+  have been.
+
+### The observation lounge
+
+The sky no longer turns (it was 4.9 degrees a second).  The stars stand, the planet passes slowly from right to left, and a
+freighter goes by, bow first, on a straight course.

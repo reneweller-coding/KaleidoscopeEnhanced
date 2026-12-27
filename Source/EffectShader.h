@@ -665,6 +665,12 @@ public:
      * @param audio   The music. (in)
      **/
     void drawSized( int width, int height, float time, float photos, const AudioFeatures &audio );
+
+    /** Its numbers stay as written: the music does not modulate them (before its first compile). */
+    void keepConstants()
+    {
+        m_modPrepared = true;
+    }
     /**  The fragment shader filename this effect compiles from, or "?" if none is set.
      *
      * @return
@@ -880,12 +886,18 @@ public:
      * `photoBMix` every scene that declares it receives, 0 = slot 0 (unit PhotoBUnit), 1 = slot 1 (PhotoBUnit + 1).
      **/
     static float M_PhotoBMix;
+    /** AudioFeatures::drive of this frame (RenderPipeline::paint()): how fast the clocks of the 2D scenes run. */
+    static float M_Drive;
     static float M_PhotoLives; ///< `photoLives`: 1 while a running picture stands in for the photos
                                ///< (RenderPipeline::bindPhotos()).
     /** `pastAt`: how the last seconds of that picture lie in `texPast` (LiveChamber::bindPast()): x the newest layer, y
      * how far the time has gone on to the next one 0..1, z the layers filled (0: no past is kept), w a step's seconds.
      **/
-    static float     M_PastAt[4];
+    static float M_PastAt[4];
+    /** `worldAt`: which of the photo's worlds PhotoWorlds.frag draws, a number its proportions are taken from (both
+     * 0..1), and how many of its own heights the picture shows across and up (LiveChamber::drawWorld()). */
+    static float     M_WorldAt[4];
+    static bool M_SecondLives; ///< A picture stands in for the second photo as well (RenderPipeline::bindPhotos()).
     static const int PhotoBUnit = 38; ///< Units of the second photo's slots: texPhotoB0 here, texPhotoB1 one up.
     /** The photo's depth (26.11.2026, PhotoDepth.h; set by RenderPipeline::updateImageState()): `photoDepthAmt`,
      * 1 where the photo in tex0 (x) / tex1 (y) carries a depth map in its alpha channel, else 0 (alpha is 255 then).
@@ -1597,8 +1609,8 @@ protected:
     virtual void paintBench( bool values );
     /**  Builds the geometry as it is at another moment, for a scene whose geometry a program makes. */
     virtual void                                buildBench( float, float ) {}
-    mutable uint32_t m_modOwn = 0u; ///< The voices the scene shows itself (musicpatch::ownVoices()).
-    uint32_t m_drumsDim = 0u;       ///< The drums that only light the scene up (placeprobe::drumsAsLight()).
+    mutable uint32_t m_modOwn = 0u;   ///< The voices the scene shows itself (musicpatch::ownVoices()).
+    uint32_t         m_drumsDim = 0u; ///< The drums that only light the scene up (placeprobe::drumsAsLight()).
     musicpatch::Patch                           m_musicPatch;     ///< Which voice plays which place.
     AuditionS                                   m_audition;       ///< What the places do.
     int m_probeDraws = 0;                                ///< Draws of this activation until probePlaces() is due.
@@ -1669,6 +1681,11 @@ protected:
     double m_clockA0 = -1.0e300; ///< audioAdvanceD at the activation's first frame (sentinel: not yet).
     float  m_pace = 1.f;         ///< How fast the scene runs against the show (setPace()).
     float  m_paceTo = 1.f;       ///< Where #m_pace is going.
+    float  m_run = 1.f; ///< How fast its clocks run this frame: #m_pace, times the music for a 2D scene (M_Drive).
+    int    m_onMusic = -1;       ///< 1: the music drives its clocks (a 2D scene), 0: not, -1: not asked yet.
+    float  m_tempo = 1.f;        ///< The scene's own factor on that (Engine/pace.tsv, placeprobe::tempo()).
+    double m_rampLag = 0.;       ///< What the ramp's clock has lost against the show's: only #m_pace slows it.
+    float  m_rampNow = 0.f;      ///< The clock of sceneProgress this frame: `time` as it would be without the music.
     double m_paceT = -1.0e300;   ///< The program time of the last frame drawn (sentinel: none).
     double m_paceA = -1.0e300;   ///< audioAdvanceD of the last frame (sentinel: none).
     double m_paceR = 0.;         ///< audioRotPhaseD of the last frame.

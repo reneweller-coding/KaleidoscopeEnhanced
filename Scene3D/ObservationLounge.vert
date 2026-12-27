@@ -31,7 +31,7 @@ out vec3  vNormal; ///< Surface normal; its length is the share of the sky the s
 out vec3  vPos;    ///< Position relative to the camera, along the world's axes.
 out vec3  vLocal;  ///< Position in the model's own frame.
 out float vPart;   ///< 0 the sky, 1 the first model, 2 the second.
-out float vTurn;   ///< How far the wheel has turned (radians).
+out float vGlass;  ///< Where the glass lies as seen from the camera's place, radians to the right of +z.
 
 /**  Projects a world position through a camera that looks from an eye towards a target.
  *
@@ -101,20 +101,25 @@ void main()
         look = normalize( vec3( 0.9 * a, 2.15, 7.0 ) - eye );
     }
     eye *= 4.0;
-    float turn = 0.085 * time; // the wheel: its axis runs along z
-    if ( second )              // a ship that lies off the hub; it is far and hangs on the camera
+    // where from this place the glass lies: what is outside has to pass there
+    float glass = viewP > 1.5 ? -0.46 : viewP > 0.5 ? 0.82
+                                                    : 0.0;
+    vGlass = glass;
+    if ( second ) // a ship that passes outside, bow first, on a straight line and at one speed; far, it hangs on the
+                  // camera
     {
         float yaw = 1.15;
-        vec3  q = turnAbout( q2, vec3( 0.0, 1.0, 0.0 ), yaw ) * 150.0 + vec3( 0.0, 96.0, 330.0 );
-        n = turnAbout( turnAbout( n2, vec3( 0.0, 1.0, 0.0 ), yaw ), vec3( 0.0, 0.0, 1.0 ), turn );
-        w = eye + turnAbout( q, vec3( 0.0, 0.0, 1.0 ), turn );
+        vec3  course = vec3( sin( yaw ), 0.0, cos( yaw ) ); // where her bow (+z) points
+        n = turnAbout( n2, vec3( 0.0, 1.0, 0.0 ), yaw + glass );
+        w = eye
+            + turnAbout( turnAbout( q2, vec3( 0.0, 1.0, 0.0 ), yaw ) * 150.0 + vec3( 0.0, 42.0, 330.0 )
+                             + course * ( 3.2 * sceneTime - 130.0 ),
+                         vec3( 0.0, 1.0, 0.0 ), glass );
         local = q2;
     }
-    vTurn = turn;
     if ( sky )
     {
         w = eye + attrA.xyz;
-        ;
         n = vec3( 0.0 );
         local = vec3( 0.0 );
     }

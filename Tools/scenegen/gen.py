@@ -3867,7 +3867,7 @@ vec3 mirrorPast(vec2 p, float l, float ago)
 """
 
 def assemble(name):
-    """Returns (folder, text) of Scene2D|FX/<name>.frag as generated, Doxygen comments included, before
+    """Returns (folder, text) of Scene2D|FX|Engine/<name>.frag as generated, Doxygen comments included, before
     Tools/cgvr_format.py lays it out; make_chainpass.py reads the chain labs in this form."""
     src = io.open(os.path.join(SP, "src", name + ".glsl"), encoding="utf-8").read()
     if re.search(r"^//@pieces\s*$", src, re.M):            # stage P of the 2D chain lab: piece_lib.glsl and its dispatch
@@ -4049,7 +4049,9 @@ def assemble(name):
     out.append(bodyText)
     # //@target fx: an overlay (CombineShader) -- tex0/tex1 are then the finished
     # scene frame instead of the photos; the same library applies.
-    folder = "FX" if re.search(r"^//@target\s+fx\b", src, re.M) else "Scene2D"
+    # //@target engine: a picture the program itself draws for others (PhotoWorlds), no scene of the presets.
+    target = re.search(r"^//@target\s+(fx|engine)\b", src, re.M)
+    folder = {"fx": "FX", "engine": "Engine"}[target.group(1)] if target else "Scene2D"
     text = "\n".join(out)
     if name not in STRIP_KEEP_ALL:
         text = strip_unused(text)
@@ -4060,7 +4062,7 @@ PASS_LABS = ("ChainLab2D", "FxChain", "ChainLab3D", "ChainSlice3D")
 
 
 def build(name, passes=True):
-    """Writes Scene2D|FX/<name>.frag with the CGVR guidelines' names and layout (Tools/cgvr_glsl_names.py).
+    """Writes Scene2D|FX|Engine/<name>.frag with the CGVR guidelines' names and layout (Tools/cgvr_glsl_names.py).
 
     passes: whether a chain lab's pass shaders follow at once.  They come from the labs' assembled sources, not from
     the files, so several labs in one call need them once, at the end."""

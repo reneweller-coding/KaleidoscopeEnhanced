@@ -5,13 +5,13 @@
 /*! @file
  *
  *  @brief
- *  OBSERVATION LOUNGE: a room with one wall of glass in a turning station, and the whole sky going round.
+ *  OBSERVATION LOUNGE: a room with one wall of glass in a station that glides round a world.
  *
- *  Sofas, trees in tubs, lamps on long cords; people sit, stand at the rail, talk.  The room rides in a wheel, so what
- * lies outside turns: the stars, a world with its limb of air, the ship lying off the hub, once round in somewhat over
- * a minute.
+ *  Sofas, trees in tubs, lamps on long cords; people sit, stand at the rail, talk.  Outside nothing turns: the
+ * stars stand, a world with its limb of air passes slowly, a ship goes by bow first.  (Until 27.12.2026 the room rode
+ * in a wheel and the whole sky went round in 74 s: "clearly too fast" (user).)
  *
- *    sceneTime     -> the sky's turning, the camera's stroll
+ *    sceneTime     -> the world and the ship passing, the camera's stroll
  *    sceneProgress -> the stroll (a residual drift goes on under the crossfade)
  *    audioSpectrum -> the lamps: each hears a band of its own (light only)
  *    audioSwell    -> the light from outside (light only)
@@ -26,6 +26,7 @@
 out vec4 fragColor; ///< The pixel's colour (output).
 
 uniform float          time;                   ///< Seconds since this activation, plus a rolled start (see sceneTime).
+uniform float          sceneTime;              ///< Seconds since this activation (starts at 0).
 uniform float          audioKick;              ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float          audioSwell;             ///< Slow loudness envelope, 0..1 (seconds).
 uniform float          audioSpectrum[32];      ///< Spectrum bands, 0..1.
@@ -43,7 +44,7 @@ in vec3  vNormal; ///< Surface normal; its length is the share of the sky the sp
 in vec3  vPos;    ///< Position relative to the camera, along the world's axes.
 in vec3  vLocal;  ///< Position in the model's own frame.
 in float vPart;   ///< 0 the sky, 1 the first model, 2 the second.
-in float vTurn;   ///< How far the wheel has turned (radians).
+in float vGlass;  ///< Where the glass lies as seen from the camera's place, radians to the right of +z.
 
 /**  HSV (all 0..1) to RGB.
  *
@@ -387,13 +388,15 @@ float onSheet( vec4 r )
  **/
 vec3 backdrop( vec3 d, float px )
 {
-    vec3  warm = hsv2rgb( vec3( tintP / 6.2831853, 0.62, 1.0 ) ),
-          cold = hsv2rgb( vec3( tintP / 6.2831853 + 0.42, 0.55, 0.55 ) );
-    float c = cos( vTurn ), s = sin( vTurn );
-    d = vec3( c * d.x + s * d.y, c * d.y - s * d.x, d.z ); // the wheel turns, the sky stays
-    vec3 sun = normalize( vec3( -0.55, 0.62, 0.05 ) );
-    vec4 g = globe( d, normalize( vec3( 0.10, -0.62, 0.80 ) ), 0.50, sun, 0.01 * time, kindP, px );
-    vec4 m = globe( d, normalize( vec3( -0.50, 0.30, 0.86 ) ), 0.050, sun, 1.0, 2.0, px );
+    vec3 warm = hsv2rgb( vec3( tintP / 6.2831853, 0.62, 1.0 ) ),
+         cold = hsv2rgb( vec3( tintP / 6.2831853 + 0.42, 0.55, 0.55 ) );
+    // The station glides along its orbit without turning: the stars stay, the world passes from right to left on a
+    // straight line and at one speed, its moon, farther off, more slowly.
+    vec3  sun = normalize( vec3( -0.55, 0.62, 0.05 ) ), world = vec3( 0.34 - 0.006 * sceneTime, 0.03, 1.0 );
+    float c = cos( vGlass ), s = sin( vGlass ); // the glass straight ahead
+    d.xz = vec2( c * d.x - s * d.z, s * d.x + c * d.z );
+    vec4 g = globe( d, normalize( world ), 0.27 / length( world ), sun, -0.006 * time, kindP, px );
+    vec4 m = globe( d, normalize( vec3( -0.30 - 0.0012 * sceneTime, 0.20, 0.93 ) ), 0.050, sun, 1.0, 2.0, px );
     vec3 sky = nebula( d, warm, cold, px ) * 0.60 * ( 1.0 - m.a ) + vec3( dot( m.rgb, vec3( 0.42 ) ) ) * m.a;
     return ( sky * ( 1.0 - g.a ) + g.rgb ) * ( 0.72 + 0.40 * audioSwell + 0.16 * audioKick );
 }
@@ -416,9 +419,7 @@ void main()
         vec3 z = vec3( 0.0, 0.0, 1.0 );
         if ( vPart > 1.5 )
         {
-            float c = cos( vTurn ), s = sin( vTurn );
-            vec3  sun = normalize( vec3( -0.55, 0.62, -0.45 ) );
-            sun = vec3( c * sun.x - s * sun.y, s * sun.x + c * sun.y, sun.z );
+            vec3 sun = normalize( vec3( -0.55, 0.62, -0.45 ) );
             col = k.base * ( cold * 0.12 + 0.07 ) * ( 0.35 + 1.4 * k.shade ) + lit( k, v, sun, vec3( 3.2, 3.05, 2.8 ) );
             col += k.lamps
                    * ( 1.4 + 0.4 * audioSwell

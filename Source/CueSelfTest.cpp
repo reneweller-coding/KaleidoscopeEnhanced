@@ -2807,6 +2807,38 @@ void inputChecks()
                std::string( "caught in " ) + ( bad ? bad : "nothing" ) );
     }
 
+    // 6a. The music as the scenes' clock (27.12.2026): over drums it surges and slows, always forward, without a
+    //     jump from one frame to the next, and is about 1 on average once that has settled (its average is 5 s long).
+    {
+        AudioConditioner          cond;
+        AudioConditioner::Context ctx;
+        AudioAnalyzer             az;
+        float                     least = 9.f, most = 0.f, jump = 0.f, was = -1.f;
+        double                    sum = 0.;
+        int                       n = 0;
+        const std::vector<float>  beats = drumTrack( rate, 28.0 );
+        for ( size_t at = 0; at + block <= beats.size(); at += block )
+        {
+            az.feedBlock( beats.data() + at, block, 1, rate );
+            ctx.globalTime += 0.01f;
+            const float d = cond.update( az.getFeatures(), 0.01f, ctx ).drive;
+            if ( was >= 0.f )
+                jump = std::max( jump, std::fabs( d - was ) );
+            was = d;
+            if ( 7 * at < 5 * beats.size() )
+                continue; // the first twenty seconds
+            least = std::min( least, d );
+            most = std::max( most, d );
+            sum += d;
+            ++n;
+        }
+        const double mean = sum / std::max( n, 1 );
+        char         text[120];
+        std::snprintf( text, sizeof( text ), "%.2f .. %.2f, mean %.2f, largest step %.2f", least, most, mean, jump );
+        check( least > 0.05f && most > 2.f * least && most < 6.f && mean > 0.5 && mean < 1.8 && jump < 1.2f,
+               "the music's clock surges with the drums, goes only forward and is about 1 on average", text );
+    }
+
     // 6b. The preset's light on the drums and the three slow bands (03.12.2026).  Two conditioners hear the same
     //     drums; one has half the drums' light and no drop.  The envelopes the shaders get are half, the raw ones the
     //     same, the drop is gone.  The slow bands follow, and never faster than 0.6 a second.

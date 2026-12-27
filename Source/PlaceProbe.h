@@ -136,8 +136,8 @@ struct KnownS
  **/
 const KnownS *known( const std::string &name, const std::string &src );
 
-/**  The drums a scene uses for nothing but its light (Engine/drum_light.tsv, written by Tools/drum_light.py; read once).
- * They do not count as shown: the music gives them a place in the scene as if it did not know them.
+/**  The drums a scene uses for nothing but its light (Engine/drum_light.tsv, written by Tools/drum_light.py; read
+ * once). They do not count as shown: the music gives them a place in the scene as if it did not know them.
  *
  * @param scene  The shader's file, however its path is written. (in)
  *
@@ -145,6 +145,16 @@ const KnownS *known( const std::string &name, const std::string &src );
  *   One bit per voice (musicpatch::VoiceE): KICK, SNARE, HAT; 0 for a scene the table does not name.
  **/
 uint32_t drumsAsLight( const std::string &scene );
+
+/**  A 2D scene's own factor on the music's clock (Engine/pace.tsv, written by Tools/scene_pace.py from the flow
+ * measured in its picture; read once): a scene that hardly moved runs faster, one that rushes slower.
+ *
+ * @param scene  The shader's file, however its path is written. (in)
+ *
+ * @return
+ *   The factor; 1 for a scene the table does not name.
+ **/
+float tempo( const std::string &scene );
 
 /** Draws the scene with the place moved to each of the given positions, and hands the pictures over: one after the
  * other, four bytes a texel. */

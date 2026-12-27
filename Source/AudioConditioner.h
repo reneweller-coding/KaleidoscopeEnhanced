@@ -646,6 +646,22 @@ private:
                                       ///< changes glide.
     };
 
+    /** The music as the scenes' clock (27.12.2026, docs/engine-internals.md (144)). */
+    struct Drive
+    {
+        /**  One frame: AudioFeatures::drive.
+         *
+         * @param s  The frame's step. (in/out)
+         **/
+        void step( Step &s );
+
+        float m_hit[3] = {}; ///< Kick, snare, hi-hat: held at their peak, released within a fifth of a second.
+        float m_push = 0.f;  ///< What the hits add to the pace, its corners rounded (30 ms).
+        float m_mean = 1.f;  ///< The average of the pace before it is levelled (some seconds): what makes it 1 on
+                             ///< average.
+        float m_loud = 0.5f; ///< The loudness over seconds: a loud passage runs faster as a whole.
+    };
+
     /** The hits: beat, onset, downbeat, kick, snare, hi-hat as envelopes a picture may show.
      *
      * The analyzer's raw pulses decay at audio-block rate (gone in ~60 ms), too fast for a rise-limited slew to ever
@@ -852,6 +868,7 @@ private:
     Motion      m_motion;      ///< Rotation and advance.
     Harmony     m_harmony;     ///< Chord changes, slow pitch classes, key colour.
     Pulses      m_pulses;      ///< The hits.
+    Drive       m_drive;       ///< The music as the scenes' clock.
     Chase       m_chase;       ///< The corner lamps.
     Descriptors m_descriptors; ///< Level, mood, timbre.
     Drop        m_drop;        ///< The drop.
