@@ -60,8 +60,8 @@ vec3 bowlFloor(vec2 q, float size, float deep, float odd, float id, float near1,
     // a bowl: the side toward the lamp lies in its rim's shadow, the far side catches the light
     float slope = dot(q, lamp) * smoothstep(0.1, 1.0, r) * near1;
     c *= 1.0 - 0.45 * slope;
-    float cast = 0.02 + 0.07 * min(size, 0.5);
-    float shade = smoothstep(-0.35 * cast, 1.6 * cast, deep - cast * max(dot(q, lamp) / max(r, 1e-3), 0.0));
+    float reach = 0.02 + 0.07 * min(size, 0.5);
+    float shade = smoothstep(-0.35 * reach, 1.6 * reach, deep - reach * max(dot(q, lamp) / max(r, 1e-3), 0.0));
     c *= mix(1.0, 0.25 + 0.75 * shade, clamp(near1 * 1.5, 0.0, 1.0));
     float rim = min(0.09 * size, 0.022) * (0.35 + 0.8 * clamp(rimP, 0.0, 1.0) + 0.7 * clamp(audioBassSlow, 0.0, 1.0));
     float px = 1.0 / resolution.y;

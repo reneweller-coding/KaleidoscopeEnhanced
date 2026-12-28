@@ -32,6 +32,13 @@ texSim texFluid texSmoke3D texSSM texPhysarum texSpectro
 ssmHead ssmFill spectroHead spectroFill
 """.split())
 
+# The words GLSL keeps for later: no variable, function or parameter may have such a name (GLSL 4.30, 3.6).
+RESERVED_WORDS = """
+common partition active asm class union enum typedef template this resource goto inline noinline public static extern
+external interface long short half fixed unsigned superp input output hvec2 hvec3 hvec4 fvec2 fvec3 fvec4 sampler3DRect
+filter sizeof cast namespace using
+""".split()
+
 def sh(*a):
     return subprocess.run(a, cwd=ROOT, capture_output=True, text=True).stdout
 
@@ -126,6 +133,13 @@ def check(paths, reg):
                 and re.search(r'\b(readonly|writeonly|coherent|volatile|restrict)\s+buffer\b', body):
             err(rel, f"[R17] memory qualifier on a buffer block at #version {ver_m.group(1)} -- needs 420+ or "
                      f"GL_ARB_shader_image_load_store; AMD refuses it (NVIDIA does not mind)")
+
+        # --- R18 a reserved word as a name ---
+        # NVIDIA takes "float cast = ...", Mesa stops at "illegal use of reserved word" and the scene never compiles
+        # (SchmidtArrangement, found by the online run of 28.12.2026; the local compile runs on NVIDIA only).
+        for word in sorted(set(re.findall(r'(?<![.\w])(?:' + "|".join(RESERVED_WORDS) + r')\b',
+                                          re.sub(r'^[ \t]*#[^\n]*', ' ', body, flags=re.M)))):
+            err(rel, f"[R18] uses the reserved word '{word}' as a name -- Mesa refuses it (NVIDIA hides it)")
 
         # --- R11 anti-flicker: never scale absolute time by an audio value --
         # Only a DIRECT multiplicative chain counts: "time * 0.4 * audioLevel".
