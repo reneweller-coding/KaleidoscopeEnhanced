@@ -19924,3 +19924,45 @@ are four, and the first two are easy to write again:
   level 1 it blinked with whatever passed under its middle.
 * **Too fast.**  Beams that crossed the hall in half a bar, tunnels at four turns a second of loud music, mirrors that
   flipped on the kick.
+
+## 28.12.2026 (154): patina, stations that have been lived in for too long
+
+Fourteen stations nobody planned, and three of the largest smooth ships.  Eighteen scenes, every one with a shape of its
+own: houses on strings round a hub, a nest of paper under a rock, a knot of old ships, a wheel overgrown with shells, a town
+in a skeleton, a street round a mast, a raft of plates, sacks that breathe, a ball with fifty jetties, wheels that mesh, a
+street between two walls, a bundle of pipes, a basket, a breakers' yard; then a city hull that goes by behind such a
+station, a ship with a small sea moon in it, a band with three half turns, a string of beads with a climate in each.
+
+**The yard.**  `Tools/shipyard/patina.py` (the stations) and `grand.py` (the ships).  What makes a station look lived in is
+always the same handful of parts, strewn unevenly: `pile` (a house nobody planned: boxes on boxes, each a little turned),
+`jetty`, `garland`, `hulk`, and `board`, a lit sign of a script that belongs to nobody.  `grime` ages the sheet: rust that
+starts in the seams and runs down from them, plates of other ships welded over holes, signs painted by hand, tubes of
+coloured light along the decks; in the place of a ship's name it holds twelve boards.  Five classes paint something of their
+own over that: paper in bands and cells of wax, a shell's growth lines, old bone, thin skin, slits of light.
+
+**What is small is drawn plainly.**  A knot of forty hulls had 357,000 quads, two thirds of them round tanks and girders a
+pixel wide.  `plain` halves the sides of round things and lengthens a girder's bays for as long as it is in force, `lean`
+does the latter for a whole station; no model is above thirty-odd megabytes.
+
+**Storeys, teeth, a swell.**  StringTown turns its three storeys against each other in the vertex stage; the yard keeps them
+in heights of their own.  `cogs` is a kit of four wheels with 36, 22, 12 and 14 teeth and the arms between them: a wheel of n
+teeth in the direction f from its neighbour turns by -a * n1 / n and begins at f + pi + pi / n + f * n1 / n, so that a tooth
+always meets a gap (`Turn`, worked out in the workshop).  A swell runs through PatchworkRaft; what stands on a plate leans
+with its slope.  BreathingBags moves everything along one smooth field, skins and nets alike, so that no net sinks into
+its sack; the wave is longer than any of them, a shorter one bent them into corners.  In both the slow loudness sets how far it goes: the music is a number inside the shape, not a light upon it.
+
+**A street without an end.**  ElbowRoomStreet lays five pieces of 960 m one after the other and takes the one behind the camera to
+the front; every other one is turned round, which its girders allow, and the whole bends along `street( z )`, which camera and
+traffic follow too.
+
+**Lanes.**  What hangs across the street (garlands, cables, gangways) keeps thirty metres from three heights, -150, 15 and
+190 m: the camera of each entry flies along one of them.
+
+**The great ships.**  The moon in PocketMoon is a plain ball in the file; the fragment stage paints sea, shoals, whirls of
+cloud and what lives in the water on it.  The band of OneSidedLand is a loop with three half turns: its section is the same
+when turned by half a turn, so it closes on itself; the camera of its second entry follows the same formula (`over`, in the
+yard `band`).  In BeadsOfWeather every bead's skin of force is reckoned on the ray, as in LooseHull, thirty-two of them.
+
+**Scale needs company.**  GreatPassing first showed a city hull beside a station, and it looked like a model beside a model.
+Now it lies on its side behind the station, hangs over it as a ceiling of streets, or comes on and passes beneath: it is the
+part that does not fit into the picture that tells how long it is.

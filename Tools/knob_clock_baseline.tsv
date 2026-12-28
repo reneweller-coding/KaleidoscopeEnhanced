@@ -1750,6 +1750,7 @@ Scene3D/NebulaTrawlers.frag	hueP	main: col += [tones] * spark . x * ( 0.55 + 1.1
 Scene3D/ObservationLounge.frag	audioKick	backdrop: return ( sky * ( 1.0 - g . a ) + g . rgb ) * ( 0.72 + 0.40 * audioSwell + 0.16 * [audioKick] )
 Scene3D/ObservationLounge.frag	audioSwell	backdrop: return ( sky * ( 1.0 - g . a ) + g . rgb ) * ( 0.72 + 0.40 * [audioSwell] + 0.16 * audioKick )
 Scene3D/OvergrownHall.frag	hueP	main: col += [hsv2rgb] ( vec3 ( hueP / 6.2831853 + 0.12 * ( spark . y - 0.5 ) , 0.55 , 1.0 ) ) * spark . x * ( 0.55 + 1.2 * loud )
+Scene3D/PatchworkRaft.vert	audioSwell	main: w += vec3 ( - [s] * w . y , a * sin ( f ) , - 0.5 * s * w . y )
 Scene3D/RainPort.frag	audioKick	field: col += c * streak * shine * 0.85 * ( 1.0 + 0.18 * [audioKick] )
 Scene3D/RollerCoaster.vert	audioKick	main: bright = ( 0.45 + 0.18 * pass * [audioKick] + 0.6 * audioDropSlow + 0.4 * audioBuildUp ) * clamp ( 1.0 - dist / 100.0 , 0.0 , 1.0 ) * 1.2
 Scene3D/ShellTowers.frag	audioKick	main: col = [col] * ( 0.9 + 1.1 * lightHere ) + haze * 0.05

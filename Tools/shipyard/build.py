@@ -44,8 +44,10 @@ import claims       # noqa: E402
 import havens       # noqa: E402
 import nights       # noqa: E402
 import reaches      # noqa: E402
+import patina       # noqa: E402
+import grand        # noqa: E402
 
-YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below, route, yonder, glide, drift, claims, havens, nights, reaches)
+YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below, route, yonder, glide, drift, claims, havens, nights, reaches, patina, grand)
 CLASSES, LENGTHS = {}, {}
 TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0)
 PICTURES, SHADES = {}, {}                                    # classes with pictures or a way of shading of their own
@@ -104,6 +106,24 @@ LIVERIES = {
     "rainy": dict(hull="8a7f92", accent="5a7fae", dark="d0c4bc", bloom="a8d8ff", land=("4f7a5a", "6f8f7a", "2f5548"), sea="2f5f86",
                   lamps=("d8fbff", "ffd9a0", "ff5a6a", "9adcff", "ffb45a", "b48cff")),
     "paper": dict(hull="cfc4ae", accent="b8402c", dark="3a2c22", bloom="ffd9a0", land=("8d9447", "b09a55", "4d6a3a"), sea="2c6a78", paper="fff0d4", ink="6e1f14"),
+    "dawn": dict(hull="e0d2c6", accent="2a7a8e", dark="3c3a40", bloom="ffd8b8", land=("7f9a48", "a8ac58", "476e3c"), sea="2a7a8e"),
+    "lagoon": dict(hull="c6d2d0", accent="2f8a94", dark="2c363a", bloom="b8fff0", land=("6f9044", "98a452", "3a6a3e"), sea="2f8a94"),
+    "opal": dict(hull="cfcbd8", accent="2f6f9a", dark="34323e", bloom="d8d0ff", land=("738c46", "94a454", "40663c"), sea="2f6f9a"),
+    # lived in for too long (patina.py): rust, plates of other ships (odd), tubes of coloured light (neon)
+    "knot": dict(hull="9a8f80", accent="9c4228", dark="231f1d", trim="786c62", drive="ffa860", grime=0.9, odd=("4a7f7a", "b88c2c", "7f342a", "50608a", "748040")),
+    "wasp": dict(hull="b9a988", accent="d08a2a", dark="2a1c12", trim="7c684c", rock="5e5144", drive="ffb050", neon=("ffb040", "ffd070", "ff8a3a", "e8ff8a", "ffa060", "ffe0a0")),
+    "barnacle": dict(hull="5c6d74", accent="d2562e", dark="1c2427", trim="4d5b60", rock="d9c9b2", moss="4f7a5a", drive="ffb468"),
+    "garland": dict(hull="a5937c", accent="2f6f6a", dark="2a2420", trim="80735f", drive="ffc070", odd=("8a3f5f", "b08a2c", "7a2f2a", "3f5f8a", "6f7a3a")),
+    "ossuary": dict(hull="74695c", accent="8a4a2a", dark="221d19", trim="5e554a", bone="d3c5a2", marrow="553a20", drive="ffc070"),
+    "helix": dict(hull="8a7690", accent="b8482c", dark="201c26", trim="6a5c70", drive="ffa050", grime=0.75, odd=("2f8a86", "c8982c", "9a2f54", "5a54a0", "6a8a3a")),
+    "driftwood": dict(hull="7f9a92", accent="b87a3c", dark="22282a", trim="6a7a76", drive="ffb060", grime=0.7, odd=("b0a078", "3f6f7a", "8a4a34", "c0a860", "586a58")),
+    "gall": dict(hull="9aa65c", sack="b9756a", accent="c8d88a", dark="22251a", trim="62613f", rock="57552f", drive="b8ffa0", neon=("b8ff4a", "4fe8ff", "8affc8", "ffe04a", "d8ff8a", "6ad8ff")),
+    "burr": dict(hull="8493a4", accent="d0842c", dark="1d2128", trim="66727f", drive="9ac8ff", grime=0.5, odd=("4f7a8a", "b0a07a", "8a4030", "5a5f8a", "88907a")),
+    "clockwork": dict(hull="94744a", accent="3f6f6a", dark="261d15", trim="a07c48", drive="ffb060", odd=("6f8f86", "b89a4c", "6a3a26", "55607a", "7a7a46")),
+    "alley": dict(hull="6c7886", accent="a83a4a", dark="1a1c22", trim="566070", drive="ffb060", grime=0.65, odd=("2f8a88", "c0983c", "8a3f6a", "4a5aa0", "7a8a4a")),
+    "organ": dict(hull="6d5f68", accent="9c5a2c", dark="1e1a20", trim="55495a", bloom="ffc070", drive="ff9a40"),
+    "willow": dict(hull="a68c5a", accent="7a3f2a", dark="2b2318", trim="7f6a44", foil="c2a872", drive="ffc070", odd=("5a7a5a", "c0983c", "7a3a2a", "4a6a7a", "8a8a4a")),
+    "scrap": dict(hull="8c8a83", accent="a8482c", dark="222327", trim="64666a", drive="ff7a2a"),
     "seed": dict(hull="8a6a44", accent="c8a468", dark="4a3a28", bloom="fff2dc", land=("8d9447", "b09a55", "4d6a3a"), sea="2c6a78"),
 }
 

@@ -1,7 +1,13 @@
 # Models scenes of this repository use whose archive is not published yet (Tools/make_content_list.py --check).  Empty
 # before a release: the archive comes first.
+BagHouseLongExhale.glb
+BasketWillowbent.glb
 BayEverybodyHome.glb
+BearerPocketfulOfTide.glb
+BoneHarbourOldNorah.glb
 BrakeshipLongWayRound.glb
+BreakersLastPort.glb
+BurrFiftyDoors.glb
 CagesShaftTwelve.glb
 CityHullAsYouWere.glb
 CityHullLateForSupper.glb
@@ -11,6 +17,7 @@ CityHullNoHurryAtAll.glb
 CityHullSmallHill.glb
 CityHullTwoMindsAboutIt.glb
 CityHullUnderTheWeather.glb
+CogsUncleAndNieces.glb
 CoralHullStillGrowing.glb
 DiversOfUnderneath.glb
 DomeTownHalfAcre.glb
@@ -30,21 +37,28 @@ HoopPlateLastButOne.glb
 HullPieceHarrowmere.glb
 IcePalaceSlowThaw.glb
 IceTownUnderneath.glb
+KnotHundredAndOneNights.glb
 LanternFolk.glb
 LibraryMoonAllTheRest.glb
 LooseHullKeepTogether.glb
 MachineFolk.glb
 MoonShards.glb
 NeedleBackByTea.glb
+NestSummerBelowTheStone.glb
+PearlsEachItsWeather.glb
+PipesQuietTenor.glb
 PodSwarm.glb
 PrismSecondThoughts.glb
 PrismSideways.glb
 QuarryTenthStep.glb
 RadioNetFarEar.glb
 RaftHubLongTable.glb
+RaftTownPatchwork.glb
+RibbonHullOtherSideToo.glb
 RimHighAnnescourt.glb
 RimOldCandlemas.glb
 RingPieceMarrow.glb
+ScrewTownTwelveFloorsOfRain.glb
 SeedShips.glb
 ShaftTwelveHundredDown.glb
 ShuttleFlock.glb
@@ -53,6 +67,8 @@ SkyGiantMossback.glb
 SledgeTrain.glb
 StackYardGreyling.glb
 StackYardTennant.glb
+StreetElbowRoom.glb
+StringTownMerryhang.glb
 TallShipHundredMornings.glb
 TallShipWestOfWeather.glb
 TangleLowVoice.glb
@@ -63,4 +79,5 @@ TowerHolderOfSkies.glb
 TrucksTenthStep.glb
 WaitingLineMixed.glb
 WellTheLongWayDown.glb
+WheelTwoTenants.glb
 YoungStationMarrow.glb

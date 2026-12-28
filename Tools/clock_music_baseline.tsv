@@ -118,6 +118,7 @@ Scene3D/LanternWheels.frag	glim	sum += w * v.x * mix( c * c * 1.3, vec3( 1.0, 0.
 Scene3D/LanternWheels.vert	glim	WARM * 0.030 + sum * ( 1.00 + 0.55 * audioSwell )
 Scene3D/LanternWheels.vert	glim	sum += w * v.x * mix( c * c * 1.3, vec3( 1.0, 0.72, 0.42 ), 0.16 )
 Scene3D/LongShadow.frag	nearest	m = clamp( ( ud * ad - au ) / max( uu - ud * ud, 1e-3 ), 0.0, 1.0 )
+Scene3D/PatchworkRaft.vert	main	w += vec3( -s * w.y, a * sin( f ), -0.5 * s * w.y )
 Scene3D/SilverShoal.vert	main	n.z -= n.y * ( -1.5 * a * cos( s ) )
 Scene3D/SilverShoal.vert	main	w = at + ( ( formP < 0.5 ? 0.80 : 0.95 ) + 0.45 * g.z ) * ( s1 * p.x + u1 * p.y - way * p.z )
 Scene3D/SilverShoal.vert	main	w = cow( t ) + WHALE * ( side * p.x + up * p.y - way * p.z )
