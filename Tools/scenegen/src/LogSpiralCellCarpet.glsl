@@ -15,8 +15,8 @@ void main()
 {
     vec2 p = screenP();
     float t = sceneTime * 0.1 + 0.8 * audioPhase;
-    float n = 6.0 + 2.0 * floor(5.0 * clamp(armsP, 0.0, 1.0));
-    float k = 2.2 + 2.5 * clamp(windP, 0.0, 1.0);
+    float n = 4.0 + 2.0 * floor(3.0 * clamp(armsP, 0.0, 1.0));
+    float k = 1.4 + 1.4 * clamp(windP, 0.0, 1.0);
     float r = max(length(p), 1e-3);
     float u = (atan(p.y, p.x) / 6.2831853 + 0.5) * n;
     float shear = 0.5 * n * 0.5;

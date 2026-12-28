@@ -196,11 +196,13 @@ public:
         float shown = 1.f;       ///< How many of the picture's heights the screen shows.
         bool  stretched = false; ///< Whether the picture is stretched over the frame.
         bool  second = false;    ///< Whether the scene reads the second photo as well.
+        bool  first = true; ///< Whether the first one's place gets a world too; a lab that bends the photo keeps it
+                            ///< and has a world in the second place, for what it shows unbent.
     };
 
     /**  Whether a scene shows the photo for the most part as it is: then it gets one of the photo's worlds instead
      * (Engine/PhotoWorlds.frag), a kaleidoscope, a well, a globe that travels through the photo.  Measured in the
-     * scenes' own pictures (Tools/photo_share.py).
+     * scenes' own pictures (Tools/scene_look.py).
      *
      * @param frag  The fragment shader's path. (in)
      *
@@ -245,6 +247,7 @@ private:
         bool   out = false;     ///< The first guest is to be the next scene.
         bool   world = false;   ///< No kaleidoscope but a scene of worldView(): the pictures are the photo's worlds.
         ViewS  view;            ///< How that scene looks at them.
+        int    turn = -1; ///< The lab's EffectShader::pictureTurn() these worlds were rolled for, -1: not asked yet.
         bool   two = false;     ///< Its mirrors are doors: the second guest or the second photo stands behind them.
         GuestS guest[2];        ///< The guests; the second one only where the mirrors are doors.
         GLuint past = 0;        ///< The first guest's last seconds, #PastLayers pictures with mip levels.

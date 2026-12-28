@@ -1144,6 +1144,12 @@ public:
      *   0 its looks .. 1 the photo alone; 0 off a journey and for every other scene.
      **/
     float labWholeness() const;
+    /**  How often this lab's picture in the second photo's place may have become another one (ChainLab::pictureTurn()).
+     *
+     * @return
+     *   The number; 0 for every other scene.
+     **/
+    int pictureTurn() const;
     /**  The chain lab's current chain in words, one line per stage, for the shader-info overlay (key v).
      *
      * @return

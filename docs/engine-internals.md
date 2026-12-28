@@ -5504,7 +5504,8 @@ rotation phase what a long show gathers).
   vertical stripes) and its ridge edge covered over a pixel; TwomblyScribble's lines twice as wide on a quieter board;
   SpiralPhoto 28 .. 60 turns (40 .. 100 was finer than a pixel at 720p: grey moire); TextureIronFilings coarser
   filings, darker ink and a lamp's pool of light on the paper. The paper stays grey-ish: a frame that is mostly bright
-  is pulled down by the present pass (`pow( c * 0.78, 1.25 )`, the auto exposure down to 0.72) -- by design.
+  is pulled down by the present pass (`pow( c * 0.78, 1.25 )`, the auto exposure down to 0.72) -- by design (until
+  28.12.2026: the picture's own contrast, chapter (153), gives such a frame its range back).
 - **Dark in quiet music.** The screening WAV alternates loud (drums, bass) and quiet (bed and lead at -12 dB) every
   4 s, so a scene's darkest and brightest frame tell how far it falls without drums. 36 scenes fell under a quarter
   and under 0.04; rendered again, five did so in both seeds. The causes: a floor too low under an audio term.
@@ -18760,7 +18761,7 @@ see that it was the same picture in five ways.  Now a visit to a lab becomes a j
 follow each other with the same photo, and one hands it to the next at the moment it stands whole.
 
 **The plan** (`Source/LabJourney.h`, no GL and no clock, like the VoyagePlanner).  When the scheduler rolls a lab, one
-visit in five sets out (`labJourneys` in the preset's head, 0.25 where it is absent, 0.4 in Psychedelic; never within five
+visit in five sets out (`labJourneys` in the preset's head, 0.25 where it is absent, 0.4 in Psychedelic -- since 27.12.2026 0 everywhere, see (152); never within five
 scenes of the last journey).  No lab comes twice, and never two of a kind in a row: `kindOf()` sorts them by what one sees
 -- mirrors, cells, sheets, smears, lenses, maps, prints; a lab outside the table is a kind of its own.  Of those that fit
 one of the half that was on longest ago is taken.  A visit takes 34 to 54 % of what a lab stays alone, 38 to 110 s.  The time
@@ -19836,3 +19837,90 @@ for twenty-eight minutes without a frame, until its watchdog ended it, and then 
 functions that nobody had loaded.  Now the widget grabs its framebuffer in the first turn of the event loop, which makes the
 context whether or not anybody looks; the window of a tool's export (`KALEIDO_NO_ACTIVATE` with `-e`) is never mapped at all;
 and a run that ends before its first frame leaves the GL functions alone.
+
+## 27.12.2026 (152): the photo is raw material
+
+Rene: "Ich will die ursprünglichen Bilder eigentlich überhaupt nicht sehen, sie sollen eigentlich wirklich nur als
+interessanter Input für die Kaleidoskope (oder andere Szenen) dienen."  Chapter (144) had given 552 scenes a picture of one
+of the photo's mirror worlds in the photo's place, all in which a measurement found three tenths of the photo or more.  The
+photo was still to be seen in five other places.
+
+**What the measurement does not see.**  A photo behind a net of threads, in tiles, on balls, in two colours or as a dim
+backdrop has a small share in `scene_look.py`'s numbers and is a photo to the eye all the same.  All 1,522 scenes that still
+read it were looked at with a photo of driftwood, whose branches one knows again anywhere; so were the 184 3D scenes that
+read a photo.  What was found stands in `Tools/photo_worlds_by_eye.tsv`, and `scene_look.py --tables` takes it over; the
+threshold of the measurement went from 0.3 to 0.15.  950 scenes look at a world now, 22 of them in 3D (a gallery's paintings, a
+carousel's cards, silk, backdrops).  A model that carries the photo as its material keeps it.  Three kaleidoscopes in which
+the measurement finds a piece of the photo keep it too.
+
+**The labs in acts** let a third of their looks run together into the whole photo and the next one break out of it.  They
+change along an edge or stand side by side now, half and half (`labActs()`), and all 26 look at a world.
+
+**The chain labs** went through the whole photo at every other change of worlds and began every other visit with it.  That is
+gone; `stepRest()` serves the journeys alone.
+
+**Half of the 2D chain lab's kinds bend nothing.**  Flowing, cut up, laid out in space, nested, cut along its outlines: the
+photo itself, in pieces.  The other half are mirrors and maps, and those need the photo: a world behind them would be a
+kaleidoscope of a kaleidoscope, which is the mush nobody wants.  So the kind decides (`ChainLab::rollWorld()`): what bends reads the first
+photo, what only lays out reads the second one's place, and there `LiveChamber` puts a world (a 2 in the last column of
+`photo_worlds.tsv`).  When a kind of the second sort follows one of the first, nobody sees that picture for a moment, and
+another world is rolled for it (`pictureTurn()`).  The trial judges a world by the picture it is meant for.
+
+**The journeys of one photo through several labs** (chapter 129) lived on the photo standing whole between two labs.  They are off as
+delivered; `labJourneys` in a preset's head brings them back.
+
+## 28.12.2026 (153): neither noise nor one colour
+
+Rene: "Bitte repariere (oder ersetze) auch Shader, die lediglich mehr oder weniger Noise liefern oder nahezu einfarbige
+Bilder."  All 2,523 scenes were filmed for four seconds each and looked at.  Two causes, one in the engine and one in the
+scenes.
+
+**One colour: two tone-downs on top of each other.**  The present pass has pulled every picture down with
+`pow( c * 0.78, 1.25 )` since June, when the auto exposure did nothing because of a wrong binding.  The binding was put right
+in August, and since then both have been at work.  The median scene with a photo's world in it reached the screen between
+0.05 and 0.41, with less than half the colour of its photo: a grey-brown sheet, whatever the shader did.
+
+**The picture's own contrast** (`look[8]` in the limiter's buffer).  `CfxHistogram.comp` measures how many stops lie between the
+picture's middle (p50) and its lights (p98), and how far its colours lie from grey.  Too few stops, and `pictureLook()` in
+`Present.frag` draws light and shade apart about the picture's middle (exponent 1.25 .. 2.4), lifts a dark middle towards
+0.24 (1.6 times at most) and moves the colours further from their mean (1.7 times at most).  A picture with a stop and a half
+of its own, and one whose middle is black, stays as it is to the bit: that is every scene in space.
+
+* The middle is followed within a quarter of a second, the other values glide like the exposure.  During a fade the incoming
+  scene is measured by itself and the picture on the screen by itself, so the look does not jump at the fade's end.
+* `SafetyLimit.comp` runs the same `pictureLook()` before it judges a frame.  A contrast behind the limiter's back would be a
+  flash it does not count.
+* `KALEIDO_PICTURE_CONTRAST=0` switches it off for a comparison; `KALEIDO_EXPOSURE_DEBUG=1` prints `look=`.
+
+**Noise: the picture made too small.**  Tiles, grains, rows and folds that show the photo's world twenty times over show
+crumbs.  Two levers, both towards large forms: the last column but one of `photo_worlds_by_eye.tsv` shows a scene less of its
+world (1.3 .. 2.2 is a piece of it, magnified), and some thirty scenes whose own tiles were too small have them about
+twice as large now (ChairTilingZoom, LogSpiralCellCarpet, PhaseMusicRows, FiberOrientationPhoto, the grain scenes on their
+state fields, ShatterField with 24 x 14 shards).
+
+**Paper.**  Thirty scenes draw on a ground of one colour: threads, loops, coffee rings, cracks.  `groundOf()` (gen.py) keeps the
+ground's brightness and gives it broad fields of the picture's colours, blurred, so that the drawing stays what one looks at.
+`richOf()` is the photo's picture with light and shade drawn apart, for scenes in which it is a material.
+
+**Rewritten:** TurrellGanzfeld (soft rings of light one inside the other, for one field of two tones),
+AutostereogramDepthDrift (strips of the picture pulled together by their depth, for random dots), ReactionDiffusionMandala
+(the picture folded by the mandala's own mirrors, for one tone of the palette), FerroSpikes (the liquid mirrors the picture from the start).
+
+### Blinking, looked for in every scene
+
+A film of all 2,523 scenes at thirty frames a second: 32 x 18 tiles, and in each how often the brightness turns round from
+one frame to the next by more than six levels.  191 scenes stood out at 480 x 270, where thin lines crumble; filmed again at
+1280 x 720 and sixty a second, 44 were left, and half of those did it before the photo's worlds came (27.12.2026).  The causes
+are four, and the first two are easy to write again:
+
+* **A clock that only grows, times something the music moves.**  `iota * (z + fly)`, `y * nf` with the way in `y`,
+  `ratio * t`: a small change of the factor moves the pattern by the whole way so far, more with every minute.  The factor
+  belongs to the place, the way gets a constant of its own.  A winding that only grows is the same fault in slow motion:
+  after a minute it is finer than a pixel (PhotoVortex, BrazilNutConvectionRolls).  It goes to and fro now.
+* **A direction from the picture's finest slope.**  Lines that lie along the photo's brightness turned with every detail of
+  the moving world.  The slope is taken over a broad field (level 5.2, 0.05 to either side), on a slow field of the scene's
+  own where the picture is even.
+* **One texel for a whole grain.**  A grain, seed or dot reads the picture at the level of its own size (3.4 .. 4.6); at
+  level 1 it blinked with whatever passed under its middle.
+* **Too fast.**  Beams that crossed the hall in half a bar, tunnels at four turns a second of loud music, mirrors that
+  flipped on the kick.

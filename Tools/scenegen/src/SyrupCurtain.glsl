@@ -45,6 +45,7 @@ void main()
     // Beer-Lambert through the syrup, backlit.
     vec3 absorb = exp(-(vec3(1.0) - amber) * th * 4.0);
     vec3 back = vec3(1.0, 0.95, 0.85) * (0.6 + 0.6 * bass);
+    back = groundOf(p, back, 0.8);
     vec3 col = (back * 0.6 + behind) * absorb;
     // Glossy highlights running down the ropes.
     float hl = pow(max(0.0, sin(x * nR * 3.14159 + 0.7)), 20.0) * (0.5 + 0.5 * sin(p.y * 8.0 + T * 2.0));

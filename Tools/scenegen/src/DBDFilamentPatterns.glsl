@@ -36,7 +36,7 @@ void main()
     float stripes = smoothstep(0.55, 0.85, 0.5 + 0.5 * sin(14.0 * (c.y + 0.25 * fbm(2.0 * c + vec2(0.1 * run, 0.0))) + 2.0 * fbm(1.3 * c - 0.05 * run)));
     float rc = max(length(c), 1e-3);
     float arms = smoothstep(0.5, 0.85, 0.5 + 0.5 * cos(3.0 * atan(c.y, c.x) + 9.0 * log(rc) - 2.0 * run));
-    float allow = mix(mix(1.0, stripes, volt), arms, spir);
+    float allow = mix(mix(1.0, stripes, 0.75 + 0.25 * volt), arms, spir);
     float flick = 0.65 + 0.35 * valueNoise2(vec2(hf * 50.0, 0.6 * sceneTime + 2.0 * run));
     float d = length(q) * S;
     float fil = exp(-pow(d / (0.0028 + 0.0012 * hf), 2.0)) + 0.4 * exp(-d / (0.005 * spread));

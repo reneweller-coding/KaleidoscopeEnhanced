@@ -110,7 +110,7 @@ void main()
     float angle = atan( uv.y, uv.x );
 
     // Continuous forward hyperspace flight
-    float z = ( 1.0 / ( r + 0.08 ) ) * ( 0.8 + 0.3 * audioSwell ) + ( time * 0.8 * spd + audioAdvance * 0.4 );
+    float z = ( 1.0 / ( r + 0.08 ) ) * 0.95 + ( time * 0.5 * spd + audioAdvance * 0.4 );
 
     // Tunnel twist
     angle += sin( z * 0.4 ) * 0.5 + audioPhase * 0.2;

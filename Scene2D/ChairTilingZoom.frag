@@ -34,7 +34,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -196,7 +197,7 @@ void main()
     // bench, 03.12.2026, in a window that happened to hold a wrap).  The tile's key below counts the missing corner
     // from 3, so that identity steps in front leave it alone, and the photo's level follows the tile's size on
     // screen (used - f).
-    float depth = 2.0 + 1.2 * clamp( depthP, 0.0, 1.0 ) + 0.6 * clamp( audioSwell, 0.0, 1.0 ) + f;
+    float depth = 1.0 + 1.2 * clamp( depthP, 0.0, 1.0 ) + 0.6 * clamp( audioSwell, 0.0, 1.0 ) + f;
     // The deepest level of the division fades in (w_last): the picture of the level above is kept and mixed with it.
     // As `if (float(i) >= depth) break` the level came and went whole, every tile at once from one frame to the
     // next, whenever the swell carried `depth` over a whole number (02.12.2026).

@@ -1,12 +1,13 @@
 //@doc
- * @brief TURRELL GANZFELD: a room without edges, only coloured light: two colours breathe into each other across the
- * whole field, the boundary between them so soft that it cannot be found, moving as the music swells, the colours
- * deepening with the bass.  The field is a very slow, very soft mix of two tones -- a broad gradient whose middle wanders
- * with the swell, with a faint glow where the eye rests -- and a fine dither keeps it free of banding.  Saturation and
- * swell are smoothed in a small field of the scene's own.  The two tones are the photo's colour family and a neighbour.
+ * @brief TURRELL GANZFELD: a room of coloured light: soft rings of light one inside the other, like looking up a tall
+ * shaft whose storeys glow, each storey in the colour of its place in the picture, breathing and wandering inwards; every
+ * edge is so soft that it cannot be found.  Until 28.12.2026 it was a single field of two tones -- one colour edge to
+ * edge.  The storeys run inwards for ever (each fades in outside and out in the middle), the opening leans slowly from
+ * side to side, and a fine dither keeps the gradients free of banding.  Saturation and swell are smoothed in a small
+ * field of the scene's own.
  *
  * Audio Reactivity (structure, not only light):
- *   audioSwell -> where the two colours meet: the boundary drifts as the music swells (smoothed)
+ *   audioSwell -> the storeys open: the rings grow wider apart as the music swells (smoothed)
  *   audioBass  -> how deep the colours are (smoothed)
  *
  * Knobs: spanP (how far apart the two tones are), glowP (the resting glow), hueP.
@@ -32,15 +33,26 @@ void main()
     vec2 p = screenP();
     float fh = famHue();
     vec2 sb = texelFetch(texState, ivec2(0, 0), 0).xy;
-    float span = 0.04 + 0.1 * clamp(spanP, 0.0, 1.0);
-    float sat = 0.35 + 0.5 * sb.y;
-    vec3 a = hsv2rgb(vec3(fh, sat, 0.85)), b = hsv2rgb(vec3(fract(fh + span), sat * 0.9, 0.75));
     float t = 0.02 * sceneTime;
-    vec2 dir = vec2(cos(0.3 + 0.4 * sin(t)), sin(0.3 + 0.4 * sin(t)));
-    float mid = (sb.x - 0.5) * 0.8 + 0.15 * sin(0.7 * t);
-    float s = smoothstep(-1.1, 1.1, dot(p, dir) - mid + 0.25 * (fbm(p * 0.6 + t) - 0.5));
-    vec3 col = mix(a, b, s);
-    col *= 0.55 + (0.15 + 0.25 * clamp(glowP, 0.0, 1.0)) * exp(-dot(p, p) * 1.5);
+    // The shaft: ellipses about an opening that leans slowly.
+    vec2 q = p - vec2(0.16 * sin(0.9 * t), 0.09 * sin(0.7 * t + 1.0));
+    float r = length(q * vec2(0.72, 1.0)) + 0.03 * (fbm(p * 0.8 + t) - 0.5);
+    float open = 1.35 - 0.35 * sb.x;
+    float s = -log2(max(r, 1e-3)) * open + 1.6 * t;
+    float k = floor(s), f = s - k;
+    vec3 col = vec3(0.0);
+    for (int i = 0; i < 2; ++i) {
+        float n = k + float(i);
+        // the storey's colour: the picture's broad fields along a slow path, some of the family's own light
+        float a = 2.399963 * n;
+        vec3 c = richOf(vec2(0.5) + 0.42 * vec2(cos(a), sin(1.3 * a)), 5.0);
+        c = mix(vec3(luma(c)), c, 1.3 + 0.9 * sb.y);
+        c = mix(c, famLight(fh + 0.2 * sin(1.7 * a), 0.5 + 0.5 * sin(a), 0.12), 0.4 + 0.2 * clamp(spanP, 0.0, 1.0));
+        c = c / max(max(c.r, max(c.g, c.b)), 0.05);
+        c *= 0.3 + 0.7 * (0.5 + 0.5 * sin(2.0 * a + 0.7));              // bright and dim storeys
+        col += max(c, 0.0) * (i == 0 ? 1.0 - smoothstep(0.1, 1.0, f) : smoothstep(0.1, 1.0, f));
+    }
+    col *= 0.7 + (0.2 + 0.3 * clamp(glowP, 0.0, 1.0)) * exp(-dot(q, q) * 2.5);
     col += (hash21(gl_FragCoord.xy + fract(sceneTime) * 97.0) - 0.5) / 255.0;   // the dither against banding
     finish(col);
 }

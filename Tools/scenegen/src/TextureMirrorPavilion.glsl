@@ -63,8 +63,8 @@ vec3 plates(vec2 q, float S, float wall, float beats, float tilt, float px, floa
     vec2 l = fract(g) - 0.5;
     float wave = sin(6.2831853 * (beats * 0.5 - 0.12 * (cell.x + cell.y)) + wall);
     vec2 t = tilt * vec2(wave, cos(6.2831853 * (beats * 0.5 - 0.1 * cell.x) + wall));
-    vec2 uv = vec2(0.5) + (cell + 0.5) * S * vec2(0.18, 0.3) + vec2(0.31, 0.17) * wall + t * 0.6 + l * S * 0.15;
-    vec3 piece = tone(imgLod(uv, 1.5), fh);
+    vec2 uv = vec2(0.5) + (cell + 0.5) * S * vec2(0.18, 0.3) + vec2(0.31, 0.17) * wall + t * 0.35 + l * S * 0.3;
+    vec3 piece = mix(tone(imgLod(uv, 2.5), fh), richOf(uv, 2.5), 0.6);
     float glint = pow(max(1.0 - length(t - vec2(0.25, 0.15)) * 3.0, 0.0), 4.0);
     float frame = 1.0 - smoothstep(0.44 - px / S, 0.44 + px / S, max(abs(l.x), abs(l.y)));
     vec3 steel = famCol(fh, 0.4) * 0.12;

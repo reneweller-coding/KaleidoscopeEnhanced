@@ -37,7 +37,10 @@ void main()
     float r = mix( 1.6, 38.0, pow( w, 1.35 ) );
 
     // Inner rings spin much faster (whirlpool shear).
-    float swirl = ( time * 0.35 + audioAdvance * 0.9 ) * pow( 1.0 - w, 1.6 ) * 6.0;
+    // (since 28.12.2026 the whole funnel turns and its winding tightens and loosens; a winding that only grew had wound
+    // the picture finer than the pixels after a minute)
+    float wind = 0.9 + 0.45 * sin( time * 0.05 + audioAdvance * 0.06 );
+    float swirl = time * 0.16 + audioAdvance * 0.12 + wind * pow( 1.0 - w, 1.6 ) * 6.0;
     float ang = u * 6.2831853 + swirl;
 
     // Funnel depth; the kick gulp briefly deepens the throat.

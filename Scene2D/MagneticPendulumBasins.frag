@@ -37,7 +37,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;        ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -76,6 +77,35 @@ vec3 imgLod( vec2 uv, float lod )
     uv = mirrorUV( uv );
     return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
 }
+/**  Luminance of a colour (Rec. 601 weights).
+ *
+ * @param c  The colour. (in)
+ *
+ * @return
+ *   The luminance.
+ **/
+float luma( vec3 c )
+{
+    return dot( c, vec3( 0.299, 0.587, 0.114 ) );
+}
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  The house palette: a colour of the photo on an arc that turns with the music's hue.
  *
  * @param t  Position on the palette arc, 0..1 for one turn. (in)
@@ -94,6 +124,18 @@ vec3 imgPalette( float t )
     return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
 }
 
+/**  2D rotation matrix.
+ *
+ * @param a  The angle in radians. (in)
+ *
+ * @return
+ *   The rotation matrix.
+ **/
+mat2 rot2( float a )
+{
+    float c = cos( a ), s = sin( a );
+    return mat2( c, -s, s, c );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -173,14 +215,14 @@ void main()
         }
     }
     float fb = float( best );
-    vec2  uv = p * 0.7 + 0.5 + vec2( 0.31, 0.57 ) * fb;
-    vec3  photo = imgLod( uv, 0.5 );
+    vec2  uv = rot2( 1.1 * fb ) * p * ( 0.32 + 0.3 * fract( fb * 0.618 ) ) + 0.5 + vec2( 0.31, 0.57 ) * fb;
+    vec3  photo = richOf( uv, 0.5 );
     vec3  tone = imgPalette( fb / 7.0 + 0.03 * audioPhase );
     float lasted = steps / 160.0;
     // each basin its own brightness as well as its own cut and tone, so neighbours always part
     float lvl = 0.45 + 0.55 * fract( fb * 0.618 + 0.2 );
     vec3  tn = tone / max( max( tone.r, tone.g ), max( tone.b, 0.05 ) ); // the tone at full brightness
-    vec3  col = mix( tn * 0.9, photo * 1.7, 0.3 + 0.5 * clamp( photoP, 0.0, 1.0 ) ) * ( 0.35 + lvl )
+    vec3  col = mix( tn * 0.9, photo * 1.7, 0.65 + 0.3 * clamp( photoP, 0.0, 1.0 ) ) * ( 1.3 * lvl - 0.3 )
                 * ( 1.1 - 0.3 * lasted );
     float edge = abs( dFdx( fb ) ) + abs( dFdy( fb ) );
     col += mix( tone, vec3( 1.0 ), 0.5 ) * min( edge, 1.0 ) * 0.25 * ( 0.4 + clamp( audioKick, 0.0, 1.0 ) );

@@ -89,6 +89,26 @@ float hash21( vec2 p )
     return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
 }
 
+/**  The photo's picture with its light and shade drawn apart and its colours further from grey (the generated scenes'
+ * richOf()), about 1 on the mean.
+ *
+ * @param uv   The coordinate, 0..1. (in)
+ * @param lod  The mip level: 0 full detail, ~4 broad fields. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    uv = 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
+    vec3  c = mix( textureLod( tex1, uv, lod ).rgb, textureLod( tex0, uv, lod ).rgb, interpolation );
+    vec3  m = mix( textureLod( tex1, vec2( 0.5 ), 9.0 ).rgb, textureLod( tex0, vec2( 0.5 ), 9.0 ).rgb, interpolation );
+    vec3  w = vec3( 0.299, 0.587, 0.114 );
+    float l = max( dot( c, w ), 0.004 ), x = log2( l / max( dot( m, w ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( dot( c, w ) ), c, 1.4 ), 0.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -96,7 +116,7 @@ void main()
     vec2  p = ( gl_FragCoord.xy / resolution - 0.5 ) * vec2( aspect, 1.0 );
 
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
-    float pitch = 9.0 + 7.0 * clamp( pitchP, 0.0, 1.0 );
+    float pitch = 6.0 + 5.0 * clamp( pitchP, 0.0, 1.0 );
     float grad = 0.3 + 1.2 * clamp( gradP, 0.0, 1.0 );
     float depth = 0.4 + 0.6 * clamp( audioSwell, 0.0, 1.0 );
     float clock = sceneAdvance * 0.5 + sceneTime * 0.1;
@@ -119,13 +139,13 @@ void main()
     // The disc: the photo cell tinted by its state; an arrow-like shading
     // (top bright for up, bottom bright for down) so the flip reads.
     vec2  puv = ( cell + 0.5 ) / pitch;
-    vec3  photo = img( clamp( puv * vec2( 1.0 / aspect, 1.0 ) + 0.5, 0.0, 1.0 ) );
+    vec3  photo = richOf( puv * vec2( 1.0 / aspect, 1.0 ) + 0.5 + 0.22 * f / pitch, 1.5 );
     float shade = 0.6 + 0.5 * ( f.y * 2.0 ) * ( spin_state * 2.0 - 1.0 );
-    vec3  disc = mix( photo * 1.2, spin_col, 0.55 ) * shade * depth + spin_col * ( 1.0 - depth ) * 0.4;
+    vec3  disc = mix( photo * 1.1, spin_col, 0.2 ) * shade * depth + spin_col * ( 1.0 - depth ) * 0.4;
     float disc_mask = smoothstep( 0.42, 0.36, d );
     // Background: dark with the coupling lines between neighbours glowing
     // with the bass, and the drive flash across everything.
-    vec3  col = imgPalette( hue * 0.159 + 0.6 ) * 0.04;
+    vec3  col = richOf( p * vec2( 1.0 / aspect, 1.0 ) * 0.7 + 0.5, 3.5 ) * 0.2;
     float links = smoothstep( 0.03, 0.0, min( abs( f.x ), abs( f.y ) ) ) * ( 1.0 - disc_mask );
     col += mix( up, down, 0.5 ) * links * ( 0.15 + 0.6 * clamp( audioBass, 0.0, 1.0 ) );
     col = mix( col, disc, disc_mask );

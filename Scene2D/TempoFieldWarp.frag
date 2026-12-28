@@ -35,7 +35,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -152,11 +153,14 @@ void main()
     float nb = floor( 2.0 + 3.0 * clamp( bandsP, 0.0, 1.0 ) );
     float band = floor( ( p.y + 0.5 ) * nb );
     float yb = fract( ( p.y + 0.5 ) * nb );
-    float mult = band == 0.0 ? 1.0
-                             : ( mod( band, 3.0 ) == 1.0 ? 2.0 : ( mod( band, 3.0 ) == 2.0 ? 0.25 : 0.5 ) ); // beats,
-                                                                                                             // halves,
-                                                                                                             // bars
-    float w = ( 0.18 + 0.2 * clamp( spacingP, 0.0, 1.0 ) ) / mult;
+    float mult = band == 0.0 ? 0.5
+                             : ( mod( band, 3.0 ) == 1.0 ? 1.0 : ( mod( band, 3.0 ) == 2.0 ? 0.125 : 0.25 ) ); // two
+                                                                                                               // beats,
+                                                                                                               // one,
+                                                                                                               // two
+                                                                                                               // bars,
+                                                                                                               // one
+    float w = ( 0.18 + 0.2 * clamp( spacingP, 0.0, 1.0 ) ) / ( 2.0 * mult );
     float depth = ( 0.45 + 0.6 * clamp( audioSwell, 0.0, 1.0 ) ) * w;
     // the seams: at x_n = (n - beats * mult) * w, travelling left
     float x = p.x + beats * mult * w;

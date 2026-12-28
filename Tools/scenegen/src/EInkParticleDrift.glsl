@@ -42,6 +42,7 @@ void main()
     float g = mix(q, qg, ghost);
     g += (cap - 0.5) * 0.12;
     vec3 paper = vec3(0.93, 0.92, 0.88);
+    paper = groundOf(p, paper, 0.9);
     vec3 col = paper * (0.06 + 0.94 * g);
     col = mix(col, c * (0.2 + 0.8 * g) * 1.15, 0.22);
     finish(col);

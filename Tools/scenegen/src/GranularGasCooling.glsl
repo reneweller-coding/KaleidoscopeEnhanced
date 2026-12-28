@@ -51,11 +51,11 @@ void main()
 {
     if (statePass == 1) { fragColor = stateStep(); return; }
     vec2 p = screenP();
-    float sp = 0.016;
+    float sp = 0.032;
     vec2 cell = floor(p / sp);
     float tw = 0.5 * sceneTime + 1.2 * audioAdvance;
     vec3 tone = imgPalette(0.25 + 0.03 * audioPhase);
-    vec3 col = imgLod(p * 0.3 + 0.5, 5.0) * 0.08;
+    vec3 col = richOf(p * 0.62 + 0.5, 3.5) * 0.22;
     for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
         vec2 cc = cell + vec2(float(i), float(j));
         vec2 site = (cc + 0.5 + 0.7 * (hash22(cc + 5.1) - 0.5)) * sp;
@@ -68,7 +68,7 @@ void main()
         float d = length(p - pos), r = sp * 0.38;
         float dg = smoothstep(r, r * 0.45, d) * exist;
         if (dg > 0.001) {
-            vec3 photo = imgLod(site * 0.55 + 0.5, 1.0);
+            vec3 photo = richOf(site * 0.55 + 0.5, 3.6);   // the mean over a grain: a finer level blinked with every detail that wandered under it
             vec3 cg = mix(tone * 1.3, photo * 1.6, 0.5 + 0.45 * clamp(photoP, 0.0, 1.0))
                       * (0.6 + 0.25 * min(s.b, 2.0)) * (1.0 + 0.4 * clamp(audioKick, 0.0, 1.0));
             col = mix(col, cg, dg);

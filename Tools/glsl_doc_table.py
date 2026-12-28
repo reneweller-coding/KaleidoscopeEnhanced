@@ -104,6 +104,11 @@ FUNC_DOCS = {
     "mirrorUV": { "params": { "uv": "The coordinate, any range." },
                   "return": "The coordinate mirror-repeated into 0..1." },
     "screenP": { "return": "The pixel's centred coordinate (y in -0.5..0.5, x scaled by the aspect)." },
+    "richOf": { "params": { "uv": "Coordinate in the photo.", "lod": "Mip level of the photo (0 = full detail)." },
+                "return": "The colour, about 1 on the mean." },
+    "groundOf": { "params": { "p": "The place, as screenP() gives it.", "paper": "The paper's colour.",
+                              "k": "How much of the picture it shows, 0..1." },
+                  "return": "The ground's colour." },
     "glowColour": { "params": { "q": "The place; drives the wandering hue field." },
                     "return": "The glow colour (RGB, bright)." },
     # ---- colour

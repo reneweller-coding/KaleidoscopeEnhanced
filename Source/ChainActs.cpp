@@ -242,7 +242,13 @@ ChainWorld ChainLab::rollWorld( int kind, float Eb, double now )
     w.pieceW[1] = static_cast<float>( rng() % 89u );
     w.pieceW[2] = static_cast<float>( 100u + rng() % 89u );
     w.pieceW[3] = 0.f;
-    w.photoB = uni( rng ) < 0.4f ? 1.f : 0.f;
+    // Kinds that only cut the photo up, lay it out or let it flow would show the photo itself: they get the picture of
+    // a mirror world, which stands in the second photo's place (Engine/photo_worlds.tsv).  What bends or mirrors gets
+    // the photo, or there would be mirrors behind mirrors (27.12.2026).
+    static_cast<void>( uni( rng ) ); // (four in ten had the second photo once: the draw stays, as above)
+    const bool bare = ( kind >= 2 && kind <= 5 ) || kind == 8
+                      || ( kind == TunnelKind && m_source.shows( PieceStage, w.x0[PieceStage] ) );
+    w.photoB = bare ? 1.f : 0.f;
     if ( m_scene.stand.together )
         w.photoB = 0.f;              // a journey through several labs is one of the first photo
     static_cast<void>( uni( rng ) ); // (the pieces' first wait once, see above)
@@ -331,7 +337,7 @@ void ChainLab::announceWorld( double now )
     }
     static const double t0 = now; // seconds since the first world, to find a spot of an export in the log
     fprintf( stderr, "ACT %s world %s: %s%s, t=%.1f\n", name(), kWorldName[w.kind], line.c_str(),
-             w.photoB > 0.5f ? " (second photo)" : "", now - t0 );
+             w.photoB > 0.5f ? " (a mirror world's picture)" : "", now - t0 );
     if ( m_source.bake() > 0 || w.kind == TunnelKind )
         fprintf( stderr, "ACT %s tube: %.0f sides, corners %.2f, turn %.2f, ribs %.2f, far light %.1f\n", name(),
                  w.tube[0], w.tube[1], w.tube[2], w.tube[3], w.farLight );
@@ -344,21 +350,11 @@ void ChainLab::firstWorld( double now )
     announceWorld( now );
     if ( m_scene.stand.home ) // handed on by the lab before: whole until that one has gone
     {
-        w.restStays = w.restLast = true;
+        w.restStays = true;
         w.restPhase = 2;
         w.restU = 0.f;
         w.whole = 1.f;
         w.mirror = 1.f;
-    }
-    // Every other visit begins with the whole photo, which then breaks up.
-    else if ( m_source.bake() <= 0 && !isFlatOnly( w.kind ) && actSweep() < 0 && w.rng() % 2u == 0u )
-    {
-        w.restPhase = 3;
-        w.restU = -0.5f;
-        w.restDur = 5.f;
-        w.whole = 1.f;
-        w.mirror = 1.f;
-        w.restLast = true;
     }
     for ( int s : { 0, 1, 2, 3, OrderStage, PieceStage } )
         if ( Uniform *u = m_scene.knobs.find( kWalkKnob[s] ) )
@@ -488,10 +484,10 @@ void ChainLab::beginAct( const ChainWorld &to, bool back, float dur, bool two, d
     }
     else
     {
-        if ( two && uni( w.rng ) < 0.7f && m_trial.ok[w.old.photoB > 0.5f ? 0 : 1] && !m_scene.stand.together )
-            w.photoB = 1.f - w.old.photoB; // side by side: two photos
         announceWorld( now );
     }
+    if ( w.photoB > 0.5f && w.old.photoB < 0.5f )
+        ++w.pictures;
     m_trial.low = 0;
     m_trial.sinceShown = 0.f;
     const bool calm = M_CalmFadeMin > 0.f;
@@ -537,7 +533,7 @@ void ChainLab::goHome()
     ChainWalk &w = m_walk;
     if ( w.restStays || w.restPhase == 3 ) // it is on its way, or still breaking up: then as soon as it has
         return;
-    w.restStays = w.restLast = true; // a photo that is finding together or stands by itself stays that way
+    w.restStays = true;
     if ( w.restPhase != 0 )
         return;
     w.restPhase = 1;
@@ -546,11 +542,9 @@ void ChainLab::goHome()
     fprintf( stderr, "ACT %s rest: whole in %.1f s, for the next lab\n", name(), w.restDur );
 }
 
-void ChainLab::stepRest( float step, float Eb, bool section, bool drop, bool phrase, double now )
+void ChainLab::stepRest( float step )
 {
-    ChainWalk                            &w = m_walk;
-    std::uniform_real_distribution<float> uni( 0.f, 1.f );
-    const bool                            calm = M_CalmFadeMin > 0.f;
+    ChainWalk &w = m_walk;
     w.restU += w.restPhase == 2 ? step : step / w.restDur;
     if ( w.restPhase == 1 && w.restU >= 1.f )
     {
@@ -567,31 +561,6 @@ void ChainLab::stepRest( float step, float Eb, bool section, bool drop, bool phr
             w.restU = 0.f;
             w.restDur = std::max( m_scene.stand.way, 0.5f );
         }
-    }
-    else if ( w.restPhase == 2
-              && ( drop || w.restU > w.restHold || ( ( section || phrase ) && w.restU > 0.4f * w.restHold ) ) )
-    {
-        const float      photo = w.photoB;
-        const ChainWorld next = takeWorld( Eb, now );
-        // Out of the whole photo through the tunnel's mouth or a kaleidoscope's middle; and a world this photo does not
-        // show comes behind a mask, with the other one.
-        if ( isFlatOnly( next.kind ) || !m_trial.ok[photo > 0.5f ? 1 : 0] )
-        {
-            w.whole = 1.f;
-            w.restPhase = 0;
-            beginAct( next, false, drop ? 2.f : 7.f, false, now );
-            return;
-        }
-        // Both worlds are the same whole photo now, so the change itself cannot be seen.
-        w.show( next );
-        w.photoB = photo;
-        announceWorld( now );
-        m_trial.low = 0;
-        m_trial.sinceShown = 0.f;
-        w.age = 0.f;
-        w.restPhase = 3;
-        w.restU = 0.f;
-        w.restDur = drop ? 1.5f : std::max( 4.5f + 2.f * uni( w.rng ), calm ? 0.8f * M_CalmFadeMin : 0.f );
     }
     else if ( w.restPhase == 3 && w.restU >= 1.f )
         w.restPhase = 0;
@@ -741,7 +710,7 @@ void ChainLab::stepActs( const AudioFeatures &f, float dt, float Eb, bool sectio
     if ( m_scene.stand.home )
         goHome();
     if ( w.restPhase != 0 )
-        stepRest( step, Eb, section, drop, phrase, now );
+        stepRest( step );
     float hold = 0.f;
     if ( actSweep( &hold ) >= 0 )
     {
@@ -777,28 +746,13 @@ void ChainLab::stepActs( const AudioFeatures &f, float dt, float Eb, bool sectio
                 back = &it->second;
         }
         const float dur = drop ? 1.8f : 6.f + 4.f * uni( w.rng ) - 1.5f * E;
-        // Not always from one world straight into the next: at times the photo finds together, stands whole for a few
-        // seconds, and breaks up anew.  A tunnel is left through its mouth instead, a kaleidoscope from its middle.
-        const bool through = m_source.bake() <= 0 && !drop && !back && !empty && !w.restLast && !isFlatOnly( w.kind )
-                             && actSweep() < 0 && uni( w.rng ) < 0.5f;
-        w.restLast = through;
-        if ( through )
-        {
-            w.restPhase = 1;
-            w.restU = 0.f;
-            w.restDur = std::max( 5.5f + 1.5f * uni( w.rng ) - 1.5f * E, calm ? 0.8f * M_CalmFadeMin : 0.f );
-            w.restHold = ( calm ? 4.5f : 2.5f ) + 2.5f * uni( w.rng );
-            fprintf( stderr, "ACT %s rest: whole in %.1f s, for %.1f s\n", name(), w.restDur, w.restHold );
-        }
-        else
-        {
-            const bool       side = !drop && !empty && uni( w.rng ) < 0.45f;
-            const ChainWorld world = back ? *back : takeWorld( Eb, now );
-            const bool       two = side && w.kind != KaleidoKind && world.kind != KaleidoKind; // half a star is none
-            beginAct( world, back != nullptr, dur, two, now );
-            turned = true;
-            w.hurry = false;
-        }
+        // From one world straight into the next: the photo itself is nothing to look at (27.12.2026).
+        const bool       side = !drop && !empty && uni( w.rng ) < 0.45f;
+        const ChainWorld world = back ? *back : takeWorld( Eb, now );
+        const bool       two = side && w.kind != KaleidoKind && world.kind != KaleidoKind; // half a star is none
+        beginAct( world, back != nullptr, dur, two, now );
+        turned = true;
+        w.hurry = false;
     }
     if ( section && f.sectionId >= 0 && ( turned || !w.sectionWorld.count( f.sectionId ) ) )
         w.sectionWorld[f.sectionId] = w.shown();

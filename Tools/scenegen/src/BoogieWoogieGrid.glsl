@@ -41,6 +41,7 @@ void main()
     float onV = step(f.x, wx);                                  // vertical street at the left edge
     float onH = step(f.y, wy);                                  // horizontal street at the bottom edge
     vec3 ground = mix(vec3(0.5, 0.5, 0.52), vec3(0.95, 0.94, 0.9), mode);
+    ground = groundOf(p, ground, 0.8);
     vec3 col = ground;
     // Blocks in the squares.
     float bh = hash21(gi + 3.0);

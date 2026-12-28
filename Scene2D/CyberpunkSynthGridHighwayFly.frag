@@ -117,7 +117,7 @@ void main()
 
     // Steady base rate + musical push. audioAdvance alone barely moves on
     // quiet material -- the reported "the scene stands still, nobody flies".
-    float t = time * 0.40 * spd + audioAdvance * 0.35 * spd;
+    float t = time * 0.30 * spd + audioAdvance * 0.12 * spd;
 
     // Camera setup: low hovering perspective above cyber highway
     // The height glides on its own clock (it followed the swell: the camera on the music, 17.10.2026).

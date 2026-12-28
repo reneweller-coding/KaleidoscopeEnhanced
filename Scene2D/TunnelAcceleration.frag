@@ -115,7 +115,7 @@ vec4 look( int mirror_n )
     float throat = 0.10 * ( 1.0 + 0.38 * clamp( audioBuildUp, 0.0, 1.0 ) );
 
     vec2 uv;
-    uv.x = ( speedTunnelAccel * time + audioAdvance + throat / r );
+    uv.x = ( 0.6 * speedTunnelAccel * time + 0.35 * audioAdvance + throat / r );
     uv.y = ( a / Pi );
 
     vec4 col = interpolation * texture( tex0, uv ) + ( 1.0 - interpolation ) * texture( tex1, uv );

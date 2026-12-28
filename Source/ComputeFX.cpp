@@ -1305,7 +1305,8 @@ GLuint ComputeFX::stepMetal( const AudioFeatures &a, float dt, float t, GLuint )
 GLuint ComputeFX::stepShards( const AudioFeatures &a, [[maybe_unused]] float dt, float t,
                               GLuint srcImage )
 {
-    const int gx = 48, gy = 27;
+    // 24 x 14 pieces (48 x 27 until 28.12.2026: too small to be read as shards, the field was grey noise).
+    const int gx = 24, gy = 14;
     const int Shards = gx * gy;
     Canvas   &c = m_canvas[CFX_SHARDS];
     int       w, h;

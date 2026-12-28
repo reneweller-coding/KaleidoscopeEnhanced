@@ -48,9 +48,9 @@ void main()
 {
     if (statePass == 1) { fragColor = stateStep(); return; }
     vec2 p = screenP();
-    float spacing = 0.02, rad = spacing * 0.33, life = 2.0;
+    float spacing = 0.036, rad = spacing * 0.33, life = 2.0;
     float run = 0.06 + 0.04 * clamp(speedP, 0.0, 1.0);
-    vec3 col = imgLod(p * 0.3 + 0.5, 5.0) * 0.1;
+    vec3 col = richOf(p * 0.62 + 0.5, 3.5) * 0.25;
     for (int ph = 0; ph < 2; ++ph) {
         float f = fract(sceneTime / life + 0.5 * float(ph) + 0.02 * audioAdvance);
         float w = 1.0 - abs(2.0 * f - 1.0);
@@ -72,7 +72,7 @@ void main()
         // angle still turns from frame to frame, so the gas takes one slow tone)
         vec3 tone = mix(imgPalette(0.03 * audioPhase + 0.5), imgPalette(hue + 0.03 * audioPhase),
                         smoothstep(0.15, 0.5, length(hd)));
-        vec3 photo = imgLod((bestC + 0.5) * spacing * 0.55 + 0.5, 1.0);
+        vec3 photo = richOf((bestC + 0.5) * spacing * 0.55 + 0.5, 3.6);   // the mean over a grain: a finer level blinked with every detail that wandered under it
         vec3 c = mix(tone * 1.4, photo * 1.5, 0.35 + 0.5 * clamp(photoP, 0.0, 1.0)) * (0.6 + 0.6 * length(hd))
                  * (1.0 + 0.4 * clamp(audioKick, 0.0, 1.0));
         col = mix(col, c, smoothstep(rad, rad * 0.5, best) * w);

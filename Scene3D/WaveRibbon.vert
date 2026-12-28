@@ -83,7 +83,7 @@ void main()
     // (and only in the front lines since the evening: an echo shows the wave as it was, but the raw signal is only the
     // current one -- at a tenth on every echo the whole ribbon trembled with each frame's new stretch, the shimmer
     // measure 1.05 on the catalogue bench; 0.3 on the front line, falling off by echo)
-    float y = mix( ghost, wv * 9.0, 0.3 * exp( -li * 0.8 ) );
+    float y = mix( ghost, wv * 9.0, 0.06 * exp( -li * 0.8 ) );
     y *= 0.9 + 0.5 * audioSwell;
 
     // Older echoes sit deeper and drift gently upward; sd gives the line

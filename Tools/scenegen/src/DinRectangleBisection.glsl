@@ -49,7 +49,7 @@ void main()
     float t = 0.03 * sceneTime + 0.2 * audioAdvance;
     vec2 q = rot2(t) * p * 1.1;
     q = abs(fract(q * 0.5 / vec2(1.4142136, 1.0) + 0.5) * 2.0 - 1.0) * vec2(1.4142136, 1.0);
-    float d = 2.5 + 3.0 * clamp(baseP, 0.0, 1.0) + 1.5 * sin(6.2831853 * clamp(audioPhrasePos, 0.0, 1.0));
+    float d = 1.3 + 2.2 * clamp(baseP, 0.0, 1.0) + 1.0 * sin(6.2831853 * clamp(audioPhrasePos, 0.0, 1.0));
     int di = int(floor(d));
     float f = smoothstep(0.55, 1.0, fract(d));
     vec3 col = mix(dinSheet(q, di, 1.0), dinSheet(q, di + 1, 1.0), f);

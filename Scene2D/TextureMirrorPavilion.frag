@@ -34,7 +34,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -127,6 +128,24 @@ float satOf( vec3 c )
 {
     float mx = max( c.r, max( c.g, c.b ) );
     return ( mx - min( c.r, min( c.g, c.b ) ) ) / max( mx, 1e-3 );
+}
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
 }
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
@@ -275,8 +294,8 @@ vec3 plates( vec2 q, float S, float wall, float beats, float tilt, float px, flo
     vec2  l = fract( g ) - 0.5;
     float wave = sin( 6.2831853 * ( beats * 0.5 - 0.12 * ( cell.x + cell.y ) ) + wall );
     vec2  t = tilt * vec2( wave, cos( 6.2831853 * ( beats * 0.5 - 0.1 * cell.x ) + wall ) );
-    vec2 uv = vec2( 0.5 ) + ( cell + 0.5 ) * S * vec2( 0.18, 0.3 ) + vec2( 0.31, 0.17 ) * wall + t * 0.6 + l * S * 0.15;
-    vec3  piece = tone( imgLod( uv, 1.5 ), fh );
+    vec2 uv = vec2( 0.5 ) + ( cell + 0.5 ) * S * vec2( 0.18, 0.3 ) + vec2( 0.31, 0.17 ) * wall + t * 0.35 + l * S * 0.3;
+    vec3  piece = mix( tone( imgLod( uv, 2.5 ), fh ), richOf( uv, 2.5 ), 0.6 );
     float glint = pow( max( 1.0 - length( t - vec2( 0.25, 0.15 ) ) * 3.0, 0.0 ), 4.0 );
     float frame = 1.0 - smoothstep( 0.44 - px / S, 0.44 + px / S, max( abs( l.x ), abs( l.y ) ) );
     vec3  steel = famCol( fh, 0.4 ) * 0.12;

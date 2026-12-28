@@ -59,7 +59,7 @@ void main()
         float li = base + float(i);
         float z = (float(i) + 1.0 - fr) * spacing;
         float persp = 1.0 / z;
-        vec2 q = p * persp * 0.28 + hash22(vec2(li, 7.0)) * 9.0;
+        vec2 q = p * persp * 0.62 + hash22(vec2(li, 7.0)) * 9.0;
         // Cloud density: the photo's bright regions (soft mip), shaped by noise.
         float ph = luma(imgLod(q * 0.6, 6.0));
         float avg = luma(imgLod(q * 0.6, 9.0));

@@ -17,7 +17,7 @@
  *    audioAdvance    -> the re-stitching (integrated, jump-free)
  *    audioSpread     -> how many lines stand turned (a bias on their slow waves)
  *    audioKick       -> the thread brightens (light)
- *    audioMode       -> white on indigo in minor, red on cream in major (blend)
+ *    audioMode       -> white on indigo in minor, warm cream on madder red in major (blend)
  *    audioRoughness  -> the stitches get uneven
  *    audioSwell      -> the photo tint (slow)
  *
@@ -39,9 +39,10 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
@@ -137,6 +138,17 @@ vec3 imgLod( vec2 uv, float lod )
     uv = mirrorUV( uv );
     return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
 }
+/**  Luminance of a colour (Rec. 601 weights).
+ *
+ * @param c  The colour. (in)
+ *
+ * @return
+ *   The luminance.
+ **/
+float luma( vec3 c )
+{
+    return dot( c, vec3( 0.299, 0.587, 0.114 ) );
+}
 /**  HSV (all 0..1) to RGB.
  *
  * @param c  Hue, saturation and value, all 0..1. (in)
@@ -177,6 +189,39 @@ vec3 glowColour( vec3 photo, vec2 q, float hue0 )
     vec3 own = photo / max( max( photo.r, max( photo.g, photo.b ) ), 1e-3 );
     own = own * own * own;
     return mix( field, own, smoothstep( 0.12, 0.35, satOf( photo ) ) );
+}
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
+/**  What a pattern is drawn on: k = 0 the paper of one colour, 1 the paper's light on the photo's picture.
+ *
+ * @param p      The place, as screenP() gives it. (in)
+ * @param paper  The paper's colour. (in)
+ * @param k      How much of the picture it shows, 0..1. (in)
+ *
+ * @return
+ *   The ground's colour.
+ **/
+vec3 groundOf( vec2 p, vec3 paper, float k )
+{
+    vec3  g = mix( richOf( p * 0.62 + 0.5, 3.6 ), richOf( p * 0.62 + 0.5, 1.5 ), 0.25 );
+    float l = max( luma( g ), 0.004 );
+    return mix( paper, luma( paper ) * g / l * ( 0.35 + 0.85 * l / ( 0.3 + l ) ), k );
 }
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
@@ -230,7 +275,7 @@ void main()
     float h_on = mix( h_on_a, 1.0 - h_on_a, h_bit );
     float v_on_a = mod( gi.y, 2.0 ) < 0.5 ? 1.0 : 0.0;
     float v_on = mix( v_on_a, 1.0 - v_on_a, v_bit );
-    float w = ( 0.05 + 0.06 * clamp( stitchP, 0.0, 1.0 ) ) * ( 1.0 + rough * 0.4 * ( valueNoise2( g * 3.0 ) - 0.5 ) );
+    float w = ( 0.08 + 0.07 * clamp( stitchP, 0.0, 1.0 ) ) * ( 1.0 + rough * 0.4 * ( valueNoise2( g * 3.0 ) - 0.5 ) );
     float px = fwidth( g.x ) * 1.2;
     // Stitch = a dash with rounded ends along the edge, leaving a small gap at the grid points.
     float hd = abs( g.y - h_row );
@@ -242,10 +287,12 @@ void main()
     float thread = max( h_st, v_st );
     vec2  uv = p * 0.5 + 0.5;
     vec3  ph = imgLod( uv, 2.5 );
-    vec3  cloth = mix( vec3( 0.07, 0.1, 0.25 ), vec3( 0.93, 0.89, 0.8 ), mode );
-    vec3  tone = mix( cloth, cloth * ( 0.7 + 0.6 * ph ), ( 0.2 + 0.4 * swell ) * clamp( photoP + 0.2, 0.0, 1.2 ) );
+    // Light thread on a deep cloth in both modes: halfway between dark blue and cream, thread and cloth were one tone.
+    vec3 cloth = mix( vec3( 0.10, 0.15, 0.34 ), vec3( 0.44, 0.15, 0.12 ), mode );
+    cloth = groundOf( p, cloth, 0.6 );
+    vec3 tone = mix( cloth, cloth * ( 0.7 + 0.6 * ph ), ( 0.2 + 0.4 * swell ) * clamp( photoP + 0.2, 0.0, 1.2 ) );
     tone *= 0.95 + 0.05 * valueNoise2( g * 12.0 ); // cloth weave
-    vec3 thread_c = mix( vec3( 0.95, 0.95, 0.92 ), vec3( 0.75, 0.1, 0.1 ), mode );
+    vec3 thread_c = mix( vec3( 0.95, 0.95, 0.92 ), vec3( 1.0, 0.86, 0.62 ), mode );
     thread_c = mix( thread_c, glowColour( ph, p, hueP * 0.159 ), 0.1 );
     vec3 col = mix( tone, thread_c * ( 1.0 + 0.4 * kick ), thread );
     finish( col );

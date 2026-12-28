@@ -131,8 +131,8 @@ void main()
     // The row field repeats forever along the flight direction.
     const float spacing = 3.0;
     const float field_l = 70.0 * spacing;
-    float       cam_z = time * 10.0 + audioAdvance * 18.0; // a real flight speed
-    float       z = mod( gz * spacing - cam_z, field_l );  // 0..210 ahead
+    float       cam_z = time * 8.0 + audioAdvance * 6.0;  // a real flight speed
+    float       z = mod( gz * spacing - cam_z, field_l ); // 0..210 ahead
 
     // NEAR FADE: towers shrink away before they reach the camera plane
     // (recycled cubes used to pop up huge right in front of the lens).

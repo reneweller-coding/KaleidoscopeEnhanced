@@ -31,10 +31,10 @@ void main()
         float d = length(q - sp);
         if (d < best) { best = d; bp = sp; }
     }
-    vec3 col0 = imgLod(rot2(rot) * bp * 0.8 + 0.5, 2.0);
+    vec3 col0 = richOf(rot2(rot) * bp * 0.8 + 0.5, 3.8);
     float rad = 0.78 * c * (0.3 + 0.7 * luma(col0)) * (0.7 + 0.5 * clamp(seedP, 0.0, 1.0)) * 1.6;
     float seed = smoothstep(rad, rad * 0.8, best);
-    vec3 bg = imgLod(p * 0.8 + 0.5, 4.5) * 0.12;
+    vec3 bg = richOf(p * 0.8 + 0.5, 4.5) * 0.2;
     float shade = 0.7 + 0.5 * smoothstep(rad, 0.0, best);
-    finish(mix(bg, col0 * shade * 1.2, seed));
+    finish(mix(bg, col0 * shade * 0.7, seed));
 }

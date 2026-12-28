@@ -165,8 +165,9 @@ void ChainLab::judgeNext( float Eb, double now )
     for ( int i = 0; i < t.looks; ++i )
         least[i % 2] = std::min( least[i % 2], t.tiny.structure( i ) );
     if ( m_source.is3D() )
-        least[0] = least[1] = std::min( least[0], least[1] ); // one photo, at every moment
-    const WorldJudge::VerdictE v = t.judge.judge( least[0], least[1] );
+        least[0] = least[1] = std::min( least[0], least[1] );             // one photo, at every moment
+    const float                own = least[t.next.photoB > 0.5f ? 1 : 0]; // the picture it is meant for
+    const WorldJudge::VerdictE v = t.judge.judge( own, own );
     for ( int p = 0; p < 2; ++p )
         t.ok[p] = least[p] >= WorldJudge::Shows;
     if ( t.judge.isBest() )
@@ -201,8 +202,9 @@ void ChainLab::takeBest()
     TrialS &t = m_trial;
     t.next = t.best;
     std::copy( t.bestOk, t.bestOk + 2, t.ok );
-    if ( !t.ok[t.next.photoB > 0.5f ? 1 : 0] && !m_scene.stand.together )
-        t.next.photoB = 1.f - t.next.photoB;
+    // Mirrors that show nothing with the photo may have the other picture; the photo itself is never shown instead.
+    if ( t.next.photoB < 0.5f && !t.ok[0] && t.ok[1] && !m_scene.stand.together )
+        t.next.photoB = 1.f;
     t.judge.restart();
 }
 

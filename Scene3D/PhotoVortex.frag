@@ -65,7 +65,7 @@ void main()
     float a = vUV.x * 4.0;
     a = abs( fract( a ) * 2.0 - 1.0 );
     vec2 uv = vec2( a * 1.4,
-                    vUV.y * 4.5 + time * 0.35 + audioAdvance * 1.3 );
+                    vUV.y * 4.5 + time * 0.18 + audioAdvance * 0.3 );
     vec2 fuv = mfold( uv );
     vec3 col = mix( texture( tex1, fuv ).rgb, texture( tex0, fuv ).rgb, interpolation );
 

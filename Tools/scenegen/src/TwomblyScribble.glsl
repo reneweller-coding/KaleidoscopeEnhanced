@@ -26,6 +26,7 @@ void main()
     float rough = clamp(audioRoughness, 0.0, 1.0);
     vec2 uv = p * 0.5 + 0.5;
     vec3 board = mix(vec3(0.24, 0.26, 0.27), vec3(0.9, 0.87, 0.8), mode);
+    board = groundOf(p, board, 0.85);
     vec3 smudge = imgK(uv, 3.5);
     board = mix(board, board * (0.7 + 0.6 * smudge), 0.15 + 0.35 * swell);
     board *= 0.95 + 0.05 * fbm3(p * 20.0);

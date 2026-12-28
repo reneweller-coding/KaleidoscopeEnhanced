@@ -34,9 +34,10 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 
 uniform float sizeP; ///< Size knob, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -132,9 +133,9 @@ void main()
             vec2  h = hash22( cj );
             vec2  pt = ( cj + 0.5 + 0.45 * ( h - 0.5 ) * 2.0 ) * S;
             vec2  uvq = pt * 0.85 + 0.5;
-            float e = 0.01;
-            float gx = luma( imgLod( uvq + vec2( e, 0.0 ), 3.0 ) ) - luma( imgLod( uvq - vec2( e, 0.0 ), 3.0 ) );
-            float gy = luma( imgLod( uvq + vec2( 0.0, e ), 3.0 ) ) - luma( imgLod( uvq - vec2( 0.0, e ), 3.0 ) );
+            float e = 0.05;
+            float gx = luma( imgLod( uvq + vec2( e, 0.0 ), 5.2 ) ) - luma( imgLod( uvq - vec2( e, 0.0 ), 5.2 ) );
+            float gy = luma( imgLod( uvq + vec2( 0.0, e ), 5.2 ) ) - luma( imgLod( uvq - vec2( 0.0, e ), 5.2 ) );
             float th = atan( gy, gx ) + 1.5708 * 0.0 + rot;
             vec2  d = p - pt;
             float w = exp( -dot( d, d ) / ( S * S * 1.1 ) );

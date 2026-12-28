@@ -48,7 +48,7 @@ void main()
 {
     vec2 p = screenP();
     float fh = famHue();
-    float fly = 0.25 * sceneTime + 1.0 * audioAdvance;
+    float fly = 0.25 * sceneTime + 0.35 * audioAdvance;
     float h = max(audioHarmAdvance, 0.0);
     float twist = 0.35 * sin(0.6 * h);
     float n = 2.0 * floor(6.0 + 4.0 * clamp(gridP, 0.0, 1.0));   // even: the braces' chequer closes round the tube

@@ -642,6 +642,8 @@ BRIEFS = {
     'getOrigin(float)': "The camera's position on its orbit at a time.",
     'getVelocity(vec2,float,float)': 'Analytical curl of noise potential field to generate divergence-free velocity field',
     'getWaves(vec2,float)': 'Ocean wave height function',
+    'groundOf(vec2,vec3,float)': "What a pattern is drawn on: the paper of one colour (k = 0) .. the paper's light on the photo's picture (1).",
+    'richOf(vec2,float)': "The photo's picture at a place with its light and shade drawn apart and its colours further from grey, about 1 on the mean: a material.",
     'ghost(vec2)': 'The apparition at a screen point: glow colour (rgb) and coverage (a).',
     'glacierHeight(vec2,float,float)': 'Height of the glacier: cliffs, wave ripples and crevasses.',
     'glass(float,float,bool,float)': 'Stained glass on a side wall at (Z, Y): which family, the glass colour with its leading, and 0 outside the windows.',

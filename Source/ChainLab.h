@@ -151,6 +151,13 @@ public:
      *   0 the lab's worlds .. 1 the photo alone; 0 off a journey, where the whole photo keeps the scene's own roll.
      **/
     float wholeness() const { return m_walk.acts && m_scene.stand.together ? m_walk.whole : 0.f; }
+    /**  How often a world has come that shows the picture in the second photo's place, after one that does not: then
+     * that picture may become another one, for nobody sees it at that moment (LiveChamber::draw()).
+     *
+     * @return
+     *   The number.
+     **/
+    int pictureTurn() const { return m_walk.pictures; }
     /**  The current chain in words, one line per stage, for the shader-info overlay (key v).
      *
      * @param knobs  The scene's knobs. (in)
@@ -478,17 +485,12 @@ private:
      *   Units of the way; 0 for every other lab.
      **/
     float flownInTunnel( const AudioFeatures &f );
-    /**  Advances a rest between two worlds by one frame: the world joins into the whole photo, the photo stands for a
-     * few seconds, and a new world breaks it up again.  The worlds change while both are the same whole photo.
+    /**  On a journey through several labs: takes the world a frame further into the whole photo, or out of it again
+     * once the lab before has gone.  Off a journey no lab ever shows the photo whole.
      *
-     * @param step     The frame's time, paced by the music, seconds. (in)
-     * @param Eb       The music's energy 0..1, raised by a build-up. (in)
-     * @param section  Whether a new section of the music began. (in)
-     * @param drop     Whether a drop fell. (in)
-     * @param phrase   Whether a phrase began. (in)
-     * @param now      The wall clock, seconds since the epoch. (in)
+     * @param step  The frame's time, paced by the music, seconds. (in)
      **/
-    void stepRest( float step, float Eb, bool section, bool drop, bool phrase, double now );
+    void stepRest( float step );
     /** On a journey through several labs: the world begins to join into the whole photo as soon as it can. */
     void goHome();
     /**  A new surface for the bodies of a 3D lab: one of the kinds of world of the flat labs (one map, a flow, a mirror

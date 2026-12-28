@@ -36,12 +36,13 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioPhrasePos;   ///< Position within the current 8-bar phrase, 0..1.
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 
 uniform float grainP; ///< Grain knob: how fine the dust is, 0..1.
 uniform float windP;  ///< Wind knob: how far the wind carries it, 0..1.
@@ -335,7 +336,12 @@ void main()
         // Blown away, the dust has gone by the phrase's end: at ( 1 - 0.6 blow ) 40 % of it still shone at the end
         // and vanished in one frame as the next phrase began (02.12.2026).
         float lit = exp( -pow( d / ( 0.16 * D ), 2.0 ) ) * near * max( settle, blow ) * ( 1.0 - blow );
-        col += famLight( fh, 0.3 + 0.4 * hd, 0.4 ) * lit * 0.7;
+        col += famLight( fh, 0.3 + 0.4 * hd, 0.4 ) * lit * 1.2;
+        // The form's own faint shine, there whether the dust lies or not (until 28.12.2026 the frame was black from the
+        // blowing at a phrase's end until the next dust had settled).
+        float skin = ( 1.0 - m ) * exp( -pow( formD( x, k_a ) / 0.03, 2.0 ) )
+                     + m * exp( -pow( formD( x, k_b ) / 0.03, 2.0 ) );
+        col += famCol( fh + 0.12 * p.y, 0.6 ) * skin * 0.05;
         t += D * 0.7;
     }
     col += famCol( fh, 0.45 ) * 0.012;

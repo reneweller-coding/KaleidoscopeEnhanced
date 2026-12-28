@@ -45,6 +45,7 @@ layout( std430, binding = 3 ) buffer Exposure
     float hazardDim;      ///< Flashing areas: the extra dimming while they cover a quarter of the frame (1 = none).
     float hazardOn;       ///< Flashing areas: 1 while they do (with hysteresis).
     float cellAge[1096];  ///< Flashing areas: the ages in seconds of each area's last eight reversals (8 per area).
+    float look[8];        ///< CfxHistogram.comp: the picture's own contrast and colours, see pictureLook().
 };
 uniform sampler2D texFrame; ///< The finished frame, mipmapped.
 uniform int       lvl;      ///< The mip level to read (long side at most 4 texels).
@@ -57,6 +58,27 @@ uniform int       fading;   ///< 1 while a scene fade runs: its one change is no
 
 /// Index of the first quarter window in the area arrays (after the 128 cells).
 const int Windows = 128;
+
+/**  The picture's own contrast and colours (CfxHistogram.comp, `look`): its light turned about its median, its
+ * colours spread about their mean.
+ *
+ * @param c  The colour as rendered. (in)
+ *
+ * @return
+ *   The colour with the picture's contrast.
+ *
+ * A picture with a range of its own passes unchanged.  The same function in Present.frag and SafetyLimit.comp: the limiter counts what the viewer sees.
+ **/
+vec3 pictureLook( vec3 c )
+{
+    if ( look[1] <= 0.0 )
+        return c;
+    float l = dot( c, vec3( 0.299, 0.587, 0.114 ) );
+    // The mean colour at this light: what red and blue have over the light, green lacks (it sums to no light).
+    vec3 mean = l * vec3( look[4], -( 0.299 * look[4] + 0.114 * look[5] ) / 0.587, look[5] );
+    c = max( l + mean + look[3] * ( c - l - mean ), 0.0 );
+    return c * look[2] * min( pow( max( l, 1e-4 ) / look[1], look[0] ), 4.0 );
+}
 
 /**  Relative (linear) luminance of a colour as the viewer sees it: the frame's display value times the exposure,
  * decoded from sRGB.
@@ -135,7 +157,7 @@ int reversals( int i, float l )
  * @param level  The mip level. (in)
  *
  * @return
- *   The colour, 0..1.
+ *   The colour, 0..1, with the picture's own contrast (pictureLook()).
  *
  * With 16-bit intermediates (KALEIDO_HDR_BUFFERS) a mip averages light above 1, which the present pass rolls off rather
  * than shows as more brightness -- and a single stray NaN of a scene reaches every coarse mip above it, where it would
@@ -144,7 +166,7 @@ int reversals( int i, float l )
 vec3 frameAt( ivec2 p, int level )
 {
     const vec3 c = texelFetch( texFrame, p, level ).rgb;
-    return mix( min( c, vec3( 1.0 ) ), vec3( 0.0 ), isnan( c ) );
+    return pictureLook( mix( min( c, vec3( 1.0 ) ), vec3( 0.0 ), isnan( c ) ) );
 }
 
 shared float cellLum[128]; ///< Each cell's relative luminance this frame (the quarter windows sum them).

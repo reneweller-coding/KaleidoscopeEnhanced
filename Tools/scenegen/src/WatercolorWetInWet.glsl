@@ -28,6 +28,7 @@ void main()
     // Cold-press paper.
     float tooth = fbm3(p * 60.0) * 0.6 + valueNoise2(p * 180.0) * 0.4;
     vec3 paper = vec3(0.96, 0.95, 0.91) * (1.0 - 0.06 * clamp(paperP + 0.3, 0.0, 1.3) * tooth);
+    paper = groundOf(p, paper, 0.7);
     vec3 col = paper;
     float T = 0.03 * sceneTime + 0.2 * audioAdvance;
     float S = 1.4 + 1.2 * clamp(bloomP, 0.0, 1.0);

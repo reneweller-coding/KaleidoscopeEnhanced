@@ -685,15 +685,19 @@ void PresentPass::run( const Inputs &in )
             // { exposure, p50, p98, limScale, prevMean, liveStd, liveMotion, frameCount, prevSample[64] }
             // ... + the flashing areas' { cellRef[137], cellDir[137], cellRate[137], hazardDim, hazardOn,
             // cellAge[1096] } -- 128 cells and 9 quarter windows
-            static float init[8 + 64 + 3 * 137 + 2 + 1096] = { 1.f, 0.5f, 1.f, 1.f, -1.f, 0.f, 0.f, 0.f };
+            // ... + the picture's own contrast and colours, look[8] (CfxHistogram.comp; median 0: not measured yet)
+            static float init[8 + 64 + 3 * 137 + 2 + 1096 + 8] = { 1.f, 0.5f, 1.f, 1.f, -1.f, 0.f, 0.f, 0.f };
             init[8 + 64 + 3 * 137] = 1.f; // hazardDim: no extra dimming
             for ( int i = 0; i < 1096; ++i )
-                init[8 + 64 + 3 * 137 + 2 + i] = 99.f; // cellAge: no reversal yet (long ago)
+                init[8 + 64 + 3 * 137 + 2 + i] = 99.f;   // cellAge: no reversal yet (long ago)
+            init[8 + 64 + 3 * 137 + 2 + 1096 + 2] = 1.f; // look: no lift,
+            init[8 + 64 + 3 * 137 + 2 + 1096 + 3] = 1.f; // the colours as rendered
             glGenBuffers( 1, &m_autoExpBuf );
             glBindBuffer( GL_SHADER_STORAGE_BUFFER, m_autoExpBuf );
             glBufferData( GL_SHADER_STORAGE_BUFFER, sizeof( init ), init, GL_DYNAMIC_COPY );
-            // The histogram's bins, summed over the tiles (CfxHistogram.comp, stage 0); stage 1 clears them.
-            static const unsigned Zero[256] = {};
+            // The histogram's bins and the colours' sums over the tiles (CfxHistogram.comp, stage 0); stage 1 clears
+            // them.
+            static const unsigned Zero[256 + 8] = {};
             glGenBuffers( 1, &m_histBinsBuf );
             glBindBuffer( GL_SHADER_STORAGE_BUFFER, m_histBinsBuf );
             glBufferData( GL_SHADER_STORAGE_BUFFER, sizeof( Zero ), Zero, GL_DYNAMIC_COPY );
@@ -938,11 +942,31 @@ void PresentPass::run( const Inputs &in )
                                                    // statistics outright (a long fade has measured it all along)
             glUniform1f( glGetUniformLocation( m_autoExpProg, "smoothK" ), k );
         }
+        // The picture's own contrast (CfxHistogram.comp, look): KALEIDO_PICTURE_CONTRAST=0..1 for comparisons.
+        {
+            static const char *Env = getenv( "KALEIDO_PICTURE_CONTRAST" );
+            static const float Strength = Env ? std::clamp( static_cast<float>( atof( Env ) ), 0.f, 1.f ) : 1.f;
+            glUniform1f( glGetUniformLocation( m_autoExpProg, "contrastP" ), Strength );
+            glUniform1f( glGetUniformLocation( m_autoExpProg, "follow" ), 1.f - std::exp( -in.dtFrame / 0.25f ) );
+        }
         // Stage 0: one work group per 64 x 64 tile counts its samples into the bins (until 27.11.2026 one work group
         // walked them all: 0.20 ms a frame at 2880 x 1620); stage 1: the percentiles and the gain, as before.
         const GLint  stage = glGetUniformLocation( m_autoExpProg, "stage" );
         const GLuint tiles_x = static_cast<GLuint>( ( in.renderW + 63 ) / 64 );
         const GLuint tiles_y = static_cast<GLuint>( ( in.renderH + 63 ) / 64 );
+        // While a fade makes the statistics look at the incoming scene, the contrast still turns about the median of
+        // the frame on the screen: stages 2 and 3 count that one.
+        if ( in.fadeMeasureTex && in.fadeMeasureTex != in.source )
+        {
+            glBindTexture( GL_TEXTURE_2D, in.source );
+            glUniform1i( stage, 2 );
+            glDispatchCompute( tiles_x, tiles_y, 1 );
+            glMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );
+            glUniform1i( stage, 3 );
+            glDispatchCompute( 1, 1, 1 );
+            glMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );
+            glBindTexture( GL_TEXTURE_2D, in.fadeMeasureTex );
+        }
         glUniform1i( stage, 0 );
         glDispatchCompute( tiles_x, tiles_y, 1 );
         glMemoryBarrier( GL_SHADER_STORAGE_BARRIER_BIT );
@@ -957,11 +981,16 @@ void PresentPass::run( const Inputs &in )
                 glBindBuffer( GL_SHADER_STORAGE_BUFFER, m_autoExpBuf );
                 const float *r = static_cast<const float *>( glMapBuffer( GL_SHADER_STORAGE_BUFFER, GL_READ_ONLY ) );
                 float        g0 = r ? r[0] : -1.f, g1 = r ? r[1] : -1.f, g2 = r ? r[2] : -1.f;
+                float        look[6] = {};
+                for ( int i = 0; r && i < 6; ++i )
+                    look[i] = r[8 + 64 + 3 * 137 + 2 + 1096 + i];
                 if ( r )
                     glUnmapBuffer( GL_SHADER_STORAGE_BUFFER );
                 glBindBuffer( GL_SHADER_STORAGE_BUFFER, 0 );
-                fprintf( stderr, "EXPOGAIN gain=%.3f p50=%.3f p98=%.3f fade=%d dt=%.4f\n",
-                         g0, g1, g2, in.sceneFade ? 1 : 0, in.dtFrame );
+                fprintf( stderr,
+                         "EXPOGAIN gain=%.3f p50=%.3f p98=%.3f fade=%d dt=%.4f look=%.3f/%.4f/%.3f/%.3f/%.3f/%.3f\n",
+                         g0, g1, g2, in.sceneFade ? 1 : 0, in.dtFrame, look[0], look[1], look[2], look[3], look[4],
+                         look[5] );
             }
         }
     }

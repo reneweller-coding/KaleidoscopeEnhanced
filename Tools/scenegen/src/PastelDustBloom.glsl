@@ -28,6 +28,7 @@ void main()
     float pit = smoothstep(0.62, 0.8, tooth);
     dust *= 1.0 - 0.8 * pit;
     vec3 paper = vec3(0.85, 0.82, 0.76) * (0.9 + 0.15 * tooth);
+    paper = groundOf(p, paper, 0.8);
     vec3 glow = imgLod(p * 0.85 + 0.5, 3.0);
     vec3 col = mix(paper, c * 1.15, dust);
     col += glow * 0.12 * cover;

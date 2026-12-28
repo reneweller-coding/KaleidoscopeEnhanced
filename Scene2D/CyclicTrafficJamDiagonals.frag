@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -86,6 +87,24 @@ vec3 imgLod( vec2 uv, float lod )
 float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
+}
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
 }
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
@@ -197,7 +216,7 @@ vec2 stView( vec2 p, float zoom )
  **/
 vec3 phAt( vec2 c, float lod )
 {
-    return imgLod( ( c - 0.5 * stateRes ) / stateRes.y * 0.8 + 0.5, lod );
+    return richOf( ( c - 0.5 * stateRes ) / stateRes.y * 0.8 + 0.5, lod );
 }
 /**  Whether the car at a cell may move this step: a number 0..1 per cell and step, the same wherever it is asked (the
  * car's own cell and the cell it would move into ask for the same car).
@@ -261,7 +280,7 @@ void main()
         return;
     }
     vec2  p = screenP();
-    float zoom = 1.0 - 0.45 * clamp( scaleP, 0.0, 1.0 );
+    float zoom = 0.5 - 0.2 * clamp( scaleP, 0.0, 1.0 );
     vec2  cc = stView( p, zoom );
     // the cell as the step before and as now, blended by the step under way: the cars hop a cell 30 times a second,
     // and the newest step alone made the picture step (the jump screening of 02.12.2026)
@@ -271,13 +290,13 @@ void main()
     for ( int k = 0; k < 2; ++k )
     {
         vec4 s = k == 0 ? texelFetch( texStatePrev, ic, 0 ) : texelFetch( texState, ic, 0 );
-        vec3 car = phAt( s.gb + 6.0 * vec2( sin( 0.02 * audioAdvance ), cos( 0.017 * audioAdvance ) ), 1.5 );
+        vec3 car = phAt( s.gb + 6.0 * vec2( sin( 0.02 * audioAdvance ), cos( 0.017 * audioAdvance ) ), 3.0 );
         car = mix( vec3( luma( car ) ), car, 1.3 );
-        vec3 c = ph * 0.14;
+        vec3 c = ph * 0.6; // the picture under the traffic (almost black until 28.12.2026: the cars alone were noise)
         if ( abs( s.r - 1.0 ) < 0.5 )
-            c = car * vec3( 1.35, 0.85, 0.7 );
+            c = mix( ph, car, 0.6 ) * vec3( 1.5, 0.85, 0.6 );
         else if ( abs( s.r - 2.0 ) < 0.5 )
-            c = car * vec3( 0.75, 0.95, 1.4 );
+            c = mix( ph, car, 0.6 ) * vec3( 0.6, 0.95, 1.5 );
         col += c * ( k == 0 ? 1.0 - clamp( stateFrac, 0.0, 1.0 ) : clamp( stateFrac, 0.0, 1.0 ) );
     }
     finish( col * 1.1 );

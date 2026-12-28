@@ -87,6 +87,26 @@ float hash21( vec2 p )
     return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
 }
 
+/**  The photo's picture with its light and shade drawn apart and its colours further from grey (the generated scenes'
+ * richOf()), about 1 on the mean.
+ *
+ * @param uv   The coordinate, 0..1. (in)
+ * @param lod  The mip level: 0 full detail, ~4 broad fields. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    uv = 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
+    vec3  c = mix( textureLod( tex1, uv, lod ).rgb, textureLod( tex0, uv, lod ).rgb, interpolation );
+    vec3  m = mix( textureLod( tex1, vec2( 0.5 ), 9.0 ).rgb, textureLod( tex0, vec2( 0.5 ), 9.0 ).rgb, interpolation );
+    vec3  w = vec3( 0.299, 0.587, 0.114 );
+    float l = max( dot( c, w ), 0.004 ), x = log2( l / max( dot( m, w ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( dot( c, w ) ), c, 1.4 ), 0.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -95,7 +115,7 @@ void main()
     vec2  uv = gl_FragCoord.xy / resolution;
 
     float hue = ( hueP > 0.001 ) ? hueP : 0.0;
-    float base = 40.0 + 30.0 * clamp( densP, 0.0, 1.0 );
+    float base = 17.0 + 13.0 * clamp( densP, 0.0, 1.0 );
     // A fixed net of dots: scaled by the swell (0.8 + 0.5), the net of up to two hundred dots a unit moved the dots
     // at the frame's edge by whole cells for a small change of the swell -- a jump on the catalogue bench with the
     // event piece (04.12.2026).  The swell swells the dots instead.
@@ -106,7 +126,9 @@ void main()
 
     // Paper: warm white with the photo very faint.
     vec3 paper = vec3( 0.94, 0.91, 0.84 );
-    paper = mix( paper, paper * imgPalette( hue * 0.159 + 0.1 ) * 1.3, 0.1 );
+    // ... since 28.12.2026 in broad fields of the photo's colours, and the dots in the colour of their place: brown
+    // ink on cream was one grey from edge to edge.
+    paper = mix( paper, richOf( uv, 4.5 ), 0.75 );
     vec3 col = paper;
     vec3 ink = mix( vec3( 0.08, 0.06, 0.05 ), imgPalette( hue * 0.159 + 0.6 ) * 0.5, ink_mix * 0.6 );
 
@@ -130,14 +152,14 @@ void main()
                               cos( clock * ( 0.6 + hash21( cell + 4.4 ) ) + hash21( cell + 1.0 ) * 6.28 ) );
         vec2  centre = ( cell + 0.5 + jit * 0.6 + orbit ) / sc;
         vec2  cuv = centre * vec2( 1.0 / aspect, 1.0 ) + 0.5;
-        float cdark = 1.0 - dot( img( clamp( cuv, 0.0, 1.0 ) ), vec3( 0.299, 0.587, 0.114 ) );
+        float cdark = 1.0 - dot( richOf( cuv, 3.4 ), vec3( 0.299, 0.587, 0.114 ) );
         cdark = smoothstep( 0.05, 0.95, cdark );
         float threshold = 0.15 + 0.3 * fl;
         float present = smoothstep( threshold - 0.05, threshold + 0.05, cdark );
         float r = ( 0.16 + 0.26 * cdark ) * ( 1.0 - 0.15 * fl ) * ( 0.9 + 0.2 * swell );
         float d = length( f + 0.0 - ( jit * 0.6 + orbit ) );
         float dot_ = smoothstep( r, r * 0.6, d ) * present;
-        vec3  dot_col = ink;
+        vec3  dot_col = mix( ink, richOf( cuv, 1.5 ) * 0.4, 0.7 );
         dot_col = mix( dot_col, imgPalette( hue * 0.159 + 0.9 ) * 1.5, kick_lit * 0.3 );
         dot_col = mix( dot_col, vec3( 1.0, 0.95, 0.8 ), hi_lit * 0.25 );
         col = mix( col, dot_col, dot_ );

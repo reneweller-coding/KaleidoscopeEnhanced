@@ -16,14 +16,14 @@ void main()
 {
     vec2 p = screenP();
     vec2 bg = p * 0.8 + 0.5;
-    float run = 0.012 * sceneTime + 0.025 * audioAdvance;
+    float run = 0.012 * sceneTime + 0.012 * audioAdvance;
     float sw = clamp(audioSwell, 0.0, 1.0);
     float depth = 0.6 * (0.8 + 1.6 * clamp(depthP, 0.0, 1.0)) * (0.5 + 0.7 * sw);
     float zoom = fracZoom(run, depth);
     float h = audioHarmAdvance;
-    float ph = 0.3 * sceneTime + 3.0 * audioPhase;
+    float ph = 0.3 * sceneTime + 0.7 * audioPhase;
     vec2 z = p * 2.6 * zoom;
-    float rl = 1.0 + 0.25 * sin(0.3 * ph);
+    float rl = 1.0 + 0.15 * sin(0.3 * ph);
     vec2 z0 = z;
     vec3 acc = vec3(0.0);
     float accw = 0.0;

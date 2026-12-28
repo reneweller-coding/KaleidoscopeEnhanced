@@ -16,7 +16,7 @@ void main()
     float asp = resolution.x / resolution.y;
     vec3 col = imgLod(p * 0.85 + 0.5, 2.5) * 0.18;
     float sp = (0.3 + 0.2 * clamp(sizeP, 0.0, 1.0)) * asp / 2.2;
-    float lw = 0.0025 + 0.004 * clamp(audioSwell, 0.0, 1.0);
+    float lw = 0.004 + 0.004 * clamp(audioSwell, 0.0, 1.0);
     float axx[5];
     for (int a = 0; a < 5; ++a)
         axx[a] = (float(a) - 2.0) * sp * 1.55 + 0.02 * sin(0.2 * audioHarmAdvance + 1.3 * float(a));
@@ -28,7 +28,7 @@ void main()
         float fk = float(k);
         vec2 h = hash22(vec2(fk, 7.3));
         vec2 pp = 0.5 + 0.4 * sin(h * 6.2831853 + 0.06 * sceneTime * (0.5 + h.yx));
-        vec3 c = imgLod(pp, 2.0);
+        vec3 c = mix(richOf(pp, 6.0), imgPalette(h.x), 0.35);   // broad: the lines' places are its colours, and fine ones shook them
         float mx = max(c.r, max(c.g, c.b));
         float mn = min(c.r, min(c.g, c.b));
         float at[5];

@@ -24,7 +24,7 @@ void main()
     float Rm = S * (0.32 + 0.12 * clamp(audioBassSlow, 0.0, 1.0));
     float Rc = S * 0.16;
     float span = 6.2831853 * (0.6 + 0.8 * clamp(spanP, 0.0, 1.0));
-    float run = 0.2 * sceneTime + 0.8 * audioAdvance;
+    float run = 0.2 * sceneTime + 0.3 * audioAdvance;
     vec2 g = p / S - 0.5;
     vec2 g0 = floor(g);
     vec3 col = vec3(0.0);
@@ -37,7 +37,7 @@ void main()
         vec2 prev = vec2(0.0);
         for (int i = 0; i <= 120; ++i) {
             float t = t0 - span * float(i) / 120.0;
-            vec2 x = c + Rm * vec2(cos(t), sin(t)) + Rc * vec2(cos(ratio * t), sin(ratio * t));
+            vec2 x = c + Rm * vec2(cos(t), sin(t)) + Rc * vec2(cos(ratio * (t - t0) + 9.0 * t0), sin(ratio * (t - t0) + 9.0 * t0));
             if (i > 0) {
                 vec2 e = x - prev;
                 float d = length(p - prev - e * clamp(dot(p - prev, e) / max(dot(e, e), 1e-8), 0.0, 1.0));

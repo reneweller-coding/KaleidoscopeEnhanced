@@ -2391,30 +2391,30 @@ private:
     musicpatch::Voices m_voices;
 
     // The picture guard (PictureGuard.h, docs/PLAN_2026-11-26.md W1) and the latency calibration ring (Z1).
-    PictureGuard    m_guard;                  ///< Detection and stages for this pipeline (updateGuard()).
-    unsigned        m_emptySeq = 0;           ///< The present pass's guard sample last seen by updateEmptyLab().
-    float           m_emptyDt = 0.f;          ///< Seconds since that sample.
-    float           m_emptyFor = 0.f;         ///< Seconds the lab on screen has shown nothing.
-    float           m_structure = 0.f;        ///< PictureGuard::structure() of that sample (for the log).
-    ContinuityWatch m_watch; ///< Jumps, flat frames and flicker of the scene on screen (updateWatch()).
-    unsigned        m_watchSeq = 0;           ///< The present pass's watch sample last fed to m_watch.
-    float           m_watchDt = 0.f;          ///< Wall seconds since the last sample was fed.
-    float           m_watchSolo = 0.f;        ///< Wall seconds the scene on screen has stood alone (0 during a fade).
-    QByteArray      m_watchScene;             ///< The scene the watch is counting for (its fragment file).
-    unsigned        m_guardSeq = 0;           ///< The present pass's guard sample last fed to m_guard.
-    float           m_guardDt = 0.f;          ///< Wall seconds since the last sample was fed.
-    float           m_guardSolo = 0.f;        ///< Wall seconds the scene on screen has stood alone (0 during a fade).
-    float           m_guardLogT = 0.f;        ///< KALEIDO_GUARD_LOG: seconds since the last sample line.
-    double          m_guardWall = 0.0; ///< Wall seconds painted -- in an export the video's time -- for the log lines.
-    QString         m_photoActPath;           ///< The photo on screen (m_actTex), as far as known.
-    QString         m_photoNextPath;          ///< The photo uploaded into m_nextTex.
-    float           m_calibPhase = 0.f;       ///< calibState(): the last conditioned beat phase.
-    float           m_modAmount = 1.f;        ///< The preset's amount of modulation (setModulation()).
-    float           m_modRate = 1.f;          ///< The preset's speed of modulation (setModulation()).
-    float           m_drumLight = 1.f;        ///< The preset's light on the drums (setEventLight()).
-    float           m_dropFlash = 1.f;        ///< The preset's light on the drop and its flashback (setEventLight()).
-    float           m_stopDim = 1.f;          ///< The preset's dim at a stop of the music (setEventLight()).
-    float           m_calibKick = 0.f;        ///< calibState(): the last conditioned kick.
+    PictureGuard    m_guard;            ///< Detection and stages for this pipeline (updateGuard()).
+    unsigned        m_emptySeq = 0;     ///< The present pass's guard sample last seen by updateEmptyLab().
+    float           m_emptyDt = 0.f;    ///< Seconds since that sample.
+    float           m_emptyFor = 0.f;   ///< Seconds the lab on screen has shown nothing.
+    float           m_structure = 0.f;  ///< PictureGuard::structure() of that sample (for the log).
+    ContinuityWatch m_watch;            ///< Jumps, flat frames and flicker of the scene on screen (updateWatch()).
+    unsigned        m_watchSeq = 0;     ///< The present pass's watch sample last fed to m_watch.
+    float           m_watchDt = 0.f;    ///< Wall seconds since the last sample was fed.
+    float           m_watchSolo = 0.f;  ///< Wall seconds the scene on screen has stood alone (0 during a fade).
+    QByteArray      m_watchScene;       ///< The scene the watch is counting for (its fragment file).
+    unsigned        m_guardSeq = 0;     ///< The present pass's guard sample last fed to m_guard.
+    float           m_guardDt = 0.f;    ///< Wall seconds since the last sample was fed.
+    float           m_guardSolo = 0.f;  ///< Wall seconds the scene on screen has stood alone (0 during a fade).
+    float           m_guardLogT = 0.f;  ///< KALEIDO_GUARD_LOG: seconds since the last sample line.
+    double          m_guardWall = 0.0;  ///< Wall seconds painted -- in an export the video's time -- for the log lines.
+    QString         m_photoActPath;     ///< The photo on screen (m_actTex), as far as known.
+    QString         m_photoNextPath;    ///< The photo uploaded into m_nextTex.
+    float           m_calibPhase = 0.f; ///< calibState(): the last conditioned beat phase.
+    float           m_modAmount = 1.f;  ///< The preset's amount of modulation (setModulation()).
+    float           m_modRate = 1.f;    ///< The preset's speed of modulation (setModulation()).
+    float           m_drumLight = 1.f;  ///< The preset's light on the drums (setEventLight()).
+    float           m_dropFlash = 1.f;  ///< The preset's light on the drop and its flashback (setEventLight()).
+    float           m_stopDim = 1.f;    ///< The preset's dim at a stop of the music (setEventLight()).
+    float           m_calibKick = 0.f;  ///< calibState(): the last conditioned kick.
     // Audio-Konditionierung (Envelopes, Slews, integrierte Phasen, Beat-PLL,
     // virtuelle Kamera, Zeit-Regie): komplett in AudioConditioner gekapselt.
     AudioConditioner m_audioConditioner; ///< Turns each frame's raw AudioFeatures into the anti-flicker copy +
@@ -2440,10 +2440,10 @@ private:
                                       ///< shipStories()).
     static float M_LiveChamber;       ///< How often a kaleidoscope holds a running scene instead of the photo (ini
                                       ///< liveChamber).
-    static float M_LongRoute;  ///< Hours of show between two long routes of one freighter (ini longRoute, default 4; 0:
-                               ///< none; longRoute()).
-    static bool M_LabJourneys; ///< One photo goes through several labs now and then (ini labJourneys, default on;
-                               ///< labJourneys()).
+    static float M_LongRoute; ///< Hours of show between two long routes of one freighter (ini longRoute, default 4; 0:
+                              ///< none; longRoute()).
+    static bool M_LabJourneys;        ///< One photo may go through several labs where the preset asks for it (ini
+                                      ///< labJourneys, default on; labJourneys()).
     static float M_LatencyLead;       ///< latency in seconds (default 0.05): > 0 phase lead, < 0 delay of all features.
     static bool  M_Blackout; ///< VJ blackout target (smoothed per instance) — actual fade is smoothed in PresentPass.
     static bool  M_RestDim;           ///< The rest mode's blackout target (setRestDim()).
@@ -2601,8 +2601,8 @@ private:
     /**  How many visits to a laboratory become a journey of one photo through several labs.
      *
      * @return
-     *   The preset's share (setLabJourneys()); 0 where the settings key labJourneys (default on) says no.
-     *   KALEIDO_LAB_JOURNEYS=<0..1> decides for one run, whatever the settings say.
+     *   The preset's share (setLabJourneys(), 0 as delivered); 0 where the settings key labJourneys (default on) says
+     * no. KALEIDO_LAB_JOURNEYS=<0..1> decides for one run, whatever the settings say.
      **/
     float labJourneys() const;
     /**  Tells the two scenes that can be on screen what a photo's journey through the labs asks of them

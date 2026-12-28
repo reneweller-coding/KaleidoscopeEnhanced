@@ -37,7 +37,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -327,7 +328,7 @@ void main()
     float shape = clamp( shapeP, 0.0, 1.0 );
     float glow = 0.6 + 0.6 * clamp( audioSwell, 0.0, 1.0 );
     // two grids cross-faded in light as the harmony moves on (a changed grid would make every point jump)
-    float clock = 0.004 * sceneTime + 0.012 * audioAdvance;
+    float clock = 0.004 * sceneTime + 0.005 * audioAdvance;
     vec3  col = swarm( p, N, ( 1.0 + mod( hk, 3.0 ) ) / 3.0, clock, shape, fh ) * ( 1.0 - hm );
     if ( hm > 0.001 )
         col += swarm( p, N, ( 1.0 + mod( hk + 1.0, 3.0 ) ) / 3.0, clock, shape, fh ) * hm;

@@ -13,7 +13,7 @@
 void main()
 {
     vec2 p = screenP();
-    float N = 3.0 + 4.0 * clamp(cellsP, 0.0, 1.0);
+    float N = 1.6 + 2.0 * clamp(cellsP, 0.0, 1.0);
     vec2 q = p * N;
     vec2 cell = floor(q);
     vec2 f = fract(q) - 0.5;

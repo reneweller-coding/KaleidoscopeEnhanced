@@ -39,12 +39,13 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 
 uniform float sizeP;  ///< Size knob, 0..1.
@@ -168,6 +169,39 @@ float satOf( vec3 c )
     float mx = max( c.r, max( c.g, c.b ) );
     return ( mx - min( c.r, min( c.g, c.b ) ) ) / max( mx, 1e-3 );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
+/**  What a pattern is drawn on: k = 0 the paper of one colour, 1 the paper's light on the photo's picture.
+ *
+ * @param p      The place, as screenP() gives it. (in)
+ * @param paper  The paper's colour. (in)
+ * @param k      How much of the picture it shows, 0..1. (in)
+ *
+ * @return
+ *   The ground's colour.
+ **/
+vec3 groundOf( vec2 p, vec3 paper, float k )
+{
+    vec3  g = mix( richOf( p * 0.62 + 0.5, 3.6 ), richOf( p * 0.62 + 0.5, 1.5 ), 0.25 );
+    float l = max( luma( g ), 0.004 );
+    return mix( paper, luma( paper ) * g / l * ( 0.35 + 0.85 * l / ( 0.3 + l ) ), k );
+}
 /**  Gradient of the photo's luma at a mip level (per UV unit).
  *
  * @param uv   Coordinate in the photo. (in)
@@ -212,8 +246,9 @@ void main()
     float hi = clamp( audioHigh * 1.5, 0.0, 1.0 );
     float zoom = 0.6 + 0.6 * clamp( zoomP, 0.0, 1.0 );
     vec2  uv0 = p * zoom + 0.5 + vec2( 0.004, 0.003 ) * sceneTime;
-    float ds = ( 0.018 + 0.016 * clamp( sizeP, 0.0, 1.0 ) ) * ( 1.2 - 0.4 * clamp( audioSpread, 0.0, 1.0 ) );
+    float ds = ( 0.026 + 0.018 * clamp( sizeP, 0.0, 1.0 ) ) * ( 1.2 - 0.4 * clamp( audioSpread, 0.0, 1.0 ) );
     vec3  canvas = vec3( 0.92, 0.9, 0.84 );
+    canvas = groundOf( p, canvas, 0.9 );
     vec3  col = canvas * 0.9;
     float rep = 0.15 * sceneTime + 1.5 * audioAdvance;
     // Two staggered layers of dabs so they overlap and fill the canvas.
@@ -232,20 +267,20 @@ void main()
                 float gen = floor( rep * ( 0.3 + 0.4 * h ) + h );
                 vec2  c = id + 0.5 + ( 0.3 + 0.2 * clamp( audioRoughness, 0.0, 1.0 ) ) * ( hash22( id + gen ) - 0.5 );
                 vec2  cp = ( c - fl * vec2( 0.5, 0.37 ) ) * ds;
-                vec3  ph = imgLod( cp * zoom + 0.5 + vec2( 0.004, 0.003 ) * sceneTime, 2.0 );
+                vec3  ph = richOf( cp * zoom + 0.5 + vec2( 0.004, 0.003 ) * sceneTime, 3.0 );
                 // Split the photo colour into pure pigments: the dab takes the
                 // hue, pushed to full saturation, or its complement / white, so
                 // the average matches the photo but the dabs are pure.
                 float hh = hueOf( ph );
                 float sat = satOf( ph );
                 float pick = hash21( id + gen * 3.0 + 5.0 );
-                float split = 0.25 + 0.5 * clamp( splitP, 0.0, 1.0 );
+                float split = 0.12 + 0.22 * clamp( splitP, 0.0, 1.0 );
                 float hue = fract( hh + ( pick < split * 0.5 ? 0.5 : pick < split ? 0.08
                                                                                   : 0.0 )
                                    + 0.04 * ( clamp( audioMode, 0.0, 1.0 ) - 0.5 ) );
-                if ( sat < 0.12 )
+                if ( sat < 0.04 )
                     hue = fract( hueP * 0.159 + 0.2 * valueNoise2( cp * 3.0 ) + ( pick < split * 0.5 ? 0.5 : 0.0 ) );
-                vec3 dab = hsv2rgb( vec3( hue, 0.5 + 0.35 * swell, 0.3 + 0.9 * luma( ph ) ) );
+                vec3 dab = hsv2rgb( vec3( hue, 0.5 + 0.35 * swell, 0.12 + 0.95 * luma( ph ) ) );
                 if ( pick > 0.93 )
                     dab = mix( dab, vec3( 1.0, 0.98, 0.9 ), 0.5 + 0.4 * hi ); // flecks of light
                 // Dab shape: round, slightly elongated along the forms.

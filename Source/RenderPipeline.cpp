@@ -4021,9 +4021,10 @@ void RenderPipeline::renderActiveScenePass( const AudioFeatures &audioFx )
     }
 
     const GLuint inside1 = m_liveTex ? 0 : m_chamber.pictureFor( m_scheduler.actTexture() ); // a scene in its chamber
-    if ( inside1 )
+    const GLuint second1 = m_liveTex ? 0 : m_chamber.secondFor( m_scheduler.actTexture() );
+    if ( inside1 || second1 )
     {
-        bindPhotos( inside1, m_chamber.secondFor( m_scheduler.actTexture() ) );
+        bindPhotos( inside1, second1 );
         m_chamber.bindPast( static_cast<int>( m_scheduler.actTexture() ), m_globaltime );
     }
     glcoreDebugMark( "scene:act" );
@@ -4034,7 +4035,7 @@ void RenderPipeline::renderActiveScenePass( const AudioFeatures &audioFx )
         renderSceneStereo( m_effectTextures[m_scheduler.actTexture()] );
     else
         m_effectTextures[m_scheduler.actTexture()]->draw();
-    if ( inside1 )
+    if ( inside1 || second1 )
         bindPhotos( 0, 0 );
 
 
@@ -4109,9 +4110,10 @@ void RenderPipeline::renderNextScenePass( const AudioFeatures &audioFx )
             glClear( GL_DEPTH_BUFFER_BIT );
         }
         const GLuint inside2 = m_liveTex ? 0 : m_chamber.pictureFor( m_scheduler.nextTexture() );
-        if ( inside2 )
+        const GLuint second2 = m_liveTex ? 0 : m_chamber.secondFor( m_scheduler.nextTexture() );
+        if ( inside2 || second2 )
         {
-            bindPhotos( inside2, m_chamber.secondFor( m_scheduler.nextTexture() ) );
+            bindPhotos( inside2, second2 );
             m_chamber.bindPast( static_cast<int>( m_scheduler.nextTexture() ), m_globaltime );
         }
         glcoreDebugMark( "scene:next" );
@@ -4122,7 +4124,7 @@ void RenderPipeline::renderNextScenePass( const AudioFeatures &audioFx )
             renderSceneStereo( m_effectTextures[m_scheduler.nextTexture()] ); // is eye-packed too
         else
             m_effectTextures[m_scheduler.nextTexture()]->draw();
-        if ( inside2 )
+        if ( inside2 || second2 )
             bindPhotos( 0, 0 );
 
 

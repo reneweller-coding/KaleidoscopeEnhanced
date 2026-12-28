@@ -34,7 +34,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -94,6 +95,42 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
+/**  The house palette: a colour of the photo on an arc that turns with the music's hue.
+ *
+ * @param t  Position on the palette arc, 0..1 for one turn. (in)
+ *
+ * @return
+ *   The palette colour (RGB).
+ **/
+vec3 imgPalette( float t )
+{
+    float ang = audioChromaHue + audioAdvance * 0.04 + t * 6.2831853;
+    float rad = 0.16 + 0.08 * sin( audioAdvance * 0.013 );
+    // the photo at a coarse mip (~64 texels): the point drifts with the key, and at full detail every fine line it
+    // crossed flashed the palette for a few frames (the jump screening of 02.12.2026)
+    vec3  pc = imgLod( clamp( vec2( 0.5 ) + rad * vec2( cos( ang ), sin( ang ) ), 0.0, 1.0 ), 4.0 );
+    float pg = dot( pc, vec3( 0.333 ) );
+    return mix( vec3( pg ), pc, 0.55 + 0.45 * audioValence );
+}
+
 /**  Distance from a point to a line segment.
  *
  * @param p  The point. (in)
@@ -137,7 +174,7 @@ void main()
     float asp = resolution.x / resolution.y;
     vec3  col = imgLod( p * 0.85 + 0.5, 2.5 ) * 0.18;
     float sp = ( 0.3 + 0.2 * clamp( sizeP, 0.0, 1.0 ) ) * asp / 2.2;
-    float lw = 0.0025 + 0.004 * clamp( audioSwell, 0.0, 1.0 );
+    float lw = 0.004 + 0.004 * clamp( audioSwell, 0.0, 1.0 );
     float axx[5];
     for ( int a = 0; a < 5; ++a )
         axx[a] = ( float( a ) - 2.0 ) * sp * 1.55 + 0.02 * sin( 0.2 * audioHarmAdvance + 1.3 * float( a ) );
@@ -151,7 +188,8 @@ void main()
         float fk = float( k );
         vec2  h = hash22( vec2( fk, 7.3 ) );
         vec2  pp = 0.5 + 0.4 * sin( h * 6.2831853 + 0.06 * sceneTime * ( 0.5 + h.yx ) );
-        vec3  c = imgLod( pp, 2.0 );
+        vec3  c = mix( richOf( pp, 6.0 ), imgPalette( h.x ), 0.35 ); // broad: the lines' places are its colours, and
+                                                                     // fine ones shook them
         float mx = max( c.r, max( c.g, c.b ) );
         float mn = min( c.r, min( c.g, c.b ) );
         float at[5];

@@ -37,7 +37,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioOnset;     ///< Onset envelope (any instrument), 0..1.
@@ -306,7 +307,8 @@ vec4 stateStep()
     d -= stateRes * floor( d / stateRes + 0.5 );
     if ( mod( stateFrame, 30.0 ) < 1.0 && clamp( audioOnset, 0.0, 1.0 ) > 0.6 && length( d ) < 9.0 )
         s2 = -s2;
-    return vec4( s2, mix( c.g, s2, 0.35 ), 0.0, 1.0 );
+    return vec4( s2, mix( c.g, s2, 0.10 ), 0.0, 1.0 ); // (0.35 until 28.12.2026: the salt of the heat flickered
+                                                       // through)
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */

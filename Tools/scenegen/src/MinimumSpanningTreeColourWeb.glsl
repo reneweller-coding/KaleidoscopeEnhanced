@@ -31,19 +31,19 @@ void main()
     vec2 g = p / S;
     vec2 gi = floor(g);
     float t = 0.03 * audioAdvance + 0.04 * sceneTime;
-    vec3 col = imgLod(p * 0.85 + 0.5, 1.5) * 0.18;
+    vec3 col = richOf(p * 0.85 + 0.5, 3.0) * 0.25;
     for (int dy = -2; dy <= 1; ++dy)
         for (int dx = -2; dx <= 2; ++dx) {
             vec2 cj = gi + vec2(float(dx), float(dy));
             vec2 A = pt(cj, S, t);
-            vec3 cA = imgLod(A * 0.85 + 0.5, 1.5);
+            vec3 cA = richOf(A * 0.85 + 0.5, 4.6);
             float bestC = 1e3;
             vec2 bestB = A;
             vec3 bestCol = cA;
             for (int e = 0; e < 4; ++e) {
                 vec2 o = e == 0 ? vec2(1.0, 0.0) : (e == 1 ? vec2(1.0, 1.0) : (e == 2 ? vec2(0.0, 1.0) : vec2(-1.0, 1.0)));
                 vec2 B = pt(cj + o, S, t);
-                vec3 cB = imgLod(B * 0.85 + 0.5, 1.5);
+                vec3 cB = richOf(B * 0.85 + 0.5, 4.6);
                 float cost = length(B - A) / S + 3.0 * length(cB - cA);
                 if (cost < bestC) { bestC = cost; bestB = B; bestCol = cB; }
             }

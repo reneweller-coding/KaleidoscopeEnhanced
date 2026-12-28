@@ -13,14 +13,14 @@
 void main()
 {
     vec2 p = screenP();
-    float N = 14.0 + 22.0 * clamp(rowsP, 0.0, 1.0);
+    float N = 5.0 + 8.0 * clamp(rowsP, 0.0, 1.0);
     float yy = (0.5 - p.y) * N;
     float k = floor(yy);
     float f = fract(yy);
     float n = mod(k * 3.0, 5.0) - 2.0;
     float ph = rhyPhrase();
     vec2 q = vec2(p.x - n * 2.5 * ph, p.y);
-    vec3 c = imgLod(q * 0.8 + 0.5, 0.6);
+    vec3 c = richOf(q * 0.8 + 0.5, 0.6);
     float joint = 1.0 - (0.15 + 0.35 * clamp(audioSwell, 0.0, 1.0)) * (smoothstep(0.1, 0.0, f) + smoothstep(0.9, 1.0, f));
     finish(c * joint * 1.1);
 }

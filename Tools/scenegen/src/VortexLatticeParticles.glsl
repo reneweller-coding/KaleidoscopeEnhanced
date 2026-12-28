@@ -41,10 +41,10 @@ void main()
     gK = 6.2831853 * (2.0 + 2.0 * clamp(cellsP, 0.0, 1.0));
     gPh = 0.02 * audioPhase + 0.05 * sceneTime;
     float spin = 2.0 + 3.0 * clamp(audioSwell, 0.0, 1.0);
-    float spacing = 0.026 - 0.012 * clamp(densityP, 0.0, 1.0);
+    float spacing = 0.044 - 0.014 * clamp(densityP, 0.0, 1.0);
     float rad = spacing * 0.33, life = 2.2;
     vec3 tone = imgPalette(0.45 + 0.03 * audioPhase);
-    vec3 col = imgLod(p * 0.3 + 0.5, 5.0) * 0.12;
+    vec3 col = richOf(p * 0.62 + 0.5, 3.5) * 0.25;
     for (int ph = 0; ph < 2; ++ph) {
         float f = fract(sceneTime / life + 0.5 * float(ph));
         float w = 1.0 - abs(2.0 * f - 1.0);
@@ -69,7 +69,7 @@ void main()
         }
         float dotA = smoothstep(rad, rad * 0.5, best);
         vec2 orig = (bestC + 0.5 - float(ph) * 0.41) * spacing;
-        vec3 photo = imgLod(orig * 0.55 + 0.5, 1.0);
+        vec3 photo = richOf(orig * 0.55 + 0.5, 3.6);   // the mean over a grain: a finer level blinked with every detail that wandered under it
         vec3 c = mix(tone * 1.3, photo * 1.6, 0.5 + 0.45 * clamp(photoP, 0.0, 1.0)) * (1.0 + 0.4 * clamp(audioKick, 0.0, 1.0));
         col = mix(col, c * (0.75 + 0.5 * smoothstep(rad, 0.0, best)), dotA * w);
     }

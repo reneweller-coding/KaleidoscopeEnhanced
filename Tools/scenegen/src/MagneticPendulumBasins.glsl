@@ -61,14 +61,14 @@ void main()
         if (d < bd && str[i] > 0.5) { bd = d; best = i; }
     }
     float fb = float(best);
-    vec2 uv = p * 0.7 + 0.5 + vec2(0.31, 0.57) * fb;
-    vec3 photo = imgLod(uv, 0.5);
+    vec2 uv = rot2(1.1 * fb) * p * (0.32 + 0.3 * fract(fb * 0.618)) + 0.5 + vec2(0.31, 0.57) * fb;
+    vec3 photo = richOf(uv, 0.5);
     vec3 tone = imgPalette(fb / 7.0 + 0.03 * audioPhase);
     float lasted = steps / 160.0;
     // each basin its own brightness as well as its own cut and tone, so neighbours always part
     float lvl = 0.45 + 0.55 * fract(fb * 0.618 + 0.2);
     vec3 tn = tone / max(max(tone.r, tone.g), max(tone.b, 0.05));   // the tone at full brightness
-    vec3 col = mix(tn * 0.9, photo * 1.7, 0.3 + 0.5 * clamp(photoP, 0.0, 1.0)) * (0.35 + lvl) * (1.1 - 0.3 * lasted);
+    vec3 col = mix(tn * 0.9, photo * 1.7, 0.65 + 0.3 * clamp(photoP, 0.0, 1.0)) * (1.3 * lvl - 0.3) * (1.1 - 0.3 * lasted);
     float edge = abs(dFdx(fb)) + abs(dFdy(fb));
     col += mix(tone, vec3(1.0), 0.5) * min(edge, 1.0) * 0.25 * (0.4 + clamp(audioKick, 0.0, 1.0));
     finish(col);

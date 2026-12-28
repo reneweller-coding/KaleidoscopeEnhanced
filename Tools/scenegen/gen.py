@@ -92,6 +92,20 @@ vec3 neonOf(vec3 c, float k) {
     vec3 n = c / max(max(c.r, max(c.g, c.b)), 1e-3);
     return pow(max(n, 0.0), vec3(k));
 }
+// The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on the
+// mean.  A material: multiplied with a light, or as it is.
+vec3 richOf(vec2 uv, float lod) {
+    vec3 c = imgLod(uv, lod);
+    float l = max(luma(c), 0.004), x = log2(l / max(luma(imgLod(vec2(0.5), 9.0)), 0.04));
+    c = c / l * exp2(1.5 * x / (1.0 + 0.22 * abs(x)));
+    return max(mix(vec3(luma(c)), c, 1.4), 0.0);
+}
+// What a pattern is drawn on: k = 0 the paper of one colour, 1 the paper's light on the photo's picture.
+vec3 groundOf(vec2 p, vec3 paper, float k) {
+    vec3 g = mix(richOf(p * 0.62 + 0.5, 3.6), richOf(p * 0.62 + 0.5, 1.5), 0.25);
+    float l = max(luma(g), 0.004);
+    return mix(paper, luma(paper) * g / l * (0.35 + 0.85 * l / (0.3 + l)), k);
+}
 // The photo along an endless scroll in y without mirror seams: the photo
 // repeats mirrored, so a scroll crosses a visible fold every unit; two reads
 // half a period apart are cross-faded so each fold is hidden by the other.

@@ -43,5 +43,6 @@ void main()
     vec3 n = normalize(vec3(-hx / e * 0.05, -hy / e * 0.05, 1.0));
     float dif = 0.45 + 0.8 * max(dot(n, normalize(vec3(-0.6, 0.5, 0.65))), 0.0);
     vec3 sand = mix(vec3(0.7, 0.5, 0.32), c * 1.1, 0.5);
+    sand = groundOf(p, sand, 0.85);
     finish(sand * dif * (0.7 + 0.5 * h) * 1.2);
 }

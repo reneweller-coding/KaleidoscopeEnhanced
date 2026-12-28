@@ -93,6 +93,26 @@ float hAt( vec2 uv )
     return texture( texFerro, uv ).r;
 }
 
+/**  The photo's picture with its light and shade drawn apart and its colours further from grey (the generated scenes'
+ * richOf()), about 1 on the mean.
+ *
+ * @param uv   The coordinate, 0..1. (in)
+ * @param lod  The mip level: 0 full detail, ~4 broad fields. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    uv = 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
+    vec3  c = mix( textureLod( tex1, uv, lod ).rgb, textureLod( tex0, uv, lod ).rgb, interpolation );
+    vec3  m = mix( textureLod( tex1, vec2( 0.5 ), 9.0 ).rgb, textureLod( tex0, vec2( 0.5 ), 9.0 ).rgb, interpolation );
+    vec3  w = vec3( 0.299, 0.587, 0.114 );
+    float l = max( dot( c, w ), 0.004 ), x = log2( l / max( dot( m, w ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( dot( c, w ) ), c, 1.4 ), 0.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -127,10 +147,12 @@ void main()
     // the room it stands in, which is what sells it as a liquid metal.
     // through both photo slots: read from tex0 alone, the photo changed in one frame at its cross-fade's end
     // (02.12.2026, Tools/check_photo_fade.py)
-    vec3 refl = img( clamp( uv + n.xy * ( 0.10 + 0.22 * reflectP ), 0.0, 1.0 ) );
+    vec3 refl = richOf( uv + n.xy * ( 0.10 + 0.22 * reflectP ), 0.8 );
 
     // Body is nearly black; almost all the light is specular + reflection.
-    vec3 body = vec3( 0.15, 0.16, 0.21 ) * ( 0.8 + 2.0 * diff );
+    // The liquid mirrors the room everywhere, not only at grazing angles (28.12.2026): seen from above the spikes'
+    // sides are the grazing part, and until they had grown the scene was one flat violet.
+    vec3 body = vec3( 0.05, 0.055, 0.07 ) * ( 0.8 + 2.0 * diff ) + refl * ( 0.12 + 0.5 * diff * diff * diff );
     vec3 tint = imgPalette( 0.0 ) * 1.35;
 
     vec3 col = body

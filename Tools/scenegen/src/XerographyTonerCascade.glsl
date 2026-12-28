@@ -28,6 +28,7 @@ void main()
     float rr = 0.28 + 0.2 * hash21(cell + 5.0);
     float disc = 1.0 - smoothstep(rr - 0.1, rr + 0.1, length(f));
     vec3 paper = vec3(0.95, 0.94, 0.9);
+    paper = groundOf(p, paper, 0.9);
     vec3 toner = mix(vec3(0.05, 0.05, 0.07), c * 0.5, 0.3);
     finish(mix(paper, toner, on * disc));
 }

@@ -90,6 +90,6 @@ void main()
     // Highlights x0.5 before the clamp (17.10.2026): 13 % of the frame was bright, colourless and flat -- values
     // above 1 clipped to one plateau, which the soft knee and the auto exposure turned into a flat grey.  The
     // auto exposure lifts the frame back; the highlights keep their gradation.
-    const float HiK = 0.5;
+    const float HiK = 0.22; // (0.5 until 28.12.2026: where the grains lie thick, they added up to a white bar)
     fragColor = vec4( cat_tone * HiK, alpha );
 }

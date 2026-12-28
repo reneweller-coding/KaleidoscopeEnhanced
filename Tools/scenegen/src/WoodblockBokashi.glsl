@@ -18,6 +18,7 @@ void main()
     float mis = 0.003 + 0.012 * clamp(audioSwell, 0.0, 1.0);
     vec3 acc = vec3(1.0);
     vec3 paper = vec3(0.95, 0.91, 0.82);
+    paper = groundOf(p, paper, 0.7);
     vec3 col = paper;
     for (int k = 0; k < 4; ++k) {
         float fk = float(k);

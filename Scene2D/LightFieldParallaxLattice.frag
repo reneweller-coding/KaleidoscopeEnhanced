@@ -35,7 +35,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -83,6 +84,24 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  The house palette: a colour of the photo on an arc that turns with the music's hue.
  *
  * @param t  Position on the palette arc, 0..1 for one turn. (in)
@@ -126,7 +145,7 @@ void finish( vec3 col )
 void main()
 {
     vec2  p = screenP();
-    float lens = 14.0 + 30.0 * clamp( lensP, 0.0, 1.0 );
+    float lens = 8.0 + 12.0 * clamp( lensP, 0.0, 1.0 );
     // a hexagonal lens array: the nearest of two offset square lattices
     vec2  g = p * lens;
     vec2  a = vec2( 1.0, 1.7320508 );
@@ -148,10 +167,11 @@ void main()
             break;
         float fk = float( nl - 1 - k ); // from the back to the front
         vec2  q = uv + view * depth * fk * 0.5;
-        vec3  c = imgLod( q, 0.6 );
-        float layer_at = floor( luma( imgLod( q, 2.0 ) ) * float( nl ) );
-        if ( layer_at >= fk )
-            col = c * ( 0.7 + 0.5 * fk / float( nl ) );
+        vec3  c = richOf( q, 3.4 );
+        float layer_at = luma( imgLod( q, 4.5 ) ) * float( nl ) - 0.5;
+        col = mix( col, c * ( 0.7 + 0.5 * fk / float( nl ) ), smoothstep( -0.5, 0.5, layer_at - fk ) ); // softly: whole
+                                                                                                        // lenses
+                                                                                                        // blinked
     }
     float rim = smoothstep( 0.75, 1.0, rr );
     vec3  tone = imgPalette( 0.4 + 0.03 * audioPhase );

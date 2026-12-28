@@ -22,6 +22,13 @@
  *  exposure, p50, p98, pad) that the present pass reads back to grade the
  *  frame, avoiding a costly CPU readback of the whole image.
  *
+ *  The same two stages measure the picture's own range (28.12.2026): how far its highlights lie above its median, and
+ *  how far its colours spread about their mean.  A picture of little range -- a photo folded so often that light and
+ *  colour average out -- gets a contrast about its own median and a spread of its own colours (`look`), which
+ *  Present.frag and SafetyLimit.comp apply; a picture with a range of its own (space, light on black) gets none.
+ *  Stages 2 and 3 take the median and the mean colour of the PRESENTED frame while a fade makes stages 0 and 1 look
+ *  at the incoming scene.
+ *
  *  @author René Weller
  */
 // CfxHistogram.comp — luminance histogram of the finished frame, then the
@@ -61,13 +68,21 @@ layout( std430, binding = 3 ) buffer Result
     float p50;
     float p98;
     float pad;
+    float limiterState[1577]; ///< SafetyLimit.comp's own state, untouched here.
+    /// The picture's look: 0 the exponent of the contrast about the median (0 = none), 1 the median it turns about,
+    /// 2 the lift of the median, 3 the spread of the colours (1 = as rendered), 4 and 5 the mean colour (red - light,
+    /// blue - light, per light), 6 unused, 7 = 1 once stage 3 has measured the presented frame.
+    float look[8];
 };
 /// Binding 4: the frame's histogram, summed by the work groups of stage 0, read and cleared by stage 1.
 layout( std430, binding = 4 ) buffer Bins
 {
     uint bins[256];
+    int  tint[8]; ///< Sums over 1 in 16 of the samples: light, red - light, blue - light, light^2, their squares and
+                  ///< products (see TintUnit).
 };
-uniform int       stage;     ///< 0: count the tiles into Bins (one work group per 64 x 64 tile); 1: the exposure.
+uniform int stage;           ///< 0, 2: count the tiles into Bins (one work group per 64 x 64 tile); 1: the exposure and
+                             ///< the look; 3: the median and the mean colour of the presented frame.
 uniform sampler2D texFrame;  ///< The finished frame.
 uniform ivec2     size;      ///< Size of the simulation grid in cells.
 uniform float     target;    ///< where the median should sit
@@ -77,23 +92,50 @@ uniform float     smoothK;   ///< EMA weight for the percentiles this frame (dt/
 uniform float     slewDown;  ///< like slew, but for DARKENING -- may be faster
 uniform float     fadeGlide; ///< > 0 in a long scene fade: the share of the distance to the wanted gain taken this
                              ///< frame (dt / what is left of the fade), so the gain arrives with the fade's end; 0: all
+uniform float contrastP;     ///< Strength of the picture's own contrast, 0..1.
+uniform float follow;        ///< Share of its way the look takes this frame (0.25 s).
 
 shared uint hist[256]; ///< Histogram of the work group (256 bins).
+shared int  sums[8];   ///< The work group's share of `tint`.
+
+/// Fixed point of the sums: 1.0 = 1024 (518,400 / 16 samples at 3840 x 2160 stay far below 2^31).
+const float TintUnit = 1024.0;
+
+/**  The contrast's anchor and the mean colour follow the presented picture (0.25 s): a picture that brightens as a
+ * whole keeps its contrast, and nothing jumps when a fade makes the statistics look at the next scene.
+ *
+ * @param median  The presented frame's median luminance. (in)
+ **/
+void followPicture( float median )
+{
+    vec2  mean = vec2( sums[1], sums[2] ) / max( float( sums[0] ), 1.0 );
+    float k = look[1] > 0.0 ? follow : 1.0;
+    look[1] = mix( look[1], max( median, 1e-3 ), k );
+    look[4] = mix( look[4], mean.x, k );
+    look[5] = mix( look[5], mean.y, k );
+}
 
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
     uint lid = gl_LocalInvocationIndex;
-    if ( stage == 1 )
+    if ( stage == 1 || stage == 3 )
     {
         // The frame's histogram into shared memory, and Bins cleared for the next frame.
         hist[lid] = bins[lid];
         bins[lid] = 0u;
+        if ( lid < 8u )
+        {
+            sums[lid] = tint[lid];
+            tint[lid] = 0;
+        }
         barrier();
     }
     else
     {
         hist[lid] = 0u;
+        if ( lid < 8u )
+            sums[lid] = 0;
         barrier();
         // The pixels sampled are 1 in 16: the top-left 16 x 16 of every 64 x 64 tile, one invocation each -- the
         // pixels the single work group's strided walk (x, y = its invocation + 64 k) counted until 27.11.2026.
@@ -107,10 +149,25 @@ void main()
             l = isnan( l ) ? 0.0 : l;
             uint b = uint( clamp( sqrt( max( l, 0.0 ) ), 0.0, 0.999 ) * 256.0 );
             atomicAdd( hist[b], 1u );
+            // The colours' sums, from 1 in 16 of the samples (16 a tile: 8,000 at 1920 x 1080).
+            if ( ( gl_LocalInvocationID.x & 3u ) == 0u && ( gl_LocalInvocationID.y & 3u ) == 0u && !any( isnan( c ) ) )
+            {
+                float y = min( l, 1.0 );
+                vec2  d = clamp( c.rb - l, -1.0, 1.0 );
+                atomicAdd( sums[0], int( y * TintUnit ) );
+                atomicAdd( sums[1], int( d.x * TintUnit ) );
+                atomicAdd( sums[2], int( d.y * TintUnit ) );
+                atomicAdd( sums[3], int( y * y * TintUnit ) );
+                atomicAdd( sums[4], int( dot( d, d ) * TintUnit ) );
+                atomicAdd( sums[5], int( y * d.x * TintUnit ) );
+                atomicAdd( sums[6], int( y * d.y * TintUnit ) );
+            }
         }
         barrier();
         if ( hist[lid] != 0u )
             atomicAdd( bins[lid], hist[lid] );
+        if ( lid < 7u && sums[lid] != 0 )
+            atomicAdd( tint[lid], sums[lid] );
         return;
     }
 
@@ -125,9 +182,11 @@ void main()
 
     uint  acc = 0u;
     float m50 = 0.5, m98 = 1.0;
+    float median = 0.5; // m50 without the bins' steps (1.3 % at mid grey), which the contrast would show as flicker
     bool  got50 = false;
     for ( int i = 0; i < 256; ++i )
     {
+        float before = float( acc ) / float( total );
         acc += hist[i];
         float f = float( acc ) / float( total );
         float v = float( i ) / 256.0;
@@ -136,6 +195,8 @@ void main()
         {
             m50 = v;
             got50 = true;
+            median = ( float( i ) + ( 0.5 - before ) / max( f - before, 1e-6 ) ) / 256.0;
+            median = median * median;
         }
         if ( f >= 0.98 )
         {
@@ -143,6 +204,15 @@ void main()
             break;
         }
     }
+    if ( stage == 3 )
+    {
+        followPicture( median );
+        look[7] = 1.0;
+        return;
+    }
+    if ( look[7] < 0.5 )
+        followPicture( median );
+    look[7] = 0.0;
 
     // The percentiles are SMOOTHED before anything is derived from them.
     // Raw m50/m98 describe this FRAME: a beat flash or a specular glint moves
@@ -175,4 +245,33 @@ void main()
     exposureOut = prev + clamp( ( want - prev ) * ( fadeGlide > 0.0 ? fadeGlide : 1.0 ), -slewDown, slew );
     p50 = s50;
     p98 = s98;
+
+    // The picture's own range (28.12.2026).  Measured over the catalogue on a typical photo: the median scene drawn
+    // from a mirror world reached the screen between 0.05 and 0.41, with half the photo's saturation -- the exposure
+    // lifts the median, Present.frag's tone-down (written in June, when the exposure did nothing) takes it down again,
+    // and what a photo has of light and dark averages out in its many copies.  The contrast is the exponent that puts
+    // the 98th percentile at 0.85 on the screen with the median at 0.24, no weaker than the tone-down's own 1.25 and no
+    // stronger than 2.4; a picture whose highlights lie 1.5 stops or more above its median, or whose median is black,
+    // keeps exactly what it had.  From the smoothed percentiles: no beat moves it.
+    float stops = log2( max( s98, 1e-3 ) / max( s50, 1e-3 ) );
+    float gamma = clamp( log2( 0.85 / 0.24 ) / max( stops, 0.05 ), 1.25, 2.4 );
+    float gate = smoothstep( 0.04, 0.14, s50 ) * contrastP;
+    float share = gate * ( gamma - 1.25 ) / 1.15;
+    float shown = 0.733 * pow( max( s50, 1e-3 ), 1.25 ) * clamp( want, 0.72, 1.8 ); // where the tone-down puts the
+                                                                                    // median
+    float lift = pow( mix( 1.0, clamp( 0.24 / shown, 1.0, 1.6 ), share ), 0.8 );
+    // The colours' spread about their mean, against the light's: the median of the catalogue is 0.15.  A grey picture
+    // (0.01) stays grey.
+    vec2  mean = vec2( sums[1], sums[2] ) / max( float( sums[0] ), 1.0 );
+    float yy = max( float( sums[3] ), 1.0 );
+    float spread = sqrt( max( ( float( sums[4] ) - 2.0 * dot( mean, vec2( sums[5], sums[6] ) ) ) / yy
+                                  + dot( mean, mean ),
+                              0.0 ) );
+    float colours = 1.0
+                    + 0.7 * share * clamp( ( 0.30 - spread ) / 0.2, 0.0, 1.0 )
+                          * clamp( ( spread - 0.012 ) / 0.03, 0.0, 1.0 );
+    float way = fadeGlide > 0.0 ? fadeGlide : follow;
+    look[0] = mix( look[0], gate * ( gamma - 1.25 ) / 1.25, way );
+    look[2] = mix( look[2], lift, way );
+    look[3] = mix( look[3], colours, way );
 }

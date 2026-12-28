@@ -31,7 +31,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -92,7 +93,7 @@ void finish( vec3 col )
 void main()
 {
     vec2  p = screenP();
-    float N = 3.0 + 4.0 * clamp( cellsP, 0.0, 1.0 );
+    float N = 1.6 + 2.0 * clamp( cellsP, 0.0, 1.0 );
     vec2  q = p * N;
     vec2  cell = floor( q );
     vec2  f = fract( q ) - 0.5;

@@ -11,7 +11,7 @@
  *   audioAdvance    -> the re-stitching (integrated, jump-free)
  *   audioSpread     -> how many lines stand turned (a bias on their slow waves)
  *   audioKick       -> the thread brightens (light)
- *   audioMode       -> white on indigo in minor, red on cream in major (blend)
+ *   audioMode       -> white on indigo in minor, warm cream on madder red in major (blend)
  *   audioRoughness  -> the stitches get uneven
  *   audioSwell      -> the photo tint (slow)
  *
@@ -46,7 +46,7 @@ void main()
     float hOn = mix(hOnA, 1.0 - hOnA, hBit);
     float vOnA = mod(gi.y, 2.0) < 0.5 ? 1.0 : 0.0;
     float vOn = mix(vOnA, 1.0 - vOnA, vBit);
-    float w = (0.05 + 0.06 * clamp(stitchP, 0.0, 1.0)) * (1.0 + rough * 0.4 * (valueNoise2(g * 3.0) - 0.5));
+    float w = (0.08 + 0.07 * clamp(stitchP, 0.0, 1.0)) * (1.0 + rough * 0.4 * (valueNoise2(g * 3.0) - 0.5));
     float px = fwidth(g.x) * 1.2;
     // Stitch = a dash with rounded ends along the edge, leaving a small gap at the grid points.
     float hd = abs(g.y - hRow);
@@ -58,10 +58,12 @@ void main()
     float thread = max(hSt, vSt);
     vec2 uv = p * 0.5 + 0.5;
     vec3 ph = imgLod(uv, 2.5);
-    vec3 cloth = mix(vec3(0.07, 0.1, 0.25), vec3(0.93, 0.89, 0.8), mode);
+    // Light thread on a deep cloth in both modes: halfway between dark blue and cream, thread and cloth were one tone.
+    vec3 cloth = mix(vec3(0.10, 0.15, 0.34), vec3(0.44, 0.15, 0.12), mode);
+    cloth = groundOf(p, cloth, 0.6);
     vec3 tone = mix(cloth, cloth * (0.7 + 0.6 * ph), (0.2 + 0.4 * swell) * clamp(photoP + 0.2, 0.0, 1.2));
     tone *= 0.95 + 0.05 * valueNoise2(g * 12.0);                      // cloth weave
-    vec3 threadC = mix(vec3(0.95, 0.95, 0.92), vec3(0.75, 0.1, 0.1), mode);
+    vec3 threadC = mix(vec3(0.95, 0.95, 0.92), vec3(1.0, 0.86, 0.62), mode);
     threadC = mix(threadC, glowColour(ph, p, hueP * 0.159), 0.1);
     vec3 col = mix(tone, threadC * (1.0 + 0.4 * kick), thread);
     finish(col);

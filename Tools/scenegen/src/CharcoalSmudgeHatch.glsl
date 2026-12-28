@@ -36,6 +36,7 @@ void main()
     float lift = smoothstep(0.78, 0.95, l);
     ink *= 1.0 - lift * 0.8;
     vec3 paper = vec3(0.93, 0.9, 0.84) * (0.93 + 0.1 * tooth);
+    paper = groundOf(p, paper, 0.9);
     vec3 charcoal = vec3(0.06, 0.06, 0.07) + 0.12 * c;
     finish(mix(paper, charcoal, ink));
 }

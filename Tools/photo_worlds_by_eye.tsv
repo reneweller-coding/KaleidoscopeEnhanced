@@ -1,0 +1,397 @@
+# Scenes that get one of the photo's worlds although the measurement (Tools/scene_look.py) does not see the photo in
+# them: it stands behind something, in tiles, in a frame or in other colours, and is still plainly a photo.  Picked by
+# eye from their pictures; Tools/scene_look.py --tables takes them over into Engine/photo_worlds.tsv.
+# scene (-scene: it keeps the photo), then only where the films say nothing: how many of the photo's heights the
+# screen shows, 1: stretched over the frame
+AfterimageField
+AizawaAttractorSphereVortex
+AmmoniteSutureFractal
+AntipodalDiskPhoto
+AtlasLab
+BandLab
+BarberPoleAperture
+BeatBarPhraseGrid
+BioluminescentDeepSeaCombJelly
+BookPagesTunnel
+BraidedPhotoBands
+BranchLab
+BrightnessCartogram
+Bubble
+ByobuScreenCorridor
+CapillaryGravityCrossover
+ChaoticScatteringFractal
+ChiralSectorWheel
+ChirpGratingPhoto
+ChromaVectorField
+CircleMapDevilStairs
+CirclePackingBloom
+CirclePatternFlow
+CircleSquaringCollage
+ConchoidalRipples
+ConeDeficitSeams
+ConformalLogPolarDive
+ContourDynamicsPatches
+ConvexMirrorMeadow
+CornerCubeTunnel
+CostaSurfaceTunnel
+CoulombExplosionBloom
+CrossStitchSwell
+CrystalGrowth
+CrystalMirrorGrid
+DefectLab
+DissonanceRoughnessTerrain
+DoubleMirrorWave
+DoyleSpiralTexture
+EinsteinHatTiling
+ElasticPlateModesPhoto
+ElasticTurbulenceRibbons
+EngravingLab
+ExposureLab
+FareyIdealTriangles
+FibonacciRectangleMosaic
+FibonacciSpiralGridWarp
+FiddleheadUnfurlSpirals
+FireWhirlTornado
+FlatTorusUnfold
+FlexuralIceSheetWaves
+FlipbookPageCascade
+FlowPaintLab
+FluidInkMarble
+FoamCoarsening
+FoldLab
+ForestFireCriticality
+FractalShoreCells
+FrottageRubbingRelief
+GirihStrapwork
+GlassLab
+GlasshouseIronRibs
+GradientPushPullPhoto
+GradientRefractionDuet
+GrammarLab
+GranularOscillons
+GravityLensingZoom
+HeatHazeOverFlames
+HemiolaRotors
+HermannGridPhoto
+HerringboneWrinkles
+HexagonDissectionRotor
+IceCrack
+ImageQuiltingSeamDrift
+JpegGenerationLoss
+KPZGrowthFronts
+KaleidoBubbleSwarm
+KilimStepEdges
+KirigamiExpansion
+KirlianAura
+KleinBottleHyperLoopDive
+KleinQuarticHyperbolicCurve
+KleinianLimitSetAbyss
+KlimtGoldMosaic
+KumikoLatticeShoji
+LagrangeTadpoleFlow
+LedDiffuserBloom
+LimpetShellGrowthLines
+LittlePlanetStereographicSpin
+LorenzAttractorHyperLoom
+LumaStrataFlight
+LyapunovSpaceBioLoom
+MantisShrimpPolarisationBands
+MelodyConstellation
+MemoryLab
+MercuryPuddleMirror
+MetamaterialCloakingHorizon
+MeterLab
+MicrolensingCausticSweep
+MicroscopeLab
+MigmatiteSwirlBands
+MirrorBilliardLab
+MirrorDrumFacets
+MirrorLabyrinthPanels
+MoireMagnifierArrays
+MorseDashScreen
+MovementInSquaresWave
+MutoscopeCardRiffle
+MuybridgeGridSequence
+MycorrhizalHyphaeExchange
+NilTwistCarpet
+NoirSilverFlow
+OnsetCrystalSeeds
+OuchiFloat
+PanTrackStreak
+PantographCopyField
+PaperStripBasketWeave
+ParallaxOcclusionDive
+PartitionLab
+PenTileDiamondLattice
+PenroseProcessErgosphereExtraction
+PerceptionLab
+PerforatedPlateLight
+PhaseLab
+PhasingRings
+PhenakistoscopeDiscFan
+PhotoFourierPhaseSwap
+PhotoWovenThreads
+PhytoplanktonSpirals
+PinchPointNet
+PixelSortCascade
+PlanetaryGearMosaic
+PolarizerStackRoom
+PolyominoFlow
+ProjectionMappedFacade
+PuddleNeonReflections
+PythagoreanCommaSpiral
+RecursiveRectSubdivision
+RetrogradePalindromeMirror
+ReuleauxRotorRows
+ReversibleStokesUnmix
+RiemannSphereInfinityFlight
+RileyFallVerticals
+RollingShutterPropeller
+RonchiRingMoire
+Rorschach
+RosslerAttractorHyperRibbon
+RotatingPolygonVortex
+RotoreliefIllusion
+SL2RFlowField
+SaffmanTaylorFingers
+SchellingSegregationPhoto
+SchenkerNestedSlurArcs
+ScissorLatticeBloom
+SecantBasinsPhoto
+SectionMemoryHalls
+SeismicWavefronts
+SeparationLab
+SeptarianVeinNetwork
+SequenceLab
+ShapeLadderHalftone
+ShutterWavePhase
+SierpinskiCarpetBreathe
+SkeletonOffsetBands
+SliceShuffleGlide
+Snowfall
+SoapFilmTileDrift
+SolShearSheet
+SolarCoronaProminence
+SolenoidWindingRings
+SolidTextureSliceFlight
+SongFormRings
+SparseConvolutionFoamField
+SpectrumStalactiteCave
+SpiralStairWell
+StageRigMovingHeads
+StarStreakTunnel
+StepSequencerGrid
+SteppingBarsPhoto
+StripLab
+StromatoliteDomes
+SuperbloomOpening
+SuperheatedCoronalLoop
+TSquareGrowthTiles
+TakagiBlancmangeWarp
+TelescopeMirrorSegments
+TextureBombingSprites
+TextureCausticCeiling
+TextureCoilSpring
+TextureCrystalCluster
+TextureElectroluminescent
+TextureFlowerThroat
+TextureForkingTunnel
+TextureFriezeBands
+TextureGemCut
+TextureGlassCubeSwarm
+TextureGlowVines
+TextureGoboBeams
+TextureHologramLayers
+TextureLaserGrid
+TextureLaserScan
+TextureLatticeTunnel
+TextureLavaCracks
+TextureMirrorSeamsWander
+TextureNeonTrace
+TextureOilSlickSheen
+TexturePaperLampCluster
+TextureRippleInterference
+TextureStarsFromLight
+TextureUVBlacklight
+TextureWaterSurfaceLookUp
+ThomasAttractorCosmicLabyrinth
+ThreeGratingTriples
+TimeChainLab
+TornPaperDeckleEdges
+TwinPhotoLab
+TwistLab
+TwistedDiskStack
+VegaBulgeGrid
+ViewMasterReelCarousel
+ViolinBowStickSlip
+VortexMergerCascade
+WalkingDropletPilotWaves
+WangTileStochasticFloor
+WaveBlockingOpposingCurrent
+WaveguideBundleFaces
+WireworldCircuitry
+XylemVesselSpirals
+# (a third number 2: the world stands in the second photo's place only; what this lab bends or mirrors is the photo)
+ChainLab2D	0.80	1	2
+# kaleidoscopes in which the measurement finds a piece of the photo: they keep it
+-IrrationalAngleKaleido
+-MessiaenModeKaleidoscope
+-SandpileIdentityMandala
+# the 3D scenes with the photo as a picture or a backdrop
+BillboardCity	1.00	1
+BorromeanRingsOrbit	1.00	0
+DandelionClock	1.00	0
+ExplodedViewDiagram	1.00	0
+FadeOutDissolution	1.00	0
+GalleryHall	1.00	1
+GlassNaveFlight	1.00	0
+MeshKaleidoscope	1.00	0
+MeshSandSculpture	1.00	0
+MosaicWave	1.00	1
+NeuralConnectomeGlow	1.00	0
+PhotoCarousel	1.00	1
+PhotoShatter	1.00	0
+PhotoTunnel	1.00	0
+ProteinFoldingChain	1.00	0
+ShipShadowPlay	1.00	0
+SilkPhoto	1.00	1
+SmokeRingChorus	1.00	0
+SoapFilmMembrane	1.00	0
+StarlingMurmuration	1.00	0
+TensegrityFloat	1.00	0
+VoxelizedModel	1.00	0
+# drawn on the photo's picture (groundOf()), not on a paper of one colour
+BoogieWoogieGrid	0.62	0
+CharcoalSmudgeHatch	0.62	0
+CoffeeRingStains	0.62	0
+ContinuousLineScribbleDensity	0.62	0
+DotMatrixPrinterPass	0.62	0
+EInkParticleDrift	0.62	0
+FingerprintRidgesFromPhoto	0.62	0
+FossilRippleMarks	0.62	0
+HitomezashiStitch	0.62	0
+InkDropsFalling	0.62	0
+JacquardPunchcardLoop	0.62	0
+KandinskyField	0.62	0
+MitchellStrokes	0.62	0
+PastelDustBloom	0.62	0
+PointillistDots	0.62	0
+PollockDripField	0.62	0
+SpiralHalftoneLine	0.62	0
+SubstrateCracks	0.62	0
+SyrupCurtain	0.62	0
+TextureChromatographyRings	0.62	0
+TextureIronFilings	0.62	0
+TextureNacreSheen	0.62	0
+TextureRiverDelta	0.62	0
+TwomblyScribble	0.62	0
+WatercolorWetInWet	0.62	0
+WoodblockBokashi	0.62	0
+XerographyTonerCascade	0.62	0
+YardangWindRidges	0.62	0
+# they repeat or minify their picture so often that it averaged out to crumble: a magnified piece, large forms
+AzulejoPanelDrift	2.00	0
+BioCellularInfiniteZoom	2.00	0
+BrazilNutConvectionRolls	2.00	0
+BreathingFractalZoom	2.00	0
+ChainBillowPenrose	2.00	0
+ChainCurlAmmann	2.00	0
+ChainSpiralKaleido	2.00	0
+ChainTunnelHex	2.00	0
+ChromaLumaSlip	2.03	0
+CoherentSpeckleBloom	1.82	0
+ConcreteFormworkPoreTexture	2.20	0
+CrystalGrowthCrossfade	2.03	0	1
+CuticleWaxCrystalPlates	2.20	0
+CyclicTrafficJamDiagonals	2.00	0
+DispersivePrismField	1.82	0
+DivisorFunctionCarpet	2.03	0
+DoublingMapBinaryShift	2.00	0
+EuclidAlgorithmSquares	2.20	0
+FeatherBarbuleComb	2.20	0
+FiberOrientationPhoto	2.03	0
+FilmGrainClumps	2.03	0
+FlockingPhaseTransition	2.00	0
+FraserSpiralPhoto	2.03	0
+GuillocheEngraving	2.20	1
+HeightfieldDuet	2.03	0	1
+HolographicReconstruction	2.00	0
+InverseCausticPlate	2.03	0
+LifeRuleMorph	1.30	0
+LumaFrequencyBeat	2.03	0	1
+LumaMaskInterleave	2.03	0	1
+MalachiteBandedWaves	2.20	0
+NadirReliefFlight	1.30	0
+NewtonRelaxedBloom	1.82	0
+PhaserAllpassSwirl	2.20	0
+PhotoSandpileSlides	2.03	0
+PinwheelRotationFold	2.00	0
+PngFilterScanlines	2.20	0
+PoissonGradientRemix	1.30	0	1
+ProgressiveLensZones	2.03	0
+PulsarRidgelineStack	2.00	0
+RawSilkSlubShimmer	2.20	0
+RayleighTaylorBlend	2.03	0
+SPHVortexDance	2.00	0
+SandpaperGritShimmer	2.20	0
+SaturationDepthSlide	2.03	0
+ShatterField	2.00	0
+SilkSpinningLoom	1.30	0
+StroboscopicCopies	2.03	0
+TexturePinwheelTiling	2.00	0
+TextureTumblingBlocks	2.00	0
+TrilobiteEyeLattice	2.00	0
+VortexWindowDuet	2.03	0	1
+VoterBoundaryFronts	1.56	0
+WallpaperGroupMorph	2.00	0
+WaveFrontFolding	1.82	0
+WaveletNoiseBandCascade	2.20	0
+ZoomingGridOfSelves	2.03	0
+LinocutGougeFlow	1.60	0
+TextureLiquidGold	2.20	1
+StippleVoronoiRelax	1.82	0
+Starfield	1.56	0
+SquaredSquareCollage	1.82	0
+SpiderwebTessellation	1.30	0
+ShearingMosaic	1.30	0
+ShearBandLocalisationFronts	2.20	0
+SelfMapLab	1.30	0	1
+RotatedQuadNest	2.20	0
+RockPaperScissorsSpirals	1.56	0
+PhaseMusicRows	2.03	0
+PeppersGhostLayers	1.30	0	1
+PatchMatchNearestFieldMorph	1.30	0
+MirrorTileAnamorphosis	1.82	0
+McMullenCantorRings	2.20	0
+MakyohMagicMirror	1.82	0
+MagneticPendulumBasins	2.03	0
+MachBandRamps	2.03	0
+LumaTerraceDrift	2.03	0
+LogSpiralCellCarpet	1.82	0
+LayerCutLab	1.30	0
+KroneckerGoldenStripes	1.30	0
+HalleyBasinsPhoto	2.20	0
+GrinPhotoMirage	2.03	0
+GlassGyroidRefraction	1.30	0
+DinRectangleBisection	1.30	0
+DiffractionLab	2.20	0
+DifferenceGlowDuet	2.20	0	1
+ConformalPowerMapSheets	1.30	0
+CnoidalWaveLattice	2.03	0
+ChairTilingZoom	1.30	0
+BrokenMirrorKaleido	2.03	0
+# drawn from the photo's picture since 28.12.2026, not from one tone of it
+ActiveBrownianClusters	1.00	0
+AutostereogramDepthDrift	0.80	0
+DBDFilamentPatterns	1.00	0
+DenimTwillDiagonalFade	0.62	0
+FerroSpikes	1.00	1
+GranularGasCooling	1.00	0
+PoissonDiskGrowingStipple	0.85	0
+ReactionDiffusionMandala	1.80	0
+StripePhoto	0.80	0
+TextureMicroscopeSlide	0.62	0
+TimeCrystalLattice	1.00	1
+TurrellGanzfeld	0.62	0
+UlamPrimeSpiral	1.00	1
+VortexLatticeParticles	1.00	0

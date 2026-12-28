@@ -119,8 +119,9 @@ void main()
     float tilt_angle_x = cos( wave_dist * 3.0 - t * 2.5 ) * 0.6 * tlt;
     float tilt_angle_y = sin( wave_dist * 3.0 - t * 2.5 ) * 0.6 * tlt;
 
-    // 180° snap flip on kick
-    float snap_flip = smoothstep( 0.7, 1.0, sin( wave_dist * 2.0 - time * 6.0 ) ) * 3.14159 * audioKick;
+    // A slow flip that runs outwards ring by ring
+    float snap_flip = smoothstep( -0.6, 1.0, sin( wave_dist * 2.0 - time * 0.8 ) )
+                      * ( 0.6 + 1.2 * audioBassSlow ); // (on the kick until 28.12.2026)
     tilt_angle_x += snap_flip;
 
     // Quad facet vertices

@@ -138,6 +138,26 @@ float hash21( vec2 p )
     return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
 }
 
+/**  The photo's picture with its light and shade drawn apart and its colours further from grey (the generated scenes'
+ * richOf()), about 1 on the mean.
+ *
+ * @param uv   The coordinate, 0..1. (in)
+ * @param lod  The mip level: 0 full detail, ~4 broad fields. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    uv = 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
+    vec3  c = mix( textureLod( tex1, uv, lod ).rgb, textureLod( tex0, uv, lod ).rgb, interpolation );
+    vec3  m = mix( textureLod( tex1, vec2( 0.5 ), 9.0 ).rgb, textureLod( tex0, vec2( 0.5 ), 9.0 ).rgb, interpolation );
+    vec3  w = vec3( 0.299, 0.587, 0.114 );
+    float l = max( dot( c, w ), 0.004 ), x = log2( l / max( dot( m, w ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( dot( c, w ) ), c, 1.4 ), 0.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -151,7 +171,7 @@ void main()
     // continuous zoom out reads as endless.  Cell size shrinks from 1/16
     // toward 1/100 over a long period, then eases back (a slow breath).
     float z = 0.5 + 0.5 * sin( sceneAdvance * rate + sceneTime * 0.01 );
-    float cells = mix( 18.0, 90.0, z ) * ( 0.85 + 0.3 * clamp( sizeP, 0.0, 1.0 ) );
+    float cells = mix( 12.0, 40.0, z ) * ( 0.85 + 0.3 * clamp( sizeP, 0.0, 1.0 ) );
     vec2  g = p * cells;
     vec2  cell = floor( g + 0.5 );
     vec2  f = g - cell; // -0.5..0.5 within the cell
@@ -160,7 +180,7 @@ void main()
     float k = max( abs( cell.x ), abs( cell.y ) );
 
     // Paper: the photo faint, warm.
-    vec3 col = img( gl_FragCoord.xy / resolution ) * imgPalette( hue * 0.159 + 0.1 ) * 0.25 + vec3( 0.05, 0.045, 0.04 );
+    vec3 col = richOf( gl_FragCoord.xy / resolution, 2.5 ) * 0.22;
     // The diagonals glow with the bass (where the primes line up).
     float diag = min( abs( abs( cell.x ) - abs( cell.y ) ), 1.0 );
     float diag_glow = ( 1.0 - diag ) * ( 0.08 + 0.25 * clamp( audioBass, 0.0, 1.0 ) );
@@ -170,7 +190,8 @@ void main()
     {
         int   cls = int( mod( n, 12.0 ) );
         float e = clamp( audioChroma[cls] * 1.5, 0.0, 1.0 );
-        vec3  pc = imgPalette( hue * 0.159 + float( cls ) / 12.0 ) * 1.6 + 0.2;
+        vec3  pc = mix( imgPalette( hue * 0.159 + float( cls ) / 12.0 ) * 1.6 + 0.2,
+                        richOf( cell / cells * vec2( 1.0 / aspect, 1.0 ) + 0.5, 1.5 ) * 1.2, 0.6 );
         float r = 0.32 + 0.1 * e;
         float d = length( f );
         float dot_ = smoothstep( r, r * 0.6, d );

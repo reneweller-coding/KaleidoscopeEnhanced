@@ -36,7 +36,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -165,6 +166,24 @@ float satOf( vec3 c )
     float mx = max( c.r, max( c.g, c.b ) );
     return ( mx - min( c.r, min( c.g, c.b ) ) ) / max( mx, 1e-3 );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -260,20 +279,6 @@ vec3 famLight( float h, float t, float w )
     return mix( famCol( h, t ), vec3( 1.0, 0.93, 0.82 ), clamp( w, 0.0, 1.0 ) );
 }
 
-/**  The photo's colour calmed toward the colour family.
- *
- * @param photo  The photo's colour. (in)
- * @param fh     The family's hue. (in)
- *
- * @return
- *   The colour.
- **/
-vec3 tone( vec3 photo, float fh )
-{
-    float l = luma( photo );
-    return mix( photo * 1.1, famCol( fh, 0.15 + 0.7 * l ) * ( 0.25 + 1.2 * l ), 0.45 );
-}
-
 /**  The gold's height at a photo place: how much brighter than its surroundings.
  *
  * @param uv  The photo place. (in)
@@ -283,8 +288,8 @@ vec3 tone( vec3 photo, float fh )
  **/
 float veinH( vec2 uv )
 {
-    float ridge = 1.0 - abs( 2.0 * fbm( uv * 5.0 ) - 1.0 ); // a vein network of its own, for soft photos
-    return ( luma( imgLod( uv, 1.5 ) ) - luma( imgLod( uv, 4.0 ) ) ) * 3.0 + 0.25 * pow( ridge, 6.0 );
+    float ridge = 1.0 - abs( 2.0 * fbm( uv * 2.2 ) - 1.0 ); // a vein network of its own, for soft photos
+    return ( luma( imgLod( uv, 3.0 ) ) - luma( imgLod( uv, 5.5 ) ) ) * 3.0 + 0.25 * pow( ridge, 6.0 );
 }
 
 /** Entry point of this shader stage (the file description says what it draws). */
@@ -319,7 +324,7 @@ void main()
     vec3  L = normalize( vec3( cos( la ), sin( la ), 0.7 ) );
     float spec = pow( max( dot( reflect( -L, N ), vec3( 0.0, 0.0, 1.0 ) ), 0.0 ), 30.0 );
     vec3  metal = famLight( fh, 0.8, 0.45 ) * vec3( 1.0, 0.85, 0.55 );
-    vec3  photo = tone( imgLod( uv, 1.5 ), fh ) * 0.3;
+    vec3  photo = richOf( uv, 0.8 ) * 0.55;
     vec3  gold_c = metal * ( 0.35 + 0.65 * max( dot( N, L ), 0.0 ) )
                    + vec3( 1.0, 0.95, 0.85 ) * spec * ( 0.5 + 1.0 * clamp( audioSwell, 0.0, 1.0 ) );
     vec3  col = mix( photo, gold_c, gold );

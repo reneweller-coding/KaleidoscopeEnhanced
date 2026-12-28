@@ -19,7 +19,7 @@
  * @return
  *   The photo's colour.
  **/
-vec3 phAt(vec2 c, float lod) { return imgLod((c - 0.5 * stateRes) / stateRes.y * 0.8 + 0.5, lod); }
+vec3 phAt(vec2 c, float lod) { return richOf((c - 0.5 * stateRes) / stateRes.y * 0.8 + 0.5, lod); }
 /**  Whether the car at a cell may move this step: a number 0..1 per cell and step, the same wherever it is asked
  * (the car's own cell and the cell it would move into ask for the same car).
  *
@@ -72,7 +72,7 @@ void main()
 {
     if (statePass == 1) { fragColor = stateStep(); return; }
     vec2 p = screenP();
-    float zoom = 1.0 - 0.45 * clamp(scaleP, 0.0, 1.0);
+    float zoom = 0.5 - 0.2 * clamp(scaleP, 0.0, 1.0);
     vec2 cc = stView(p, zoom);
     // the cell as the step before and as now, blended by the step under way: the cars hop a cell 30 times a second,
     // and the newest step alone made the picture step (the jump screening of 02.12.2026)
@@ -81,11 +81,11 @@ void main()
     vec3 col = vec3(0.0);
     for (int k = 0; k < 2; ++k) {
         vec4 s = k == 0 ? texelFetch(texStatePrev, ic, 0) : texelFetch(texState, ic, 0);
-        vec3 car = phAt(s.gb + 6.0 * vec2(sin(0.02 * audioAdvance), cos(0.017 * audioAdvance)), 1.5);
+        vec3 car = phAt(s.gb + 6.0 * vec2(sin(0.02 * audioAdvance), cos(0.017 * audioAdvance)), 3.0);
         car = mix(vec3(luma(car)), car, 1.3);
-        vec3 c = ph * 0.14;
-        if (abs(s.r - 1.0) < 0.5) c = car * vec3(1.35, 0.85, 0.7);
-        else if (abs(s.r - 2.0) < 0.5) c = car * vec3(0.75, 0.95, 1.4);
+        vec3 c = ph * 0.6;   // the picture under the traffic (almost black until 28.12.2026: the cars alone were noise)
+        if (abs(s.r - 1.0) < 0.5) c = mix(ph, car, 0.6) * vec3(1.5, 0.85, 0.6);
+        else if (abs(s.r - 2.0) < 0.5) c = mix(ph, car, 0.6) * vec3(0.6, 0.95, 1.5);
         col += c * (k == 0 ? 1.0 - clamp(stateFrac, 0.0, 1.0) : clamp(stateFrac, 0.0, 1.0));
     }
     finish(col * 1.1);

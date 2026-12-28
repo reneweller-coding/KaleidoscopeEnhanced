@@ -37,9 +37,10 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
@@ -174,6 +175,24 @@ vec3 glowColour( vec3 photo, vec2 q, float hue0 )
     own = own * own * own;
     return mix( field, own, smoothstep( 0.12, 0.35, satOf( photo ) ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -207,20 +226,22 @@ void main()
     float ang = 0.3 * sin( 0.01 * sceneTime ) + 0.2 * audioPhase;
     vec2  d = vec2( cos( ang ), sin( ang ) );
     vec2  nrm = vec2( -d.y, d.x );
-    float N = 30.0 + 40.0 * clamp( stripeP, 0.0, 1.0 );
+    float N = 14.0 + 18.0 * clamp( stripeP, 0.0, 1.0 );
     // Displacement: the photo's brightness lifts the stripes (perpendicular to them).
-    float lum = luma( imgLod( uv, 4.0 ) ) * 0.8 + 0.2 * luma( imgLod( uv, 2.5 ) );
-    float depth = ( 0.04 + 0.08 * clamp( audioSpread, 0.0, 1.0 ) );
+    float lum = luma( richOf( uv, 4.0 ) ) * 0.8 + 0.2 * luma( richOf( uv, 2.5 ) );
+    float depth = ( 0.10 + 0.08 * clamp( audioSpread, 0.0, 1.0 ) );
     float T = 0.05 * sceneTime + 0.3 * audioAdvance;
     float x = ( dot( p, nrm ) + depth * lum ) * N - T * 10.0;
     float f = abs( fract( x ) - 0.5 ) * 2.0;
     float px = fwidth( x ) * 2.0 + 1e-4;
-    float w = 0.12 + 0.3 * clamp( widthP, 0.0, 1.0 );
+    float w = 0.2 + 0.25 * clamp( widthP, 0.0, 1.0 ) + 0.25 * clamp( lum, 0.0, 1.0 ); // wider where the picture is
+                                                                                      // bright
     float line = smoothstep( w + px, w - px, f );
     line = mix( line, w, smoothstep( 0.4, 0.9, px ) );
-    vec3 pc = imgLod( uv, 1.5 );
-    vec3 lc = mix( vec3( 1.0 ), glowColour( pc, p, hueP * 0.159 ), 0.15 + 0.7 * swell );
-    vec3 dark = lc * line * ( 0.8 + 0.5 * kick );
-    vec3 light = mix( vec3( 0.94, 0.92, 0.88 ), lc * 0.2, line );
+    // Stripes and ground both carry the picture (white stripes on black, black on paper, were nearly one colour).
+    vec3 pc = richOf( uv, 0.6 );
+    vec3 lc = mix( pc * 1.2, glowColour( pc, p, hueP * 0.159 ), 0.1 + 0.4 * swell );
+    vec3 dark = mix( pc * 0.12, lc * ( 0.9 + 0.4 * kick ), line );
+    vec3 light = mix( pc * 0.95 + 0.05, lc * 0.1, line );
     finish( mix( dark, light, mode ) );
 }

@@ -49,7 +49,7 @@ which makes drops, sections and phrases; silence runs on the solo times alone.  
            last hands over when the photo stands whole (reason "whole"), after 60 % of its visit at the earliest and 40 s
            after it at the latest, or is left by hand; five other scenes at least between two journeys; and in runs of
            6 hours or more a preset that can have them does, for no more of its visits to labs than the share it asks for
-           (labJourneys, absent 0.25), chance reckoned in: four standard deviations of so many throws
+           (labJourneys, absent 0: none), chance reckoned in: four standard deviations of so many throws
   fxfloor  the same for the overlay (combine) fades of a calm preset: a natural one at least timeSceneFadeMin, a
            musical trigger only after 20 s and as a natural change, never a cut
 
@@ -251,7 +251,10 @@ def check_voyages(entries, rows, bad):
                     bad["voyage"].append("%s: %s is out of order" % (at, f))
                     break
                 low = min(can)
-            turns = [i for i, f in enumerate(files) if any(s >= 2 for s in stage_of.get((f, ship), set()))]
+            # The leap, or without one the strange place itself -- also one that shows no ship of its own ("far:*"), which
+            # VoyagePlanner::setOut() goes to as well.
+            turns = [i for i, f in enumerate(files) if any(s >= 2 for s in stage_of.get((f, ship), set()))
+                     or stage_of.get((f, "*"), set()) & {STAGES.index("jump"), STAGES.index("far")}]
         if since is not None and since - 1 < 6:              # the row that brought this journey's first scene in
             bad["voyage"].append("%s: only %d scenes after the last journey" % (at, since - 1))
         last = [j["ship"] for j in journeys[-(between if chapter else 4):]]
@@ -324,10 +327,10 @@ def check_voyages(entries, rows, bad):
 
 def lab_journeys(preset_file):
     """How many of the visits to a lab the preset wants to become a journey, 0..1 (its attribute labJourneys)."""
-    return float(ET.parse(os.path.join(ROOT, "Presets", preset_file)).getroot().get("labJourneys", "0.25"))
+    return float(ET.parse(os.path.join(ROOT, "Presets", preset_file)).getroot().get("labJourneys", "0"))
 
 
-def check_labtrips(entries, scene_rows, trip_rows, hours, bad, share=0.25):
+def check_labtrips(entries, scene_rows, trip_rows, hours, bad, share=0.0):
     """The rule "labtrip" (see above); returns the journeys, each {start, files, rows}: rows are the scene changes that
     left its labs -- they have solos of their own.  share: how many of the visits to a lab may become a journey."""
     kind = {e["file"]: e["kind"] for e in entries if e["kind"] != "-"}
@@ -374,7 +377,7 @@ def check_labtrips(entries, scene_rows, trip_rows, hours, bad, share=0.25):
         visits = len(trips) + sum(1 for s in scene_rows if s["scene"] in labs and id(s) not in inside)
         # Every visit throws for itself: seventeen visits may well bring nine journeys, seventy may not bring thirty-five.
         most = share * visits + 4.0 * (share * (1.0 - share) * visits) ** 0.5
-        if not trips or len(trips) > most:
+        if (share > 0.0 and not trips) or len(trips) > most:
             bad["labtrip"].append("%d journeys among %d visits to labs, %.1f at most" % (len(trips), visits, most))
     return trips
 

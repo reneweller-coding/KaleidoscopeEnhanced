@@ -11,8 +11,7 @@
  *    audioAdvance   -> slow walk through the Chladni mode numbers (jump-free)
  *    audioBass      -> bounce height
  *    audioKick      -> grains jump off the plate and briefly stop settling
- *    audioZCR       -> grain scatter: hiss keeps the sand skittering, a held
- *                      tone lets it settle into razor-sharp nodal lines
+ *    audioSwell     -> grain scatter: the sand lies looser in loud music
  *    audioHarmChange-> a chord change re-tunes the plate; the sand is thrown
  *                      off the lines and has to settle all over again
  *
@@ -32,7 +31,6 @@ uniform float audioBass;       ///< Bass band level, 0..1.
 uniform float audioMid;        ///< Mid band level, 0..1.
 uniform float audioHigh;       ///< High band level, 0..1.
 uniform float audioSwell;      ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioZCR;        ///< signal noisiness -> grain scatter
 uniform float audioHarmChange; ///< spikes on chord / key changes
 uniform float audioBassSlow;   ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 uniform vec2  resolution;      ///< Size of the render target in pixels (point sprites scale with it).
@@ -74,8 +72,8 @@ void main()
     // The mode numbers GLIDE: a triangle wave over the music's advance, so the figure morphs from one mode into the
     // next and back without a wrap.  Until 17.10.2026 they were floor(mod(...)) of the mid and bass envelopes as
     // well -- the figure could jump several times a second, a strobe of whole patterns.
-    float m = 3.0 + 4.0 * abs( fract( audioAdvance * 0.5 / 8.0 ) * 2.0 - 1.0 );        // 3..7
-    float n = 2.0 + 3.0 * abs( fract( audioAdvance * 0.3 / 6.0 + 0.25 ) * 2.0 - 1.0 ); // 2..5
+    float m = 3.0 + 4.0 * abs( fract( audioAdvance * 0.2 / 8.0 ) * 2.0 - 1.0 );         // 3..7
+    float n = 2.0 + 3.0 * abs( fract( audioAdvance * 0.12 / 6.0 + 0.25 ) * 2.0 - 1.0 ); // 2..5
 
     float pi = 3.14159265;
     // Chladni vibration amplitude function
@@ -103,9 +101,9 @@ void main()
     // Broadband hiss keeps the sand skittering across the plate; a pure held
     // tone lets it collapse onto razor-sharp nodal lines.  The wobble rides
     // audioPhase (pre-integrated) so the scatter drifts instead of snapping.
-    float scatter = clamp( audioZCR, 0.0, 1.0 ) * 0.22 + retune * 0.10;
-    nodal_pos += vec2( sin( audioPhase * 3.0 + seed_x * 40.0 ),
-                       cos( audioPhase * 2.6 + seed_y * 40.0 ) )
+    float scatter = 0.03 + 0.05 * audioSwell + retune * 0.04; // (the raw hiss, times 0.22, shook every grain)
+    nodal_pos += vec2( sin( audioPhase * 1.0 + seed_x * 40.0 ),
+                       cos( audioPhase * 0.87 + seed_y * 40.0 ) )
                  * scatter;
     // (03.12.2026: the frame follows the slow swell, V7d)
 

@@ -13,18 +13,18 @@
 void main()
 {
     vec2 p = screenP();
-    float S = (0.03 + 0.03 * clamp(sizeP, 0.0, 1.0)) * (1.0 + 0.3 * clamp(audioSpread, 0.0, 1.0));
+    float S = (0.055 + 0.04 * clamp(sizeP, 0.0, 1.0)) * (1.0 + 0.3 * clamp(audioSpread, 0.0, 1.0));
     vec2 g = p / S;
     vec2 gi = floor(g);
     float grow = 0.35 + 0.6 * clamp(audioSwell, 0.0, 1.0) + 0.05 * sin(0.1 * sceneTime);
-    vec3 col = vec3(0.04);
+    vec3 col = richOf(p * 0.85 + 0.5, 3.5) * 0.22;
     float best = 1e3;
     for (int dy = -1; dy <= 1; ++dy)
         for (int dx = -1; dx <= 1; ++dx) {
             vec2 cj = gi + vec2(float(dx), float(dy));
             vec2 h = hash22(cj);
             vec2 pt = cj + 0.5 + 0.28 * (h - 0.5) * 2.0;
-            vec3 c = imgLod(pt * S * 0.85 + 0.5, 1.3);
+            vec3 c = richOf(pt * S * 0.85 + 0.5, 4.4);   // the mean over a grain: a finer level blinked with every detail that wandered under it
             float l = luma(c);
             float R = (0.2 + 0.32 * l) * grow;
             float d = length(g - pt) / R;

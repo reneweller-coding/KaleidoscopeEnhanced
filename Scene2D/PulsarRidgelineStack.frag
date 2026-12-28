@@ -80,6 +80,24 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -106,11 +124,11 @@ void main()
 {
     vec2  p = screenP();
     float asp = resolution.x / resolution.y;
-    float N = 40.0 + 40.0 * clamp( sizeP, 0.0, 1.0 );
-    float amp = 0.07 + 0.09 * clamp( audioSwell, 0.0, 1.0 );
+    float N = 20.0 + 20.0 * clamp( sizeP, 0.0, 1.0 );
+    float amp = 0.12 + 0.12 * clamp( audioSwell, 0.0, 1.0 );
     float xn = p.x / asp * 0.9 + 0.5;
     vec3  col = vec3( 0.02 );
-    float lw = 0.0025;
+    float lw = 0.0045;
     for ( int i = 0; i < 80; ++i )
     {
         float fi = float( i );
@@ -118,15 +136,15 @@ void main()
             break;
         float yb = 0.46 - 0.84 * fi / N;
         float ph = 0.05 * sin( 0.03 * audioAdvance * ( 0.5 + 0.1 * fi ) + 0.5 * fi + 0.04 * sceneTime );
-        vec3  c = imgLod( vec2( xn + ph, 0.15 + 0.7 * fi / N ), 2.0 );
-        float prof = pow( luma( c ), 1.5 );
+        vec3  c = richOf( vec2( xn + ph, 0.15 + 0.7 * fi / N ), 2.0 );
+        float prof = pow( min( luma( richOf( vec2( xn + ph, 0.3 + 0.4 * fi / N ), 4.6 ) ), 1.4 ), 1.5 );
         float H = yb + amp * prof;
         if ( p.y < H )
-            col = vec3( 0.015, 0.015, 0.02 );
+            col = c * 0.16;
         float d = abs( p.y - H );
         float ln = 1.0 - smoothstep( lw * 0.5, lw * 1.6, d );
         if ( ln > 0.0 )
-            col = mix( col, mix( vec3( 1.0 ), mix( vec3( luma( c ) ), c, 1.4 ), 0.5 ) * ( 0.7 + 0.7 * prof ), ln );
+            col = mix( col, mix( vec3( 1.0 ), mix( vec3( luma( c ) ), c, 1.4 ), 0.7 ) * ( 0.7 + 0.7 * prof ), ln );
     }
     finish( col * 1.1 );
 }

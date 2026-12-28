@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -111,7 +112,7 @@ void main()
     float z = sqrt( max( 1.0 - dot( d, d ) * vault * 0.9, 0.0 ) );
     vec2  sph = d / max( z, 0.25 );
     vec2  rt = rot2( 0.02 * audioAdvance + 0.02 * sceneTime ) * sph;
-    float S = ( 0.55 / ( 5.0 + 7.0 * clamp( sizeP, 0.0, 1.0 ) ) );
+    float S = ( 0.55 / ( 2.4 + 3.2 * clamp( sizeP, 0.0, 1.0 ) ) );
     vec2  q = rt / S * 0.5;
     vec2  r2 = vec2( 1.0, 1.7320508 );
     vec2  h = r2 * 0.5;
@@ -119,7 +120,7 @@ void main()
     vec2  b = mod( q - h, r2 ) - h;
     vec2  gv = dot( a, a ) < dot( b, b ) ? a : b;
     float hd = max( abs( gv.x ) * 0.8660254 + abs( gv.y ) * 0.5, abs( gv.y ) ) * 2.0;
-    vec2  uv = 0.5 - gv * 0.9 * vec2( 1.0, 1.0 );
+    vec2  uv = 0.5 - gv * 0.9 + 0.11 * ( q - gv ); // every lens sees its own piece
     vec3  c = imgLod( uv * 0.9 + 0.05, 0.8 );
     float inside = 1.0 - smoothstep( 0.97, 1.02, r / R * 1.0 * ( 0.9 + 0.1 * z ) );
     float lens = smoothstep( 1.0, 0.84, hd );

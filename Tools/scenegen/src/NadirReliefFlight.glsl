@@ -18,7 +18,7 @@
  * @return
  *   The height.
  **/
-float nadirH(vec2 xz, float amp) { return amp * luma(imgLod(xz * 0.4 + 0.5, 1.6)); }
+float nadirH(vec2 xz, float amp) { return amp * luma(imgLod(xz * 0.4 + 0.5, 3.6)); }
 void main()
 {
     vec2 p = screenP();
@@ -48,7 +48,7 @@ void main()
             vec3 sp = pos + L * (0.03 * float(j) * (1.0 + 0.15 * float(j)));
             if (sp.y < nadirH(sp.xz, amp)) { sh = 0.35; break; }
         }
-        vec3 c = imgLod(pos.xz * 0.4 + 0.5, 0.8);
+        vec3 c = richOf(pos.xz * 0.4 + 0.5, 0.8);
         col = c * (0.25 + 0.95 * lam) * sh * 1.2;
     }
     finish(col);

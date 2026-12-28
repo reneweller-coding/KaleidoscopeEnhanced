@@ -37,8 +37,8 @@ vec3 tone(vec3 photo, float fh)
  **/
 float veinH(vec2 uv)
 {
-    float ridge = 1.0 - abs(2.0 * fbm(uv * 5.0) - 1.0);                // a vein network of its own, for soft photos
-    return (luma(imgLod(uv, 1.5)) - luma(imgLod(uv, 4.0))) * 3.0 + 0.25 * pow(ridge, 6.0);
+    float ridge = 1.0 - abs(2.0 * fbm(uv * 2.2) - 1.0);                // a vein network of its own, for soft photos
+    return (luma(imgLod(uv, 3.0)) - luma(imgLod(uv, 5.5))) * 3.0 + 0.25 * pow(ridge, 6.0);
 }
 
 void main()
@@ -69,7 +69,7 @@ void main()
     vec3 L = normalize(vec3(cos(la), sin(la), 0.7));
     float spec = pow(max(dot(reflect(-L, N), vec3(0.0, 0.0, 1.0)), 0.0), 30.0);
     vec3 metal = famLight(fh, 0.8, 0.45) * vec3(1.0, 0.85, 0.55);
-    vec3 photo = tone(imgLod(uv, 1.5), fh) * 0.3;
+    vec3 photo = richOf(uv, 0.8) * 0.55;
     vec3 goldC = metal * (0.35 + 0.65 * max(dot(N, L), 0.0)) + vec3(1.0, 0.95, 0.85) * spec * (0.5 + 1.0 * clamp(audioSwell, 0.0, 1.0));
     vec3 col = mix(photo, goldC, gold);
     finish(col);

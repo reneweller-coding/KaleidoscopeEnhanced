@@ -37,9 +37,10 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
@@ -187,6 +188,39 @@ vec3 glowColour( vec3 photo, vec2 q, float hue0 )
     own = own * own * own;
     return mix( field, own, smoothstep( 0.12, 0.35, satOf( photo ) ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
+/**  What a pattern is drawn on: k = 0 the paper of one colour, 1 the paper's light on the photo's picture.
+ *
+ * @param p      The place, as screenP() gives it. (in)
+ * @param paper  The paper's colour. (in)
+ * @param k      How much of the picture it shows, 0..1. (in)
+ *
+ * @return
+ *   The ground's colour.
+ **/
+vec3 groundOf( vec2 p, vec3 paper, float k )
+{
+    vec3  g = mix( richOf( p * 0.62 + 0.5, 3.6 ), richOf( p * 0.62 + 0.5, 1.5 ), 0.25 );
+    float l = max( luma( g ), 0.004 );
+    return mix( paper, luma( paper ) * g / l * ( 0.35 + 0.85 * l / ( 0.3 + l ) ), k );
+}
 /**  Distance from a point to a line segment.
  *
  * @param p  The point. (in)
@@ -300,7 +334,8 @@ void main()
     float rough = clamp( audioRoughness, 0.0, 1.0 );
     vec2  uv = p * 0.5 + 0.5;
     vec3  board = mix( vec3( 0.24, 0.26, 0.27 ), vec3( 0.9, 0.87, 0.8 ), mode );
-    vec3  smudge = imgK( uv, 3.5 );
+    board = groundOf( p, board, 0.85 );
+    vec3 smudge = imgK( uv, 3.5 );
     board = mix( board, board * ( 0.7 + 0.6 * smudge ), 0.15 + 0.35 * swell );
     board *= 0.95 + 0.05 * fbm3( p * 20.0 );
     // Half-erased chalk ghosts of the kaleidoscoped photo on the board.

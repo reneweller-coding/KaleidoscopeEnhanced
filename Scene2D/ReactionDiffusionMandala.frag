@@ -133,6 +133,26 @@ float bSmooth( vec2 suv, vec2 px )
     return b / 6.0;
 }
 
+/**  The photo's picture with its light and shade drawn apart and its colours further from grey (the generated scenes'
+ * richOf()), about 1 on the mean.
+ *
+ * @param uv   The coordinate, 0..1. (in)
+ * @param lod  The mip level: 0 full detail, ~4 broad fields. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    uv = 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
+    vec3  c = mix( textureLod( tex1, uv, lod ).rgb, textureLod( tex0, uv, lod ).rgb, interpolation );
+    vec3  m = mix( textureLod( tex1, vec2( 0.5 ), 9.0 ).rgb, textureLod( tex0, vec2( 0.5 ), 9.0 ).rgb, interpolation );
+    vec3  w = vec3( 0.299, 0.587, 0.114 );
+    float l = max( dot( c, w ), 0.004 ), x = log2( l / max( dot( m, w ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( dot( c, w ) ), c, 1.4 ), 0.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -167,11 +187,14 @@ void main()
     // Colour from the picture's own palette arc, modulated by the field --
     // the simulation supplies WHERE, the photo supplies WHAT COLOUR (V8b/V8d:
     // no extra hue-rotation on top of imgPalette).
-    vec3 base_col = imgPalette( structure * 1.4 + 0.1 * sin( audioBarPhase * 6.28318 ) ) * 1.6;
-    vec3 inner_col = imgPalette( ib * 1.4 + 0.35 ) * 1.6;
+    // Since 28.12.2026 the photo folded by the same mirrors, not one tone of it: the field pushes the outer picture
+    // aside and lets the inner one through where the spots stand (the palette alone was one colour edge to edge).
+    float spots = smoothstep( 0.08, 0.30, ob ), inner_spots = smoothstep( 0.08, 0.30, ib );
+    vec3  base_col = richOf( ( ouv - 0.5 ) * 0.75 + 0.5 + 0.03 * structure, 0.6 );
+    vec3  inner_col = richOf( ( iuv - 0.5 ) * 0.45 + 0.35 - 0.03 * ib, 0.6 );
 
-    vec3 col = base_col * ( 0.55 + 1.3 * ob ) + inner_col * ( 0.4 + 0.9 * ib ) * 0.7;
-    col += edge * ( 0.5 + 0.6 * audioBeat + 0.35 * audioOnset ) * base_col;
+    vec3 col = mix( base_col * 0.9, inner_col * ( 0.75 + 0.45 * inner_spots ), 0.15 + 0.75 * spots );
+    col += edge * ( 0.25 + 0.2 * audioBeat + 0.15 * audioOnset ) * base_col;
 
     // Radial vignette so the fold reads as a mandala with a centre, not a
     // wallpaper tile filling the whole frame edge-to-edge.
@@ -183,9 +206,7 @@ void main()
 
     // Catalogue review: soft-knee exposure -- hot audio compresses instead
     // of clipping the whole frame to white.
-    vec3 cat_tone = ( clamp( col, 0.0, 1.0 ) ) * 0.75;
-    cat_tone /= 1.0 + 0.35 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
-    cat_tone = clamp( pow( max( cat_tone, 0.0 ), vec3( 2.0 ) ) * 1.30, 0.0, 1.0 ); // washed-out fix round 2: gamma
-                                                                                   // crush
+    vec3 cat_tone = max( col, 0.0 ) * 0.6;
+    cat_tone /= 1.0 + 0.6 * max( cat_tone.r, max( cat_tone.g, cat_tone.b ) );
     fragColor = vec4( cat_tone, 1.0 );
 }

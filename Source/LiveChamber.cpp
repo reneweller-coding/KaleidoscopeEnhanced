@@ -127,8 +127,9 @@ const LiveChamber::ViewS *LiveChamber::worldView( const char *frag )
     static const std::unordered_map<std::string, ViewS> Views = []
     {
         std::unordered_map<std::string, ViewS> v;
-        std::ifstream in( "../Engine/photo_worlds.tsv" ); // scene, heights shown, stretched, second photo
-        std::string                            line;
+        // scene, heights shown, stretched, second photo (2: a world only in its place)
+        std::ifstream in( "../Engine/photo_worlds.tsv" );
+        std::string   line;
         while ( std::getline( in, line ) )
         {
             const size_t tab = line.find( '\t' );
@@ -140,6 +141,7 @@ const LiveChamber::ViewS *LiveChamber::worldView( const char *frag )
             w.shown = std::clamp( w.shown, 0.2f, 3.f );
             w.stretched = stretched != 0;
             w.second = second != 0;
+            w.first = second != 2;
             v[line.substr( 0, tab )] = w;
         }
         return v;
@@ -236,7 +238,8 @@ void LiveChamber::rollWorlds( SlotS &s, const ViewS &view )
     s.world = true;
     s.view = view;
     s.two = view.second;
-    for ( int j = 0; j < ( s.two ? 2 : 1 ); ++j )
+    s.guest[0].drawn = false;
+    for ( int j = view.first ? 0 : 1; j < ( s.two ? 2 : 1 ); ++j )
     {
         GuestS &g = s.guest[j];
         if ( !g.own )
@@ -270,7 +273,7 @@ void LiveChamber::drawWorlds( SlotS &s, float time, float photos, const AudioFea
     glGetIntegerv( GL_VIEWPORT, view );
     const float up = 1.f / s.view.shown;
     const float wide = static_cast<float>( view[2] ) / static_cast<float>( std::max( view[3], 1 ) );
-    for ( int j = 0; j < ( s.two ? 2 : 1 ); ++j )
+    for ( int j = s.view.first ? 0 : 1; j < ( s.two ? 2 : 1 ); ++j )
     {
         GuestS &g = s.guest[j];
         if ( !g.own || !g.own->isCompiled() )
@@ -350,9 +353,11 @@ void LiveChamber::plan( const std::vector<EffectShader *> &tex, unsigned int act
         s.host = seen[k];
         s.out = false;
         s.pastCount = 0;
+        s.turn = -1;
         rollWorlds( s, *view );
+        const GuestS &g = s.guest[view->first ? 0 : 1];
         fprintf( stderr, "WORLD %s sees the photo's world %d (%.3f)\n", baseOf( tex[seen[k]]->fragmentName() ),
-                 static_cast<int>( s.guest[0].at[0] * WorldKinds ), s.guest[0].at[1] );
+                 static_cast<int>( g.at[0] * WorldKinds ), g.at[1] );
     }
     // Their shader is there before they are: a scene goes by from the plan to the first picture.
     for ( const SlotS &s : m_slot )
@@ -493,6 +498,10 @@ void LiveChamber::draw( const std::vector<EffectShader *> &tex, unsigned int act
     for ( SlotS &s : m_slot )
         if ( s.world && ( s.host == static_cast<int>( act ) || ( fading && s.host == static_cast<int>( next ) ) ) )
         {
+            const int turn = tex[static_cast<size_t>( s.host )]->pictureTurn();
+            if ( s.turn >= 0 && turn != s.turn ) // a lab whose worlds of the moment do not show it: another one
+                rollWorlds( s, s.view );
+            s.turn = turn;
             glActiveTexture( GL_TEXTURE2 );
             GLint had = 0;
             glGetIntegerv( GL_TEXTURE_BINDING_2D, &had );

@@ -148,6 +148,26 @@ vec3 glowSat( vec3 tint, float x, float cap )
     return tint / m * cap * ( 1.0 - exp( -max( x, 0.0 ) * m / cap ) );
 }
 
+/**  The photo's picture with its light and shade drawn apart and its colours further from grey (the generated scenes'
+ * richOf()), about 1 on the mean.
+ *
+ * @param uv   The coordinate, 0..1. (in)
+ * @param lod  The mip level: 0 full detail, ~4 broad fields. (in)
+ *
+ * @return
+ *   The colour.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    uv = 1.0 - abs( fract( uv * 0.5 ) * 2.0 - 1.0 );
+    vec3  c = mix( textureLod( tex1, uv, lod ).rgb, textureLod( tex0, uv, lod ).rgb, interpolation );
+    vec3  m = mix( textureLod( tex1, vec2( 0.5 ), 9.0 ).rgb, textureLod( tex0, vec2( 0.5 ), 9.0 ).rgb, interpolation );
+    vec3  w = vec3( 0.299, 0.587, 0.114 );
+    float l = max( dot( c, w ), 0.004 ), x = log2( l / max( dot( m, w ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( dot( c, w ) ), c, 1.4 ), 0.0 );
+}
+
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
@@ -207,10 +227,12 @@ void main()
 
         // Sample texture on cellular coordinate
         vec2 sample_uv = 1.0 - abs( fract( 0.5 * ( p_scale * 0.2 + cell_info.yz * 0.1 + 0.5 ) ) * 2.0 - 1.0 );
-        vec3 tex_col = img( sample_uv );
+        vec3 tex_col = 0.5 * richOf( sample_uv, 0.8 );
         vec3 pal_col = imgPalette( sf * 0.33 + d_memb * 0.3 );
 
-        vec3 scale_col = mix( tex_col, pal_col, 0.5 ) * exp_gain;
+        // Mostly the picture itself; the membranes glow in its colours (blue-white walls made the dive one violet).
+        vec3 scale_col = mix( tex_col, pal_col * exp_gain, 0.2 );
+        vec3 wall = mix( vec3( 1.2, 1.4, 1.8 ), tex_col * 3.0, 0.6 );
 
         // Add glowing membrane walls & nucleus. The tint constants exceed 1.0
         // per channel, so the TINTED vectors carry the caps -- bounding only
@@ -218,7 +240,7 @@ void main()
         // nucleus rides the same exposure gain as the base, since imgPalette()
         // is a photo sample too.
         float nucleus_glow = exp( -length( p_scale ) * 3.5 ) * ( 1.0 + 2.0 * audioKick );
-        scale_col += glowSat( vec3( 1.2, 1.4, 1.8 ), memb_glow * ( 0.8 + 1.5 * audioKick ), 0.85 );
+        scale_col += glowSat( wall, memb_glow * ( 0.8 + 1.5 * audioKick ), 0.85 );
         scale_col += min( imgPalette( 0.85 ) * exp_gain * nucleus_glow, vec3( 0.70 ) );
 
         col_acc += scale_col * w;

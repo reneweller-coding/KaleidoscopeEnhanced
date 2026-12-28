@@ -68,7 +68,11 @@ void main()
         // Blown away, the dust has gone by the phrase's end: at ( 1 - 0.6 blow ) 40 % of it still shone at the end
         // and vanished in one frame as the next phrase began (02.12.2026).
         float lit = exp(-pow(d / (0.16 * D), 2.0)) * near * max(settle, blow) * (1.0 - blow);
-        col += famLight(fh, 0.3 + 0.4 * hd, 0.4) * lit * 0.7;
+        col += famLight(fh, 0.3 + 0.4 * hd, 0.4) * lit * 1.2;
+        // The form's own faint shine, there whether the dust lies or not (until 28.12.2026 the frame was black from the
+        // blowing at a phrase's end until the next dust had settled).
+        float skin = (1.0 - m) * exp(-pow(formD(x, kA) / 0.03, 2.0)) + m * exp(-pow(formD(x, kB) / 0.03, 2.0));
+        col += famCol(fh + 0.12 * p.y, 0.6) * skin * 0.05;
         t += D * 0.7;
     }
     col += famCol(fh, 0.45) * 0.012;

@@ -155,7 +155,7 @@ void main()
 
     vec2 uv = ( gl_FragCoord.xy - 0.5 * resolution ) / resolution.y;
 
-    float drift = sceneTime * 0.5 + sceneAdvance * 2.0;
+    float drift = sceneTime * 0.3 + sceneAdvance * 0.5; // (0.5 and 2.0: the filaments raced by, 28.12.2026)
 
     vec3 ro = vec3( 0.0, 0.0, drift );
 
@@ -186,7 +186,7 @@ void main()
     vec3  p;
 
     // We render this as a thick volumetric shell
-    for ( int i = 0; i < 50; ++i )
+    for ( int i = 0; i < 76; ++i )
     {
         p = ro + rd * d;
 
@@ -203,9 +203,9 @@ void main()
             // Chaotic filaments inside the shell
             // Filaments are thin ridges of the turbulence, not a fill: a
             // ridged transform turns the smooth fbm into lace.
-            float detail = fbm( p * 0.5 * gp - vec3( sceneTime * 0.05 ) );
+            float detail = fbm( p * 0.85 * gp - vec3( sceneTime * 0.05 ) );
             float ridge = 1.0 - abs( detail * 2.0 - 1.0 );
-            float filament = pow( smoothstep( 0.55, 1.0, ridge ), 2.0 );
+            float filament = pow( smoothstep( 0.72, 0.99, ridge ), 2.0 );
 
             float density = shell * filament * gp;
 
@@ -213,12 +213,15 @@ void main()
             {
                 // Color gradient based on distance from center (cooler outside, hotter inside)
                 float temp = smoothstep( 12.0, 4.0, dist_to_center );
-                vec3  local_col = mix( gas_color1, gas_color2, temp );
+                // ... and by where the gas lies: whole regions of it shine teal, others red
+                float region = fbm( p * 0.22 + 7.0 );
+                vec3 local_col = mix( gas_color1, gas_color2, clamp( 0.4 * temp + 5.0 * ( region - 0.47 ), 0.0, 1.0 ) );
 
                 // Shockwaves propagating outward
                 // We use distance from center and time/audio to create rippling spheres
-                float shock = step( 0.95, fract( dist_to_center * 2.0 - sceneTime * 5.0 - audioPhase ) );
-                shock *= audioKick * 3.0 * sp;
+                float shock = pow(
+                    0.5 + 0.5 * cos( 6.2831853 * ( dist_to_center * 0.6 - sceneTime * 0.5 ) - audioPhase ), 6.0 );
+                shock *= ( 0.15 + audioKick ) * 0.8 * sp; // (hard edges at five a second until 28.12.2026)
 
                 local_col += core_color * shock;
 
@@ -229,7 +232,7 @@ void main()
                 // Glowing gas is emission, not a curtain: low alpha, so the
                 // shell has depth and the far side shows through.
                 local_col *= 2.2;
-                float alpha = density * 0.18;
+                float alpha = density * 0.16;
                 col += local_col * alpha * ( 1.0 - density_accum );
                 density_accum += alpha;
 
@@ -239,7 +242,7 @@ void main()
         }
 
         // Step size can be larger outside the shell
-        float step_size = max( 0.2, abs( dist_to_center - 8.0 ) * 0.1 );
+        float step_size = max( 0.13, abs( dist_to_center - 8.0 ) * 0.09 );
         d += step_size;
         if ( d > 40.0 )
             break;

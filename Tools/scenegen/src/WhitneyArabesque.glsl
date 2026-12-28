@@ -63,7 +63,7 @@ void main()
     float shape = clamp(shapeP, 0.0, 1.0);
     float glow = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);
     // two grids cross-faded in light as the harmony moves on (a changed grid would make every point jump)
-    float clock = 0.004 * sceneTime + 0.012 * audioAdvance;
+    float clock = 0.004 * sceneTime + 0.005 * audioAdvance;
     vec3 col = swarm(p, N, (1.0 + mod(hk, 3.0)) / 3.0, clock, shape, fh) * (1.0 - hm);
     if (hm > 0.001) col += swarm(p, N, (1.0 + mod(hk + 1.0, 3.0)) / 3.0, clock, shape, fh) * hm;
     col *= glow;

@@ -514,17 +514,14 @@ int labTurn( int s, int e, float sd, int n )
  * @param sd  The seed of the section. (in)
  *
  * @return
- *   0..1: below LabThrough through the whole photo, below LabTwo with both looks side by side for a while, else at
- *   once.
+ *   0..1: below LabTwo with both looks side by side for a while, else at once.
  **/
 float labHow( int e, float sd )
 {
     return hash21( vec2( float( e ) * 3.17 + sd, 17.3 ) );
 }
-/** The share of the changes that go through the whole photo. */
-const float LabThrough = 0.34;
-/** The share up to which the two looks stand side by side for a while. */
-const float LabTwo = 0.66;
+/** The share of the changes in which the two looks stand side by side for a while. */
+const float LabTwo = 0.5;
 
 /**  The lab in acts: which looks are in the picture at a place, into gLabK, gLabV (classes, variants), gLabW (their
  * weight at this place) and gLabAm (how far each has left the whole photo).
@@ -534,10 +531,10 @@ const float LabTwo = 0.66;
  * @param p     The place on the screen (screenP()). (in)
  *
  * An act is a look of its own -- all four slots are new -- and lasts about 26 seconds with music, 48 in silence.  The
- * next one never fades in all over the picture: it comes along an edge (labField()), in a third of the changes the edge
- * stops half way and the two looks share the picture for ten seconds, and in another third the look runs together into
- * the whole photo, and the next one breaks out of it.  A new section of the music brings another look along an edge of
- * its own within 4.5 seconds.  The labPin knobs hold a slot on a class (1 + class), for tests.
+ * next one never fades in all over the picture: it comes along an edge (labField()), and in half of the changes the
+ * edge stops half way and the two looks share the picture for ten seconds.  (Until 27.12.2026 a third of them went
+ * through the whole photo; the photo itself is nothing to look at.)  A new section of the music brings another look
+ * along an edge of its own within 4.5 seconds.  The labPin knobs hold a slot on a class (1 + class), for tests.
  *
  * The app looks at every act before it comes, tiny and out of sight, and rolls it again (labRolls) where it shows
  * nothing with the photos of the moment: a long exposure of a finely grained photo is one even grey (24.12.2026).
@@ -556,20 +553,12 @@ void labActs( float seed, ivec4 n, vec2 p )
     for ( int j = 0; j < 2; ++j )
     {
         float sd = seed + 0.713 * ( j == 0 ? sec.x : sec.y ), wj = j == 0 ? 1.0 - ws : ws;
-        float hb = labHow( e - 1, sd ), hn = labHow( e, sd ), w;
-        float am = ( hb < LabThrough ? smoothstep( 0.0, 0.2, f ) : 1.0 )
-                   * ( hn < LabThrough ? 1.0 - smoothstep( 0.7, 0.88, f ) : 1.0 );
-        if ( hn < LabThrough )
-            w = smoothstep( 0.9, 0.97, f ); // both are the same photo by now
-        else
-        {
-            float shade = gLabShade;
-            w = labEdge( 3.7 * float( e ) + sd,
-                         hn < LabTwo ? 0.5 * ( smoothstep( 0.4, 0.52, f ) + smoothstep( 0.88, 1.0, f ) )
-                                     : smoothstep( 0.8, 1.0, f ),
-                         p );
-            gLabShade = mix( shade, gLabShade, wj );
-        }
+        float hn = labHow( e, sd ), shade = gLabShade;
+        float w = labEdge( 3.7 * float( e ) + sd,
+                           hn < LabTwo ? 0.5 * ( smoothstep( 0.4, 0.52, f ) + smoothstep( 0.88, 1.0, f ) )
+                                       : smoothstep( 0.8, 1.0, f ),
+                           p );
+        gLabShade = mix( shade, gLabShade, wj );
         for ( int i = 2 * j; i < 2 * j + 2; ++i )
         {
             gLabAct[i] = e + i - 2 * j;
@@ -584,8 +573,7 @@ void labActs( float seed, ivec4 n, vec2 p )
         gLabW[2 * j + 1] = wj * w;
         gLabT[2 * j] = 2.6 * ( f - 0.3 );
         gLabT[2 * j + 1] = 2.6 * ( f - 1.3 );
-        gLabAm[2 * j] = am;
-        gLabAm[2 * j + 1] = hn < LabThrough ? 0.0 : 1.0;
+        gLabAm[2 * j] = gLabAm[2 * j + 1] = 1.0;
     }
     if ( labClock.w > 0.5 )
     { // the first look alone, for the app to look at

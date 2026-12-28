@@ -26,6 +26,7 @@ void main()
     float mode = clamp(audioMode, 0.0, 1.0);
     float rough = clamp(audioRoughness, 0.0, 1.0);
     vec3 ground = vec3(0.95, 0.94, 0.9) * (0.97 + 0.03 * valueNoise2(p * 300.0));
+    ground = groundOf(p, ground, 0.85);
     vec3 col = ground;
     float T = 0.1 * sceneTime + 0.7 * audioAdvance;
     // Cluster density field.

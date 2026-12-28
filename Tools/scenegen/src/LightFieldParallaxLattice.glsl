@@ -16,7 +16,7 @@
 void main()
 {
     vec2 p = screenP();
-    float lens = 14.0 + 30.0 * clamp(lensP, 0.0, 1.0);
+    float lens = 8.0 + 12.0 * clamp(lensP, 0.0, 1.0);
     // a hexagonal lens array: the nearest of two offset square lattices
     vec2 g = p * lens;
     vec2 a = vec2(1.0, 1.7320508);
@@ -36,9 +36,9 @@ void main()
         if (k >= nl) break;
         float fk = float(nl - 1 - k);                           // from the back to the front
         vec2 q = uv + view * depth * fk * 0.5;
-        vec3 c = imgLod(q, 0.6);
-        float layerAt = floor(luma(imgLod(q, 2.0)) * float(nl));
-        if (layerAt >= fk) col = c * (0.7 + 0.5 * fk / float(nl));
+        vec3 c = richOf(q, 3.4);
+        float layerAt = luma(imgLod(q, 4.5)) * float(nl) - 0.5;
+        col = mix(col, c * (0.7 + 0.5 * fk / float(nl)), smoothstep(-0.5, 0.5, layerAt - fk));   // softly: whole lenses blinked
     }
     float rim = smoothstep(0.75, 1.0, rr);
     vec3 tone = imgPalette(0.4 + 0.03 * audioPhase);

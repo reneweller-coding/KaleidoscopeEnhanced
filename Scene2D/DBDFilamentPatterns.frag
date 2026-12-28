@@ -37,12 +37,13 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioSectionId; ///< Slot of the current song section in the analyzer's fingerprint store (-1: none yet).
 uniform float audioSectionPrev; ///< Slot of the previous song section.
-uniform float audioSectionAge;  ///< Seconds since the current song section began.
+uniform float audioSectionAge;  ///< Seconds since the current song section began (starts over at every change).
 
 uniform float cellP; ///< Cell size knob, 0..1.
 uniform float glowP; ///< Glow / afterglow knob, 0..1.
@@ -304,7 +305,7 @@ void main()
                                                  + 2.0 * fbm( 1.3 * c - 0.05 * run ) ) );
     float rc = max( length( c ), 1e-3 );
     float arms = smoothstep( 0.5, 0.85, 0.5 + 0.5 * cos( 3.0 * atan( c.y, c.x ) + 9.0 * log( rc ) - 2.0 * run ) );
-    float allow = mix( mix( 1.0, stripes, volt ), arms, spir );
+    float allow = mix( mix( 1.0, stripes, 0.75 + 0.25 * volt ), arms, spir );
     float flick = 0.65 + 0.35 * valueNoise2( vec2( hf * 50.0, 0.6 * sceneTime + 2.0 * run ) );
     float d = length( q ) * S;
     float fil = exp( -pow( d / ( 0.0028 + 0.0012 * hf ), 2.0 ) ) + 0.4 * exp( -d / ( 0.005 * spread ) );

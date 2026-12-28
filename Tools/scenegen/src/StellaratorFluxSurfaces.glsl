@@ -22,7 +22,7 @@ void main()
     float fh = famHue();
     float nl = floor(6.0 + 6.0 * clamp(lineP, 0.0, 1.0));
     float ecc = 0.25 + 0.3 * clamp(ellipseP, 0.0, 1.0);
-    float fly = 0.4 * sceneTime + 1.5 * audioAdvance;
+    float fly = 0.4 * sceneTime + 0.5 * audioAdvance;
     float h = max(audioHarmAdvance, 0.0);
     float iota = 0.25 + 0.2 * sin(0.6 * h);
     float glow = 0.6 + 0.6 * clamp(audioSwell, 0.0, 1.0);
@@ -39,7 +39,7 @@ void main()
             z = re / rp;
         }
         float al = th - 0.6 * (z + fly) - 0.4 * fk;
-        float u = al / 6.2831853 * nl - iota * (z + fly) * nl * 0.5;
+        float u = al / 6.2831853 * nl - (iota * z + 0.2 * fly) * nl * 0.5;   // the way does not go through iota: it only grows
         float px = 1.5 / (resolution.y * rp) * nl / 6.2831853 * 1.2;
         float lines = exp(-pow(abs(fract(u + 0.5) - 0.5) / max(px, 0.04), 2.0));
         float fade = exp(-0.12 * z) * smoothstep(0.0, 0.3, z);

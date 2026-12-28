@@ -83,6 +83,24 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -136,8 +154,9 @@ void main()
             else
                 d = imgLod( loc + vec2( e, e ), lvl ) - imgLod( loc - vec2( e, e ), lvl );
             float g = gain * ( 1.0 + 0.5 * sin( 0.7 * t + 1.7 * lvl ) ) * clamp( depth - lvl, 0.0, 1.0 );
-            vec3  tint = imgLod( loc, lvl + 1.0 );
-            col = tint * ( 0.5 + luma( d ) * g * 3.5 );
+            // The picture itself with the detail's relief on it (a blurred tint under the relief was one grey).
+            vec3 tint = richOf( loc, 0.6 * lvl + 0.3 );
+            col = tint * ( 0.85 + luma( d ) * g * 1.6 );
             done = true;
             break;
         }

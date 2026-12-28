@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -91,6 +92,24 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  2D rotation matrix.
  *
  * @param a  The angle in radians. (in)
@@ -135,8 +154,10 @@ void main()
     float dir = mod( ci.x + ci.y, 2.0 ) < 0.5 ? 1.0 : -1.0;
     float om = dir * ( 0.02 * audioAdvance + 0.04 * sceneTime );
     float r = length( loc );
-    vec2  X = rot2( -om * ( 1.0 + 2.0 * ( 0.5 - r ) ) ) * loc;
-    float gs = 0.022 + 0.02 * clamp( sizeP, 0.0, 1.0 );
+    // The roll turns as one, its shear goes to and fro: with a shear that only grew, the grains were torn to crumbs.
+    float sh = 0.9 * sin( 0.35 * om );
+    vec2  X = rot2( -om - sh * ( 0.5 - r ) ) * loc;
+    float gs = 0.045 + 0.03 * clamp( sizeP, 0.0, 1.0 );
     vec2  g = X / gs;
     vec2  gi = floor( g );
     float best = 1e3;
@@ -159,8 +180,9 @@ void main()
             }
         }
     float inside = 1.0 - smoothstep( 0.9, 1.0, best );
-    vec2  pcen = ci * RS + RS * 0.5 + rot2( om * ( 1.0 + 2.0 * ( 0.5 - length( bc * gs ) ) ) ) * ( bc * gs );
-    vec3  c = imgLod( pcen * 0.85 + 0.5, 1.3 );
+    vec2  pcen = ci * RS + RS * 0.5 + rot2( om + sh * ( 0.5 - length( bc * gs ) ) ) * ( bc * gs );
+    vec3  c = richOf( pcen * 0.85 + 0.5, 4.2 ); // the mean over a grain: a finer level blinked with every detail that
+                                                // wandered under it
     c = mix( vec3( luma( c ) ), c, 1.4 );
     float sw = clamp( audioSwell, 0.0, 1.0 );
     vec3  tint = bsz > 0.5 ? vec3( 1.15, 1.0, 0.85 ) : vec3( 0.85, 0.95, 1.1 );
@@ -170,7 +192,7 @@ void main()
                       * clamp( dot( normalize( vec3( lp, sqrt( max( 1.0 - dot( lp, lp ), 0.0 ) ) ) ),
                                     normalize( vec3( -0.4, 0.5, 0.8 ) ) ),
                                0.0, 1.0 );
-    vec3  bg = imgLod( p * 0.85 + 0.5, 2.0 ) * 0.1;
+    vec3  bg = richOf( p * 0.62 + 0.5, 3.5 ) * 0.2;
     float wall = smoothstep(
         0.0, 0.01, min( min( loc.x + RS * 0.5, RS * 0.5 - loc.x ), min( loc.y + RS * 0.5, RS * 0.5 - loc.y ) ) );
     finish( mix( bg, c * tint * lit * 1.3, inside ) * ( 0.6 + 0.4 * wall ) );

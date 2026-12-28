@@ -37,8 +37,9 @@ void main()
             else if (q.x < 0.5) d = imgLod(loc + vec2(0.0, e), lvl) - imgLod(loc - vec2(0.0, e), lvl);
             else d = imgLod(loc + vec2(e, e), lvl) - imgLod(loc - vec2(e, e), lvl);
             float g = gain * (1.0 + 0.5 * sin(0.7 * t + 1.7 * lvl)) * clamp(depth - lvl, 0.0, 1.0);
-            vec3 tint = imgLod(loc, lvl + 1.0);
-            col = tint * (0.5 + luma(d) * g * 3.5);
+            // The picture itself with the detail's relief on it (a blurred tint under the relief was one grey).
+            vec3 tint = richOf(loc, 0.6 * lvl + 0.3);
+            col = tint * (0.85 + luma(d) * g * 1.6);
             done = true;
             break;
         }

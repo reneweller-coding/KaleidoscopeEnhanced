@@ -64,6 +64,7 @@ void main()
     float gl = smoothstep(0.25, 0.0, length(sf - sc)) * step(0.85, hash21(si + 2.0)) * tw;
     water += vec3(1.0, 0.97, 0.9) * gl * (0.3 + 1.2 * kick);
     vec3 sand = vec3(0.7, 0.62, 0.48) * (0.85 + 0.3 * luma(ph));
+    sand = groundOf(p, sand, 0.85);
     vec3 col = mix(land, sand, bar * 0.8);
     col = mix(col, water, smoothstep(0.45, 0.75, ch));
     // Faint haze of altitude.

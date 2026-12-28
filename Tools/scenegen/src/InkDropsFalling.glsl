@@ -80,6 +80,7 @@ void main()
     float strength = (1.5 + 3.0 * clamp(inkP, 0.0, 1.0)) * (0.6 + 0.6 * swell);
     vec2 uv = p * 0.6 + 0.5 + vec2(0.003, 0.0) * sceneTime;
     vec3 back = mix(vec3(0.92, 0.94, 0.95), imgLod(uv, 5.0) * 1.2 + 0.25, 0.5 * clamp(photoP, 0.0, 1.0));
+    back = groundOf(p, back, 0.8);
     back *= (0.75 + 0.35 * bass) * (1.0 - 0.25 * length(p));
     vec3 col = back * exp(-absorb * strength);
     finish(col);

@@ -40,11 +40,12 @@ void main()
     float mode = smoothstep(0.2, 0.8, clamp(audioMode, 0.0, 1.0));
     float rough = clamp(audioRoughness, 0.0, 1.0);
     vec3 linen = mix(vec3(0.86, 0.81, 0.7), vec3(0.62, 0.58, 0.52), clamp(canvasP, 0.0, 1.0));
+    linen = groundOf(p, linen, 0.85);
     linen *= 0.95 + 0.05 * valueNoise2(p * vec2(300.0, 290.0));
     vec3 col = linen;
     float nL = 3.0 + 4.0 * clamp(layerP, 0.0, 1.0) + 2.0 * swell;
     float loop = 0.6 + 1.0 * clamp(audioSpread, 0.0, 1.0);
-    float w0 = (0.003 + 0.005 * clamp(lineP, 0.0, 1.0));
+    float w0 = (0.008 + 0.010 * clamp(lineP, 0.0, 1.0));
     float T = 0.02 * sceneTime + 0.15 * audioAdvance;
     for (int k = 0; k < 9; ++k) {
         float fk = float(k);
@@ -61,9 +62,9 @@ void main()
         float px = 1.0 / resolution.y;
         float paint = smoothstep(w + px, w - px, d);
         // Splatter beside the line: round drops.
-        vec2 sg = p * 90.0 + seed * 50.0;
+        vec2 sg = p * 45.0 + seed * 50.0;
         vec2 si = floor(sg);
-        float drop = smoothstep(0.3, 0.1, length(fract(sg) - 0.25 - 0.5 * hash22(si))) * step(0.965 - 0.05 * rough, hash21(si + seed)) * exp(-d / 0.03);
+        float drop = smoothstep(0.3, 0.1, length(fract(sg) - 0.25 - 0.5 * hash22(si))) * step(0.965 - 0.05 * rough, hash21(si + seed)) * exp(-d / 0.05);
         paint = max(paint, drop);
         vec3 pc = imgPalette(fract(seed * 1.7 + hueP * 0.159));
         pc = pc / max(max(pc.r, max(pc.g, pc.b)), 0.2) * 0.8;

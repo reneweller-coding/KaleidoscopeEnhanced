@@ -32,7 +32,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -108,9 +109,9 @@ void main()
     vec2  p = screenP();
     float run = 0.04 * sceneTime + 0.6 * audioAdvance;
     float nf = 4.0 + 5.0 * clamp( facetsP, 0.0, 1.0 ) + 1.5 * sin( 0.4 * audioHarmAdvance );
-    float y = p.y * 1.2 + run * 3.0;
-    float cell = floor( y * nf * 0.5 );
-    float f = fract( y * nf * 0.5 );
+    float y = p.y * 0.6 * nf + run * 1.8; // (the way times nf jumped with every change of the harmony)
+    float cell = floor( y );
+    float f = fract( y );
     float h = hash21( vec2( cell, 3.0 ) );
     float throwv = ( 0.15 + 0.35 * clamp( audioSwell, 0.0, 1.0 ) ) * ( h - 0.5 ) * 2.0;
     float mirror = mod( cell, 2.0 ) < 0.5 ? 1.0 : -1.0;

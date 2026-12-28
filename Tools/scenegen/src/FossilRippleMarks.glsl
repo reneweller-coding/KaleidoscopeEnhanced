@@ -38,6 +38,7 @@ void main()
     vec3 c = imgLod(p * 0.85 + 0.5, 0.8);
     c = mix(vec3(luma(c)), c, 0.9);
     vec3 sand = mix(vec3(0.55, 0.45, 0.32), c * 1.1, 0.5);
+    sand = groundOf(p, sand, 0.9);
     vec3 lit = sand * 1.3;
     vec3 shade = sand * 0.55;
     vec3 col = mix(shade, lit, smoothstep(-0.8, 0.8, dw)) * (0.8 + 0.3 * w);

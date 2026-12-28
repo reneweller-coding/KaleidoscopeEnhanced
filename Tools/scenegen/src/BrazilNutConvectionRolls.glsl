@@ -20,8 +20,10 @@ void main()
     float dir = mod(ci.x + ci.y, 2.0) < 0.5 ? 1.0 : -1.0;
     float om = dir * (0.02 * audioAdvance + 0.04 * sceneTime);
     float r = length(loc);
-    vec2 X = rot2(-om * (1.0 + 2.0 * (0.5 - r))) * loc;
-    float gs = 0.022 + 0.02 * clamp(sizeP, 0.0, 1.0);
+    // The roll turns as one, its shear goes to and fro: with a shear that only grew, the grains were torn to crumbs.
+    float sh = 0.9 * sin(0.35 * om);
+    vec2 X = rot2(-om - sh * (0.5 - r)) * loc;
+    float gs = 0.045 + 0.03 * clamp(sizeP, 0.0, 1.0);
     vec2 g = X / gs;
     vec2 gi = floor(g);
     float best = 1e3;
@@ -38,14 +40,14 @@ void main()
             if (d < best) { best = d; bc = pt; bsz = big; }
         }
     float inside = 1.0 - smoothstep(0.9, 1.0, best);
-    vec2 pcen = ci * RS + RS * 0.5 + rot2(om * (1.0 + 2.0 * (0.5 - length(bc * gs)))) * (bc * gs);
-    vec3 c = imgLod(pcen * 0.85 + 0.5, 1.3);
+    vec2 pcen = ci * RS + RS * 0.5 + rot2(om + sh * (0.5 - length(bc * gs))) * (bc * gs);
+    vec3 c = richOf(pcen * 0.85 + 0.5, 4.2);   // the mean over a grain: a finer level blinked with every detail that wandered under it
     c = mix(vec3(luma(c)), c, 1.4);
     float sw = clamp(audioSwell, 0.0, 1.0);
     vec3 tint = bsz > 0.5 ? vec3(1.15, 1.0, 0.85) : vec3(0.85, 0.95, 1.1);
     vec2 lp = (g - bc) / (0.46 * (bsz > 0.5 ? 1.0 : 0.62));
     float lit = 0.55 + 0.6 * clamp(dot(normalize(vec3(lp, sqrt(max(1.0 - dot(lp, lp), 0.0)))), normalize(vec3(-0.4, 0.5, 0.8))), 0.0, 1.0);
-    vec3 bg = imgLod(p * 0.85 + 0.5, 2.0) * 0.1;
+    vec3 bg = richOf(p * 0.62 + 0.5, 3.5) * 0.2;
     float wall = smoothstep(0.0, 0.01, min(min(loc.x + RS * 0.5, RS * 0.5 - loc.x), min(loc.y + RS * 0.5, RS * 0.5 - loc.y)));
     finish(mix(bg, c * tint * lit * 1.3, inside) * (0.6 + 0.4 * wall));
 }

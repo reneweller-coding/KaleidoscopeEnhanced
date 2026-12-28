@@ -36,9 +36,10 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioBass;        ///< Bass band level, 0..1.
+uniform float audioBass;        ///< Bass band level (60-150 Hz), 0..1.
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
@@ -289,7 +290,7 @@ void main()
     float rm = S * ( 0.32 + 0.12 * clamp( audioBassSlow, 0.0, 1.0 ) );
     float rc = S * 0.16;
     float span = 6.2831853 * ( 0.6 + 0.8 * clamp( spanP, 0.0, 1.0 ) );
-    float run = 0.2 * sceneTime + 0.8 * audioAdvance;
+    float run = 0.2 * sceneTime + 0.3 * audioAdvance;
     vec2  g = p / S - 0.5;
     vec2  g0 = floor( g );
     vec3  col = vec3( 0.0 );
@@ -304,7 +305,8 @@ void main()
         for ( int i = 0; i <= 120; ++i )
         {
             float t = t0 - span * float( i ) / 120.0;
-            vec2  x = c + rm * vec2( cos( t ), sin( t ) ) + rc * vec2( cos( ratio * t ), sin( ratio * t ) );
+            vec2  x = c + rm * vec2( cos( t ), sin( t ) )
+                      + rc * vec2( cos( ratio * ( t - t0 ) + 9.0 * t0 ), sin( ratio * ( t - t0 ) + 9.0 * t0 ) );
             if ( i > 0 )
             {
                 vec2  e = x - prev;

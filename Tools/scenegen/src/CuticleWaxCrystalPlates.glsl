@@ -13,12 +13,12 @@
 void main()
 {
     vec2 p = screenP();
-    vec3 base = imgLod(p * 0.85 + 0.5, 0.6);
+    vec3 base = richOf(p * 0.85 + 0.5, 0.6);
     vec3 col = base * 0.55;
     float la = 0.04 * audioAdvance + 0.05 * sceneTime;
     vec3 L = normalize(vec3(0.7 * cos(la), 0.5 * sin(1.3 * la), 0.55));
     for (int layer = 0; layer < 2; ++layer) {
-        float S = (0.032 + 0.02 * clamp(sizeP, 0.0, 1.0) + 0.01 * clamp(audioSpread, 0.0, 1.0)) * (layer == 0 ? 1.0 : 1.45);
+        float S = (0.065 + 0.035 * clamp(sizeP, 0.0, 1.0) + 0.01 * clamp(audioSpread, 0.0, 1.0)) * (layer == 0 ? 1.0 : 1.45);
         vec2 off = vec2(0.37 * float(layer), 0.21 * float(layer));
         vec2 g = p / S + off;
         vec2 gi = floor(g);
@@ -34,7 +34,7 @@ void main()
                     vec3 n = normalize(vec3(0.55 * (h - 0.5) * 2.0, 1.0 - 0.5 * e));
                     float spec = pow(max(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0), 14.0);
                     float dif = 0.5 + 0.5 * max(dot(n, L), 0.0);
-                    vec3 pc = mix(base, vec3(0.9, 0.95, 0.9), 0.35) * dif + spec * 0.9;
+                    vec3 pc = mix(base, vec3(0.9, 0.95, 0.9), 0.12) * dif + spec * 0.6;
                     float rim = smoothstep(1.0, 0.8, e);
                     col = mix(col, pc, rim * 0.75);
                 }

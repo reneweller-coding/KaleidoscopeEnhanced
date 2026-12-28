@@ -54,5 +54,6 @@ void main()
     vec3 r3 = 0.5 + k * (c - 0.5 * (l + u));
     vec3 r4 = 0.5 + k * (c - paeth(l, u, ul));
     vec3 col = (w0 * c + w1 * r1 + w2 * r2 + w3 * r3 + w4 * r4) / ws;
-    finish(clamp(col, 0.0, 1.0) * 1.1);
+    // The filtered rows as relief on the picture: as grey residuals alone they were one tone from edge to edge.
+    finish(richOf(uv, 0.4) * (0.2 + 1.7 * clamp(luma(col), 0.0, 1.0)));
 }

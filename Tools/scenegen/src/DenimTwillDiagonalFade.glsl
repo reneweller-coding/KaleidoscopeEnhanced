@@ -15,22 +15,22 @@ void main()
     vec2 p = screenP();
     vec2 fc = gl_FragCoord.xy;
     float px = resolution.y / 270.0;
-    float T = (2.0 + 2.5 * clamp(sizeP, 0.0, 1.0)) * px;
+    float T = (4.0 + 4.0 * clamp(sizeP, 0.0, 1.0)) * px;
     float t = 0.02 * audioAdvance + 0.03 * sceneTime;
     vec2 g = (fc + vec2(0.0, 0.0)) / T;
     vec2 ci = floor(g);
     vec2 f = fract(g) - 0.5;
     float tw = mod(ci.x + ci.y, 3.0) < 1.0 ? 1.0 : 0.0;
     float thr = tw > 0.5 ? (0.6 + 0.4 * cos(f.y * 3.1416)) : (0.6 + 0.4 * cos(f.x * 3.1416));
-    vec3 c = imgLod(p * 0.85 + 0.5, 1.0);
+    vec3 c = richOf(p * 0.62 + 0.5, 0.4);
     float fold = 1.0 - abs(fbm(p * 3.0 + vec2(t, 0.0)) - 0.5) * 2.0;
     float fold2 = 1.0 - abs(fbm(p * 8.0 + vec2(4.0, -t)) - 0.5) * 2.0;
     float fade = clamp(pow(fold, 5.0) * 0.9 + pow(fold2, 6.0) * 0.4 + 0.3 * (luma(c) - 0.4), 0.0, 1.0) * (0.4 + 0.8 * clamp(audioSwell, 0.0, 1.0));
-    vec3 indigo = vec3(0.1, 0.18, 0.4) * (0.8 + 0.4 * valueNoise2(fc / px * 0.8));
-    vec3 white = vec3(0.88, 0.9, 0.92);
+    // The warp is dyed with the picture, the weft lets it through where the cloth has faded.
+    vec3 indigo = c * 0.55 * (0.8 + 0.4 * valueNoise2(fc / px * 0.8));
+    vec3 white = mix(vec3(0.88, 0.9, 0.92), c * 1.5, 0.75);
     vec3 warp = mix(indigo, white, fade * 0.9);
-    vec3 weft = mix(white * 0.9, white, 0.3) * (0.85 + 0.2 * valueNoise2(fc / px * 1.3 + 3.0));
+    vec3 weft = white * 0.93 * (0.85 + 0.2 * valueNoise2(fc / px * 1.3 + 3.0));
     vec3 col = (tw > 0.5 ? warp : weft) * thr;
-    col = mix(col, col * (0.7 + 0.5 * c), 0.35);
     finish(col * 1.2);
 }

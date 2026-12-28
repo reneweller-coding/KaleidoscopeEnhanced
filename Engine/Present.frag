@@ -42,7 +42,9 @@ layout( std430, binding = 3 ) buffer AutoExp
     float autoExposure;
     float lumaP50;
     float lumaP98;
-    float limScale; ///< The photosensitivity limit (Engine/SafetyLimit.comp), 0..1; 0 = no limiter pass.
+    float limScale;           ///< The photosensitivity limit (Engine/SafetyLimit.comp), 0..1; 0 = no limiter pass.
+    float limiterState[1577]; ///< SafetyLimit.comp's own state.
+    float look[8];            ///< CfxHistogram.comp: the picture's own contrast and colours, see pictureLook().
 };
 uniform sampler2D tex;        ///< The input picture.
 uniform vec2      resolution; ///< Size of the render target in pixels.
@@ -159,6 +161,27 @@ vec3 hueRotate( vec3 c, float turns )
     vec3  k = vec3( 0.57735026919 );
     float cs = cos( a ), sn = sin( a );
     return c * cs + cross( k, c ) * sn + k * dot( k, c ) * ( 1.0 - cs );
+}
+
+/**  The picture's own contrast and colours (CfxHistogram.comp, `look`): its light turned about its median, its
+ * colours spread about their mean.
+ *
+ * @param c  The colour as rendered. (in)
+ *
+ * @return
+ *   The colour with the picture's contrast.
+ *
+ * A picture with a range of its own passes unchanged.  The same function in Present.frag and SafetyLimit.comp: the limiter counts what the viewer sees.
+ **/
+vec3 pictureLook( vec3 c )
+{
+    if ( look[1] <= 0.0 )
+        return c;
+    float l = dot( c, vec3( 0.299, 0.587, 0.114 ) );
+    // The mean colour at this light: what red and blue have over the light, green lacks (it sums to no light).
+    vec3 mean = l * vec3( look[4], -( 0.299 * look[4] + 0.114 * look[5] ) / 0.587, look[5] );
+    c = max( l + mean + look[3] * ( c - l - mean ), 0.0 );
+    return c * look[2] * min( pow( max( l, 1e-4 ) / look[1], look[0] ), 4.0 );
 }
 
 /**  sRGB transfer function, encoded -> linear light (negative input is treated as 0).
@@ -691,6 +714,11 @@ void main()
     // zero, a division by it) would reach the grade, and light far above white.  Both are bounded here.
     if ( hdrBuffers > 0.5 )
         c = mix( clamp( c, 0.0, 64.0 ), vec3( 0.0 ), isnan( c ) );
+
+    // The picture's own contrast and colours, before any tint: a picture of little range -- a photo folded so often
+    // that light and colour average out -- gets the range back that the exposure and the tone-down below cannot give
+    // it.
+    c = pictureLook( c );
 
     // Mood grade along the empirically grounded mapping canon (Palmer 2013,
     // Valdez & Mehrabian 1994): VALENCE carries colour temperature and

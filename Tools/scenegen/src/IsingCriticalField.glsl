@@ -43,7 +43,7 @@ vec4 stateStep()
     vec2 d = vec2(ip) - at;
     d -= stateRes * floor(d / stateRes + 0.5);
     if (mod(stateFrame, 30.0) < 1.0 && clamp(audioOnset, 0.0, 1.0) > 0.6 && length(d) < 9.0) s2 = -s2;
-    return vec4(s2, mix(c.g, s2, 0.35), 0.0, 1.0);
+    return vec4(s2, mix(c.g, s2, 0.10), 0.0, 1.0);   // (0.35 until 28.12.2026: the salt of the heat flickered through)
 }
 
 void main()

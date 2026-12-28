@@ -38,7 +38,7 @@ void main()
 {
     vec2 p = screenP();
     float hi = clamp(audioHigh * 1.5, 0.0, 1.0);
-    gT = sceneTime * 0.8 + 6.0 * audioAdvance;
+    gT = sceneTime * 0.5 + 1.5 * audioAdvance;
     gCurve = 0.4 + 1.2 * clamp(curveP, 0.0, 1.0);
     gRough = clamp(audioRoughness, 0.0, 1.0);
     float sc = 1.0 + 1.2 * clamp(scaleP, 0.0, 1.0);

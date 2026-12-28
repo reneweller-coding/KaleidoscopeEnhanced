@@ -126,10 +126,11 @@ void main()
     // gaps between their sample points.  16x16 samples cover the same cell
     // at ~3 px spacing, which the 3x3 kernel closes completely; the weight
     // drops by the same factor so the accumulated brightness is unchanged.
-    for ( int sy = 0; sy < 16; ++sy )
-        for ( int sx = 0; sx < 16; ++sx )
+    // (32x32 since 28.12.2026, with cells twice as large: the same spacing in pixels.)
+    for ( int sy = 0; sy < 32; ++sy )
+        for ( int sx = 0; sx < 32; ++sx )
         {
-            vec2 loc = ( vec2( sx, sy ) + 0.5 ) / 16.0 - 0.5; // -0.5..0.5
+            vec2 loc = ( vec2( sx, sy ) + 0.5 ) / 32.0 - 0.5; // -0.5..0.5
             vec2 src_uv = home + loc * cell;
             vec3 col = texture( texPhoto, src_uv ).rgb;
 

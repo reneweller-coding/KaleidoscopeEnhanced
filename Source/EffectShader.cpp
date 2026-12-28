@@ -1545,6 +1545,11 @@ float EffectShader::labWholeness() const
     return m_chainLab ? m_chainLab->wholeness() : 0.f;
 }
 
+int EffectShader::pictureTurn() const
+{
+    return m_chainLab ? m_chainLab->pictureTurn() : 0;
+}
+
 std::string EffectShader::chainInfo()
 {
     if ( !ChainSource::of( m_fragmentShaderFilename, m_compileFile ).isLab() )

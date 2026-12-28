@@ -37,7 +37,7 @@ vec4 stateStep()
                + stAt(ip - ivec2(0, 1)).rg;
     // torque: sum of sin(theta_j - theta_i) = cross(s, sum)
     float torque = s.x * sum.y - s.y * sum.x;
-    float T = 0.89 * (0.8 + 0.5 * clamp(tempP, 0.0, 1.0) + 0.4 * (clamp(audioArousal, 0.0, 1.0) - 0.5));
+    float T = 0.16 * (0.8 + 0.5 * clamp(tempP, 0.0, 1.0) + 0.4 * (clamp(audioArousal, 0.0, 1.0) - 0.5));
     float dt = 0.1;
     // a Gaussian kick from two uniforms (Box-Muller)
     float gau = sqrt(-2.0 * log(max(stRand(0), 1e-6))) * cos(6.2831853 * stRand(1));
@@ -70,9 +70,13 @@ void main()
     vec2 p = screenP();
     float zoom = 0.4 + 0.45 * clamp(scaleP, 0.0, 1.0);
     vec2 cc = stView(p, zoom);
-    // five taps: the thermal jitter of single arrows averages out, the swirls stay
-    vec4 s = 0.4 * stLin(cc) + 0.15 * (stLin(cc + vec2(1.5, 0.0)) + stLin(cc - vec2(1.5, 0.0)) + stLin(cc + vec2(0.0, 1.5))
-                                      + stLin(cc - vec2(0.0, 1.5)));
+    // several taps: the thermal jitter of single arrows averages out, the swirls stay
+    // (nine since 28.12.2026, over three cells: with five the brushes still shook with the heat)
+    vec4 s = 0.2 * stLin(cc);
+    for (int i = 0; i < 4; ++i) {
+        vec2 o = i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0) : i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
+        s += 0.11 * stLin(cc + 1.6 * o) + 0.09 * stLin(cc + 2.3 * (o + vec2(-o.y, o.x)));
+    }
     float a = atan(s.g, s.r) + 0.4 * audioPhase;
     float len = clamp(length(s.rg), 0.0, 1.0);
     // every arrow turns the photo: the pixel reads it a little way off in the arrow's direction

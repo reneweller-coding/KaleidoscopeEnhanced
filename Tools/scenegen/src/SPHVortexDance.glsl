@@ -88,11 +88,11 @@ void main()
     float gam[8];
     for (int j = 0; j < 8; ++j) { pos[j] = texelFetch(texState, ivec2(j, 0), 0).xy; gam[j] = gammaOf(j); }
     float a = 0.05 + 0.05 * clamp(audioRoughness, 0.0, 1.0);
-    float spacing = 0.03 - 0.016 * clamp(dropP, 0.0, 1.0);
+    float spacing = 0.042 - 0.014 * clamp(dropP, 0.0, 1.0);
     float rad = spacing * 0.32;
     float life = 2.4, speedK = (0.6 + 1.2 * clamp(speedP, 0.0, 1.0));
     vec3 tone = imgPalette(0.35 + 0.03 * audioPhase);
-    vec3 col = imgLod(p * 0.3 + 0.5, 5.0) * 0.12;
+    vec3 col = richOf(p * 0.62 + 0.5, 3.5) * 0.25;
     for (int ph = 0; ph < 2; ++ph) {
         float f = fract(sceneTime / life + 0.5 * float(ph));
         float w = 1.0 - abs(2.0 * f - 1.0);
@@ -122,7 +122,7 @@ void main()
         }
         float drop = smoothstep(rad, rad * 0.55, best);
         vec2 orig = (bestC + 0.5) * spacing - float(ph) * 0.37 * spacing;
-        vec3 photo = imgLod(orig * 0.55 + 0.5, 1.0);
+        vec3 photo = richOf(orig * 0.55 + 0.5, 3.4);   // the mean over a grain: a finer level blinked with every detail that wandered under it
         vec3 c = mix(tone * 1.3, photo * 1.5, 0.5 + 0.45 * clamp(photoP, 0.0, 1.0));
         c *= 0.75 + 0.5 * smoothstep(rad, 0.0, best) + 0.4 * clamp(audioKick, 0.0, 1.0);
         col = mix(col, c, drop * w);

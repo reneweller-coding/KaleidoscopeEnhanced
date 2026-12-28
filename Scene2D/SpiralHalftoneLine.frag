@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 
 uniform float sizeP; ///< Size knob, 0..1.
@@ -77,6 +78,39 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
+/**  What a pattern is drawn on: k = 0 the paper of one colour, 1 the paper's light on the photo's picture.
+ *
+ * @param p      The place, as screenP() gives it. (in)
+ * @param paper  The paper's colour. (in)
+ * @param k      How much of the picture it shows, 0..1. (in)
+ *
+ * @return
+ *   The ground's colour.
+ **/
+vec3 groundOf( vec2 p, vec3 paper, float k )
+{
+    vec3  g = mix( richOf( p * 0.62 + 0.5, 3.6 ), richOf( p * 0.62 + 0.5, 1.5 ), 0.25 );
+    float l = max( luma( g ), 0.004 );
+    return mix( paper, luma( paper ) * g / l * ( 0.35 + 0.85 * l / ( 0.3 + l ) ), k );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -115,6 +149,7 @@ void main()
     float w = ( 0.05 + 0.9 * dark ) * ( 0.6 + 0.6 * clamp( sizeP, 0.0, 1.0 ) );
     float line = 1.0 - smoothstep( w - 0.1, w, fr );
     vec3  paper = vec3( 0.95, 0.93, 0.88 );
-    vec3  ink = mix( vec3( 0.04, 0.04, 0.06 ), c * 0.3, 0.35 );
+    paper = groundOf( p, paper, 0.9 );
+    vec3 ink = mix( vec3( 0.04, 0.04, 0.06 ), c * 0.3, 0.35 );
     finish( mix( paper, ink, line ) );
 }

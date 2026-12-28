@@ -32,7 +32,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
                                 ///< back).
@@ -101,7 +102,7 @@ vec3 pinwheel( vec2 p, float n )
     float r = length( p ), a = atan( p.y, p.x ) - 0.1 * audioPhase - 0.01 * sceneTime;
     float w = 6.2831853 / n;
     float fa = a - floor( a / w ) * w;
-    vec2  q = r * vec2( cos( fa ), sin( fa ) ) * ( 0.8 + 0.9 * clamp( zoomP, 0.0, 1.0 ) );
+    vec2  q = r * vec2( cos( fa ), sin( fa ) ) * ( 0.45 + 0.5 * clamp( zoomP, 0.0, 1.0 ) );
     return imgLod( q * 0.8 + 0.5 + vec2( 0.0, 0.15 ), 0.7 );
 }
 /** Entry point of this shader stage (the file description says what it draws). */

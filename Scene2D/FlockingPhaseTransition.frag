@@ -35,7 +35,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -93,6 +94,35 @@ vec3 imgLod( vec2 uv, float lod )
 {
     uv = mirrorUV( uv );
     return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
+}
+/**  Luminance of a colour (Rec. 601 weights).
+ *
+ * @param c  The colour. (in)
+ *
+ * @return
+ *   The luminance.
+ **/
+float luma( vec3 c )
+{
+    return dot( c, vec3( 0.299, 0.587, 0.114 ) );
+}
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
 }
 /**  The house palette: a colour of the photo on an arc that turns with the music's hue.
  *
@@ -274,9 +304,9 @@ void main()
         return;
     }
     vec2  p = screenP();
-    float spacing = 0.02, rad = spacing * 0.33, life = 2.0;
+    float spacing = 0.036, rad = spacing * 0.33, life = 2.0;
     float run = 0.06 + 0.04 * clamp( speedP, 0.0, 1.0 );
-    vec3  col = imgLod( p * 0.3 + 0.5, 5.0 ) * 0.1;
+    vec3  col = richOf( p * 0.62 + 0.5, 3.5 ) * 0.25;
     for ( int ph = 0; ph < 2; ++ph )
     {
         float f = fract( sceneTime / life + 0.5 * float( ph ) + 0.02 * audioAdvance );
@@ -306,7 +336,9 @@ void main()
         // angle still turns from frame to frame, so the gas takes one slow tone)
         vec3 tone = mix( imgPalette( 0.03 * audioPhase + 0.5 ), imgPalette( hue + 0.03 * audioPhase ),
                          smoothstep( 0.15, 0.5, length( hd ) ) );
-        vec3 photo = imgLod( ( best_c + 0.5 ) * spacing * 0.55 + 0.5, 1.0 );
+        vec3 photo = richOf( ( best_c + 0.5 ) * spacing * 0.55 + 0.5, 3.6 ); // the mean over a grain: a finer level
+                                                                             // blinked with every detail that wandered
+                                                                             // under it
         vec3 c = mix( tone * 1.4, photo * 1.5, 0.35 + 0.5 * clamp( photoP, 0.0, 1.0 ) ) * ( 0.6 + 0.6 * length( hd ) )
                  * ( 1.0 + 0.4 * clamp( audioKick, 0.0, 1.0 ) );
         col = mix( col, c, smoothstep( rad, rad * 0.5, best ) * w );

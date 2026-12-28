@@ -38,9 +38,10 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
@@ -137,6 +138,17 @@ vec3 imgLod( vec2 uv, float lod )
     uv = mirrorUV( uv );
     return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
 }
+/**  Luminance of a colour (Rec. 601 weights).
+ *
+ * @param c  The colour. (in)
+ *
+ * @return
+ *   The luminance.
+ **/
+float luma( vec3 c )
+{
+    return dot( c, vec3( 0.299, 0.587, 0.114 ) );
+}
 /**  HSV (all 0..1) to RGB.
  *
  * @param c  Hue, saturation and value, all 0..1. (in)
@@ -177,6 +189,39 @@ vec3 glowColour( vec3 photo, vec2 q, float hue0 )
     vec3 own = photo / max( max( photo.r, max( photo.g, photo.b ) ), 1e-3 );
     own = own * own * own;
     return mix( field, own, smoothstep( 0.12, 0.35, satOf( photo ) ) );
+}
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
+/**  What a pattern is drawn on: k = 0 the paper of one colour, 1 the paper's light on the photo's picture.
+ *
+ * @param p      The place, as screenP() gives it. (in)
+ * @param paper  The paper's colour. (in)
+ * @param k      How much of the picture it shows, 0..1. (in)
+ *
+ * @return
+ *   The ground's colour.
+ **/
+vec3 groundOf( vec2 p, vec3 paper, float k )
+{
+    vec3  g = mix( richOf( p * 0.62 + 0.5, 3.6 ), richOf( p * 0.62 + 0.5, 1.5 ), 0.25 );
+    float l = max( luma( g ), 0.004 );
+    return mix( paper, luma( paper ) * g / l * ( 0.35 + 0.85 * l / ( 0.3 + l ) ), k );
 }
 /**  The house palette: a colour of the photo on an arc that turns with the music's hue.
  *
@@ -228,6 +273,7 @@ void main()
     // Cold-press paper.
     float tooth = fbm3( p * 60.0 ) * 0.6 + valueNoise2( p * 180.0 ) * 0.4;
     vec3  paper = vec3( 0.96, 0.95, 0.91 ) * ( 1.0 - 0.06 * clamp( paperP + 0.3, 0.0, 1.3 ) * tooth );
+    paper = groundOf( p, paper, 0.7 );
     vec3  col = paper;
     float T = 0.03 * sceneTime + 0.2 * audioAdvance;
     float S = 1.4 + 1.2 * clamp( bloomP, 0.0, 1.0 );

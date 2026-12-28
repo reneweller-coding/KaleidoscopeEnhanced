@@ -72,7 +72,7 @@ void main()
     // bench, 03.12.2026, in a window that happened to hold a wrap).  The tile's key below counts the missing corner
     // from 3, so that identity steps in front leave it alone, and the photo's level follows the tile's size on
     // screen (used - f).
-    float depth = 2.0 + 1.2 * clamp(depthP, 0.0, 1.0) + 0.6 * clamp(audioSwell, 0.0, 1.0) + f;
+    float depth = 1.0 + 1.2 * clamp(depthP, 0.0, 1.0) + 0.6 * clamp(audioSwell, 0.0, 1.0) + f;
     // The deepest level of the division fades in (wLast): the picture of the level above is kept and mixed with it.
     // As `if (float(i) >= depth) break` the level came and went whole, every tile at once from one frame to the
     // next, whenever the swell carried `depth` over a whole number (02.12.2026).

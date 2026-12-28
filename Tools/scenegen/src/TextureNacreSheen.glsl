@@ -59,6 +59,7 @@ void main()
     vec3 irid = mix(vec3(1.0), thinFilm(d + hueP * 0.159), 0.45);
     float mode = clamp(audioMode, 0.0, 1.0);
     vec3 base = mix(vec3(0.8, 0.85, 0.95), vec3(0.98, 0.86, 0.85), mode);
+    base = groundOf(p, base, 0.7);
     vec3 photo = imgLod(uv, 1.0);
     vec3 col = base * (0.75 + 0.3 * luma(photo));
     col = mix(col, col * irid * 1.25, 0.3 + 0.3 * play * 0.6);

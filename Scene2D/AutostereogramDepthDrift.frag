@@ -5,18 +5,17 @@
 /*! @file
  *
  *  @brief
- *  AUTOSTEREOGRAM DEPTH DRIFT: a random-dot stereogram, the "magic eye": the photo's brightness is the hidden
- *  depth, encoded in a repeating random pattern; with relaxed eyes the photo stands out as relief, and the random
- *  pattern itself drifts slowly sideways, so the relief stays while its dots flow.
+ *  AUTOSTEREOGRAM DEPTH DRIFT: the wallpaper autostereogram: a strip of the picture repeats side by side, and the
+ *  repeats lie closer together where the hidden depth -- the picture's own broad light and dark -- comes forward;
+ *  with relaxed eyes the columns merge and the relief stands out.
  *
- *  Each pixel looks back by one pattern period, corrected by the depth, until it lands in the first strip.
+ *  Until 28.12.2026 the strip was random dots: to eyes that do not merge it, nothing but noise.
  *
  *  Audio Reactivity (structure, not only light):
  *    audioSwell       -> the depth spread (how far the relief stands out)
- *    audioAdvance     -> the dot pattern drifts (integrated)
- *    audioHarmAdvance -> the colour of the noise follows the key
+ *    audioAdvance     -> the strip drifts (integrated)
  *
- *  Knobs: sizeP (the period of the pattern), hueP.
+ *  Knobs: sizeP (the period of the pattern).
  *
  *  @author René Weller
  */
@@ -28,34 +27,20 @@ uniform sampler2D tex0;          ///< The current photo.
 uniform sampler2D tex1;          ///< The next photo (cross-faded in by interpolation).
 uniform float     interpolation; ///< Cross-fade between the photos: 1 = tex0, 0 = tex1.
 
-uniform float sceneTime;        ///< Seconds since this scene was activated.
-uniform float sceneAdvance;     ///< The music's advance since this scene was activated (integrated, never jumps).
-uniform float audioAdvance;     ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
-                                ///< backwards).
-uniform float audioLevel;       ///< Overall loudness, 0..1.
-uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
-uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
-uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
-                                ///< back).
+uniform float sceneTime;      ///< Seconds since this scene was activated.
+uniform float sceneAdvance;   ///< The music's advance since this scene was activated (integrated, never jumps).
+uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps, never runs
+                              ///< backwards).
+uniform float audioLevel;     ///< Overall loudness, 0..1.
+uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
+uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
+uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
 uniform float sizeP; ///< Size knob, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
-/**  Pseudo-random number 0..1 from a 2D point.
- *
- * @param p  The point. (in)
- *
- * @return
- *   A pseudo-random number 0..1.
- **/
-float hash21( vec2 p )
-{
-    vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
-    p3 += dot( p3, p3.yzx + 33.33 );
-    return fract( ( p3.x + p3.y ) * p3.z );
-}
 /**  Mirror-repeat in the shader (the engine's textures mirror, the editor's repeat -- doing it here makes both
  * identical).
  *
@@ -94,17 +79,32 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
-/**  HSV (all 0..1) to RGB.
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
  *
- * @param c  Hue, saturation and value, all 0..1. (in)
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
  *
  * @return
- *   The RGB colour.
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
  **/
-vec3 hsv2rgb( vec3 c )
+vec3 richOf( vec2 uv, float lod )
 {
-    vec3 k = clamp( abs( mod( c.x * 6.0 + vec3( 0.0, 4.0, 2.0 ), 6.0 ) - 3.0 ) - 1.0, 0.0, 1.0 );
-    return c.z * mix( vec3( 1.0 ), k, c.y );
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
+/**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
+ *
+ * @return
+ *   The pixel's centred coordinate (y in -0.5..0.5, x scaled by the aspect).
+ **/
+vec2 screenP()
+{
+    return ( gl_FragCoord.xy / resolution - 0.5 ) * vec2( resolution.x / resolution.y, 1.0 );
 }
 /**  House finish: loudness brightness and the soft highlight roll-off.
  *
@@ -121,24 +121,18 @@ void finish( vec3 col )
 /** Entry point of this shader stage (the file description says what it draws). */
 void main()
 {
-    vec2  fc = gl_FragCoord.xy;
-    float px = resolution.y / 270.0;
-    float T = ( 22.0 + 25.0 * clamp( sizeP, 0.0, 1.0 ) ) * px;
-    float k = T * ( 0.14 + 0.1 * clamp( audioSwell, 0.0, 1.0 ) );
-    float pos = fc.x;
-    for ( int i = 0; i < 40; ++i )
-    {
-        if ( pos < T )
-            break;
-        vec2  pc = vec2( pos, fc.y );
-        float d = luma( imgLod( ( pc - 0.5 * resolution ) / resolution.y * 0.8 + 0.5, 3.0 ) );
-        pos -= T - k * ( d - 0.5 );
-    }
-    float drift = 0.6 * sceneTime + 0.5 * audioAdvance;
-    vec2  g = vec2( pos + drift, fc.y );
-    float h = hash21( floor( g / ( 1.5 * px ) ) );
-    float h2 = hash21( floor( g / ( 1.5 * px ) ) + 17.0 );
-    vec3  pal = hsv2rgb( vec3( fract( 0.08 * audioHarmAdvance + 0.55 * h2 ), 0.55, 1.0 ) );
-    vec3  col = pal * ( 0.25 + 0.9 * h );
+    vec2  p = screenP();
+    float T = 0.30 + 0.22 * clamp( sizeP, 0.0, 1.0 );
+    vec2  uv = p * 0.5 + 0.5 + vec2( 0.004, 0.003 ) * sceneTime;
+    float depth = 0.7 * luma( richOf( uv, 5.0 ) ) + 0.3 * luma( richOf( uv, 3.5 ) );
+    depth = depth / ( 0.35 + depth );
+    // The column's place: a period further every T, pulled together by the depth; mirrored, so the strip has no cut.
+    float drift = 0.012 * sceneTime + 0.02 * audioAdvance;
+    float x = p.x / T + drift + ( 0.5 + 0.5 * clamp( audioSwell, 0.0, 1.0 ) ) * ( depth - 0.5 );
+    float fold = abs( fract( x * 0.5 ) * 2.0 - 1.0 );
+    vec2  strip = vec2( 0.2 + fold * T * 0.9, p.y * 0.8 + 0.5 + 0.35 * drift );
+    vec3  col = richOf( strip, 0.4 );
+    // Nearer is lighter: the relief shows without crossing the eyes, too.
+    col *= 0.45 + 1.0 * depth;
     finish( col );
 }

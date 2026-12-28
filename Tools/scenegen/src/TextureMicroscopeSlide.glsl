@@ -33,7 +33,7 @@ void main()
     float dens = 0.4 + 0.5 * tissue + 0.3 * clamp(audioSpread, 0.0, 1.0);
     // Focus: blur the cell edges as the focus breathes.
     float blur = clamp(0.3 * (1.0 - clamp(focusP, 0.0, 1.0)) + (0.15 + 0.3 * swell) * (0.5 + 0.5 * sin(0.15 * sceneTime + 2.0 * fbm3(w))), 0.02, 0.6);
-    float S = 12.0 + 14.0 * (1.0 - clamp(cellP, 0.0, 1.0));
+    float S = 5.0 + 6.0 * (1.0 - clamp(cellP, 0.0, 1.0));
     vec2 x = w * S + 0.4 * vec2(fbm3(w * 3.0), fbm3(w * 3.0 + 5.0));
     vec2 i = floor(x), f = fract(x);
     float d1 = 9.0, d2 = 9.0; vec2 id = i; vec2 toC = vec2(0.0);
@@ -61,7 +61,7 @@ void main()
     fl *= 1.0 + 0.8 * kick;
     fl = mix(fl, fl * glowColour(imgLod(uv, 6.0), w, hueP * 0.159) * 1.4, 0.15);
     // H&E on white.
-    vec3 he = vec3(0.96, 0.93, 0.95);
+    vec3 he = groundOf(p, vec3(0.96, 0.93, 0.95), 0.75);
     he = mix(he, vec3(0.93, 0.6, 0.75), cyto * 0.7);
     he = mix(he, vec3(0.8, 0.45, 0.65), membrane * 0.6);
     he = mix(he, vec3(0.35, 0.2, 0.55), nucleus * 0.9);

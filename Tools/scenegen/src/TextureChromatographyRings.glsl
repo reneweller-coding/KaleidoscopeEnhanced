@@ -28,6 +28,7 @@ void main()
     float rough = clamp(audioRoughness, 0.0, 1.0);
     vec2 uv = p * 0.5 + 0.5;
     vec3 paper = vec3(0.96, 0.95, 0.92) * (0.97 + 0.03 * fbm3(p * 60.0));
+    paper = groundOf(p, paper, 0.85);
     paper = mix(paper, paper * (0.75 + 0.35 * imgLod(uv, 3.0)), 0.3 * clamp(paperP, 0.0, 1.0));
     vec3 col = paper;
     float T = 0.04 * sceneTime + 0.3 * audioAdvance;

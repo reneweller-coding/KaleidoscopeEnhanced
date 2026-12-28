@@ -21,7 +21,7 @@ void main()
     // (the fringes' spacing no longer on the swell: 280 fringes a unit scaled about the centre moved those at the
     // edge by a radian and more for a small change of the swell -- a jump on the catalogue bench with the event
     // piece, 04.12.2026; the swell lights the reconstruction instead)
-    float k = 120.0 + 160.0 * clamp(fringeP, 0.0, 1.0);
+    float k = 45.0 + 60.0 * clamp(fringeP, 0.0, 1.0);
     // the object wave's phase: the photo's brightness (a phase hologram)
     float obj = luma(imgLod(uv, 1.5)) * (3.0 + 9.0 * clamp(depthP, 0.0, 1.0));
     float refAng = 0.6;
@@ -33,7 +33,7 @@ void main()
     float mis = (view - refAng) * k * 0.6;
     float recon = exp(-mis * mis * 0.02);                        // how well the picture reconstructs
     float beat = cos(k * p.x * (sin(view) - sin(refAng)) + obj); // the moire between viewing and recording
-    vec3 photo = imgLod(uv, 0.3);
+    vec3 photo = richOf(uv, 0.3);
     vec3 tone = imgPalette(0.5 + 0.2 * beat + 0.03 * audioPhase);
     vec3 fr = mix(tone, vec3(0.9), 0.3) * (0.5 + 0.5 * fringe) * 0.6;
     vec3 ghost = photo * (0.5 + 0.5 * beat);

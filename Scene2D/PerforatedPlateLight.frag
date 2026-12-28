@@ -31,7 +31,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -89,6 +90,24 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -116,15 +135,15 @@ void main()
     vec2  p = screenP();
     vec2  uv = p * 0.8 + 0.5;
     float t = 0.04 * sceneTime + 0.3 * audioAdvance;
-    float N = 26.0 + 34.0 * clamp( gridP, 0.0, 1.0 );
+    float N = 13.0 + 15.0 * clamp( gridP, 0.0, 1.0 );
     vec2  q = p * N + vec2( 0.5 * sin( t ), 0.3 * cos( 0.8 * t ) ) * 3.0;
     vec2  cell = floor( q );
     vec2  f = fract( q ) - 0.5;
     vec3  c = imgLod( uv, 1.5 );
     float r = ( 0.18 + 0.28 * luma( c ) ) * ( 0.8 + 0.4 * clamp( audioSwell, 0.0, 1.0 ) );
     float hole = smoothstep( r, r * 0.8, length( f ) );
-    vec3  metal = vec3( 0.12, 0.12, 0.13 ) * ( 0.7 + 0.6 * hash21( cell ) )
+    vec3  metal = 0.35 * richOf( uv, 3.5 ) * ( 0.7 + 0.6 * hash21( cell ) )
                   * ( 0.8 + 0.2 * smoothstep( 0.5, 0.2, length( f ) ) );
-    vec3  col = mix( metal, imgLod( uv, 0.4 ) * 1.35, hole );
+    vec3  col = mix( metal, richOf( uv, 0.4 ) * 1.2, hole );
     finish( col );
 }

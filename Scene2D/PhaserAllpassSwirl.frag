@@ -14,7 +14,7 @@
  *
  *  Audio Reactivity (structure, not only light):
  *    audioAdvance -> the notches wander (integrated)
- *    audioRoughness -> the spacing of the notches (finer waves when rough)
+ *    audioRoughness -> how much of the detail the phaser turns (more when rough)
  *
  *  Knobs: sizeP (the scale of the fine structure), hueP.
  *
@@ -34,7 +34,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 
@@ -96,16 +97,16 @@ void main()
     vec2  uv = p * 0.85 + 0.5;
     float lod = 2.0 + 2.0 * clamp( sizeP, 0.0, 1.0 );
     vec3  low = imgLod( uv, lod );
-    vec3  c = imgLod( uv, 0.3 );
+    vec3  c = imgLod( uv, 1.2 );
     vec3  hi = c - low;
-    float e = 0.004;
+    float e = 0.007;
     vec3  hx = ( imgLod( uv + vec2( e, 0.0 ), 0.3 ) - imgLod( uv - vec2( e, 0.0 ), 0.3 ) );
     vec3  hy = ( imgLod( uv + vec2( 0.0, e ), 0.3 ) - imgLod( uv - vec2( 0.0, e ), 0.3 ) );
     vec3  hq = ( hx + hy ) * 4.0;
-    float k = 3.0 + 6.0 * clamp( audioRoughness, 0.0, 1.0 );
+    float k = 6.0;
     float phi = 3.0 * ( 0.5 + 0.5 * sin( k * 0.5 * ( p.x + 0.6 * p.y ) - 0.15 * audioAdvance - 0.1 * sceneTime ) )
                 + 2.0 * sin( 2.0 * length( p ) - 0.05 * audioAdvance );
     vec3  rotd = hi * cos( phi ) + hq * sin( phi );
-    vec3  col = low + 1.1 * rotd;
+    vec3  col = low + ( 0.9 + 0.5 * clamp( audioRoughness, 0.0, 1.0 ) ) * rotd;
     finish( col * 1.1 );
 }

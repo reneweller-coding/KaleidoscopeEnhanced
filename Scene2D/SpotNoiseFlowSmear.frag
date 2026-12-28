@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -91,6 +92,24 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  2D rotation matrix.
  *
  * @param a  The angle in radians. (in)
@@ -143,14 +162,14 @@ void main()
             vec2  h = hash22( cj );
             vec2  pt = ( cj + 0.5 + 0.45 * ( h - 0.5 ) * 2.0 ) * S;
             vec2  uvq = pt * 0.85 + 0.5;
-            float e = 0.012;
-            float gx = luma( imgLod( uvq + vec2( e, 0.0 ), 2.5 ) ) - luma( imgLod( uvq - vec2( e, 0.0 ), 2.5 ) );
-            float gy = luma( imgLod( uvq + vec2( 0.0, e ), 2.5 ) ) - luma( imgLod( uvq - vec2( 0.0, e ), 2.5 ) );
+            float e = 0.05;
+            float gx = luma( imgLod( uvq + vec2( e, 0.0 ), 5.2 ) ) - luma( imgLod( uvq - vec2( e, 0.0 ), 5.2 ) );
+            float gy = luma( imgLod( uvq + vec2( 0.0, e ), 5.2 ) ) - luma( imgLod( uvq - vec2( 0.0, e ), 5.2 ) );
             float th = atan( gy, gx ) + 1.5708 + rot;
             vec2  d = rot2( -th ) * ( p - pt ) / S;
             float en = ( d.x / len ) * ( d.x / len ) + d.y * d.y * 2.2;
             float w = exp( -en * 2.0 );
-            vec3  c = imgLod( uvq, 1.0 );
+            vec3  c = richOf( uvq, 2.4 );
             c = mix( vec3( luma( c ) ), c, 1.35 );
             acc += c * w;
             wsum += w;

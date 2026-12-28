@@ -8,7 +8,7 @@
  *  Vertex stage companion to LaserArena.frag -- see that file's header for this scene's description.
  *
  *  Audio Reactivity:
- *    audioBarPhase  -> the fan sweep of every beam (pre-integrated phase)
+ *    audioAdvance   -> the fan sweep of every beam (the music's way: it never jumps)
  *    audioBeatPhase -> the strobe on the beams' brightness
  *    audioKick      -> punch on every hit
  *    audioDropSlow  -> floods the rig (light, eased)
@@ -40,7 +40,7 @@ uniform mat4  projM;  ///< Projection matrix.
 uniform float eyeOff; ///< Stereo eye offset (0 in mono).
 uniform float time;   ///< Seconds since this activation, plus a rolled start (see sceneTime).
 
-uniform float audioBarPhase;  ///< Position within the current bar, 0..1.
+uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighted energy (never jumps).
 uniform float audioBeatPhase; ///< Position within the current beat, 0..1.
 uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
@@ -89,7 +89,8 @@ void main()
     // Fan of beams sweeping with the bar; the drop points them all up.
     float k = floor( bi / 4.0 ) / 19.0; // 0..1 across one tower's fan
     float fan = ( k - 0.5 ) * 1.9;
-    float sweep = sin( 6.2831853 * audioBarPhase + h1 * 6.2831853 ) * 0.85;
+    // (on the music's way since 28.12.2026: over a whole bar's phase the beams crossed the hall in half a second)
+    float sweep = sin( time * 0.22 + audioAdvance * 0.5 + h1 * 6.2831853 ) * 0.85;
     float yaw = fan * ( 0.55 + 0.25 * sweep ) - tw_sgn * 0.42;
     float pitch = -0.30 + 0.55 * sweep
                   + ( h2 - 0.5 ) * 0.45; // (drop camera pitch removed, V7d)

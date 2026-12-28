@@ -404,7 +404,7 @@ void ChainLab::resetWalk( bool headless )
     w.whole = 0.f;
     w.mirror = 0.f;
     w.restPhase = 0;
-    w.restLast = w.restStays = false;
+    w.restStays = false;
     w.sectionWorld.clear();
     // A lab whose pieces stand still (no acts): their cut comes from the rolled knobs.
     {

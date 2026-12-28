@@ -97,7 +97,8 @@ struct ChainWorld
     float fadeDur[WalkN] = {};        ///< Fade length per stage, seconds.
     bool  fading[WalkN] = {};         ///< Stage is fading to x1.
     float pieceW[4] = { 0, 0, 1, 0 }; ///< Uniform pieceW: the cut's seed, the view shown, the next one, how far.
-    float photoB = 0.f;               ///< 1: the world shows the second photo (texPhotoB0/1) instead of the first.
+    float photoB = 0.f;               ///< 1: it shows what stands in the second photo's place (texPhotoB0/1): the
+                                      ///< picture of a mirror world (LiveChamber), for a world that bends nothing.
     float tube[4] = { 0, 0, 0, 0 };   ///< The tunnel's tube: sides (0 round), roundness of the corners, turn per unit
                                       ///< of the way, depth of the ribs.
     float farLight = 1.f;             ///< The tunnel lab's light at the far end.
@@ -205,6 +206,7 @@ struct ChainWalk : ChainWorld
     float                              skinW[4] = { 0, 0, 1, 0 }; ///< 3D labs: pieceW of the pieces to come.
     float                              skinAge = 0.f;             ///< 3D labs: seconds of music time since nextSkin().
     int                                actN = 0;                  ///< Acts begun so far (the passes see a new one).
+    int                                pictures = 0;              ///< ChainLab::pictureTurn().
     ChainWorld                         old;                       ///< The world going out while phase is not 0.
     float                              glideWait = 12.f; ///< Seconds until the pieces glide on to their next view.
     float                              age = 0.f;        ///< Seconds of music time the current world has been on.
@@ -220,12 +222,10 @@ struct ChainWalk : ChainWorld
     int                                maskKind = 0; ///< Kind of the mask (acField() in Tools/scenegen/act_lib.glsl).
     float                              maskSeed = 0.f;            ///< Seed of the mask.
     float                              maskEdge = 0.2f;           ///< Width of its edge.
-    int restPhase = 0; ///< The photo whole between two worlds: 0 no, 1 the world joins, 2 whole, 3 it breaks
-                       ///< up.
+    int restPhase = 0; ///< The photo whole on a journey through several labs: 0 no, 1 the world joins, 2 whole, 3 it
+                       ///< breaks up.
     float restU = 0.f; ///< Progress of phase 1 and 3, 0..1; in phase 2 the seconds it has stood.
     float restDur = 5.f;                                          ///< Length of phase 1 and 3, seconds.
-    float restHold = 4.f;                                         ///< How long the photo stays whole, seconds.
-    bool  restLast = false;  ///< The last change of worlds went through the whole photo.
     bool  restStays = false; ///< A journey through several labs asked for the whole photo: it stands until the lab may
                              ///< go on (LabStand::home), and no new world comes after it.
     float                     ahead = 0.f;    ///< Tunnel lab: how far ahead of the camera the coming section begins.

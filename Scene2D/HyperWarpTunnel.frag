@@ -304,7 +304,7 @@ void main()
     vec3 spoke_col = palNorm( 0.5 );
     vec3 streak_col = palNorm( 0.15 );
 
-    float rings = pow( 0.5 + 0.5 * cos( z * 1.1 - ( time * 2.6 * spd + audioAdvance * 4.0 ) ), 9.0 );
+    float rings = pow( 0.5 + 0.5 * cos( z * 1.1 - ( time * 1.6 * spd + audioAdvance * 1.2 ) ), 9.0 );
     float spokes = pow( abs( cos( a * 9.0 + z * 0.4 ) ), 7.0 );
 
     // Warp streaks: a fan of 18 radial light lines with a NARROW BRIGHT CORE and
@@ -323,7 +323,7 @@ void main()
     float       sh = 0.30 + 0.70 * hash11( sid );
     float dash = 0.30
                  + 0.70
-                       * pow( 0.5 + 0.5 * sin( z * 2.0 - ( time * 3.0 * spd + audioAdvance * 5.0 ) + sid * 1.7 ), 3.0 );
+                       * pow( 0.5 + 0.5 * sin( z * 2.0 - ( time * 1.8 * spd + audioAdvance * 1.5 ) + sid * 1.7 ), 3.0 );
     float       streak = ( core * sh * dash + 0.22 * tail ) * depth_fade;
 
     // Vanishing point: a COMPACT core (sigma ~32 px at 1080p) plus a small halo,

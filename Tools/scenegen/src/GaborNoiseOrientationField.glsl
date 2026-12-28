@@ -26,9 +26,9 @@ void main()
             vec2 h = hash22(cj);
             vec2 pt = (cj + 0.5 + 0.45 * (h - 0.5) * 2.0) * S;
             vec2 uvq = pt * 0.85 + 0.5;
-            float e = 0.01;
-            float gx = luma(imgLod(uvq + vec2(e, 0.0), 3.0)) - luma(imgLod(uvq - vec2(e, 0.0), 3.0));
-            float gy = luma(imgLod(uvq + vec2(0.0, e), 3.0)) - luma(imgLod(uvq - vec2(0.0, e), 3.0));
+            float e = 0.05;
+            float gx = luma(imgLod(uvq + vec2(e, 0.0), 5.2)) - luma(imgLod(uvq - vec2(e, 0.0), 5.2));
+            float gy = luma(imgLod(uvq + vec2(0.0, e), 5.2)) - luma(imgLod(uvq - vec2(0.0, e), 5.2));
             float th = atan(gy, gx) + 1.5708 * 0.0 + rot;
             vec2 d = p - pt;
             float w = exp(-dot(d, d) / (S * S * 1.1));

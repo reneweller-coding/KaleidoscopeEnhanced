@@ -38,11 +38,11 @@ SCENE = re.compile(r"[ \t]*<TextureShader\b.*?</TextureShader>", re.S)
 
 
 def entries(preset):
-    """The 2D scenes of a preset: name -> its entry."""
+    """The scenes of a preset: name -> its entry."""
     text = io.open(os.path.join(ROOT, "Presets", preset + ".xml"), encoding="utf-8").read()
     found = {}
     for m in SCENE.finditer(text):
-        n = re.search(r'Scene2D[\\/]+(\w+)\.frag"', m.group(0).split(">", 1)[0])
+        n = re.search(r'Scene[23]D[\\/]+(\w+)\.frag"', m.group(0).split(">", 1)[0])
         if n:
             found.setdefault(n.group(1), m.group(0))
     return text, found
@@ -51,13 +51,13 @@ def entries(preset):
 def film(tag, args):
     """Films every scene once with the export and notes when each one begins."""
     text, known = entries("Komplett")
-    names = args.names.split(",") if args.names else list(known)
+    names = args.names.split(",") if args.names else [x for x in known if "Scene2D" in known[x].split(">", 1)[0]]
     k, n = (int(x) for x in args.part.split("/"))
     names = [x for x in names if x in known][k::n]
     os.makedirs(OUT, exist_ok=True)
     preset = "Sweep" + tag
     head = re.sub(r'ConfigurationName="[^"]*"', 'ConfigurationName="%s" hidden="true"' % preset,
-                  re.search(r"<configuration\b[^>]*>", text).group(0))
+                  re.sub(r'\shidden="[^"]*"', "", re.search(r"<configuration\b[^>]*>", text).group(0)))
 
     def bare(block):
         first, rest = block.split(">", 1)
@@ -89,6 +89,8 @@ def film(tag, args):
             io.open(log, "w", encoding="utf-8").write(said)
     finally:
         os.unlink(path)
+    if "Configuration '%s' not found" % preset in said:
+        sys.exit("%s: the program did not take the preset, the film shows another one (see %s)" % (tag, log))
     rows = re.findall(r"^\[sweep\]\s+(\d+)/\d+\s+t=([\d.]+)s\s+(\S+)", said, re.M)
     io.open(os.path.join(OUT, tag + ".tsv"), "w", encoding="utf-8", newline="\n").write("".join(
         "%s\t%s\n" % (re.sub(r"\.\w+$", "", re.split(r"[\\/]+", r[2])[-1]), r[1]) for r in rows if r[0] != "0"))
@@ -226,14 +228,29 @@ def tables(tags, args):
             c = l.rstrip("\n").split("\t")
             look[c[0]] = [float(x) for x in c[1:]]
     worlds, pace, own = [], [], set()
+    eye = {}  # picked by eye: the photo stands behind something, in tiles or in other colours
+    for l in io.open(os.path.join(ROOT, "Tools", "photo_worlds_by_eye.tsv"), encoding="utf-8"):
+        if l.strip() and l[0] != "#":
+            c = l.split()
+            eye[c[0]] = [float(x) for x in c[1:]]
+    keep = {n[1:] for n in eye if n[0] == "-"}  # mirrors of their own: a world behind them would be one too many
+    eye = {n: v for n, v in eye.items() if n[0] != "-"}
     for name, (share, shown, stretch, speed, change) in sorted(look.items()):
         path = os.path.join(ROOT, "Scene2D", name + ".frag")
         if not os.path.exists(path):
             continue
         src = io.open(path, encoding="utf-8", errors="replace").read()
         lab = re.search(r"\blabActs\s*\(|\bchain\s*\(", src)
-        if share >= args.least and not lab and not re.search(r"\bmirrorWay\s*\(", src):
-            worlds.append("%s\t%.2f\t%d\t%d\n" % (name, shown, stretch > 1.5, "texPhotoB0" in src))
+        if name in eye and share < args.least:
+            # a scale found in a trace of the photo is a guess: kept near one
+            if share < 0.1:
+                shown = min(max(shown, 0.5), 1.0) if shown > 0 else 0.7
+            stretch = stretch if share >= 0.06 else 1.0
+        size = eye.get(name, [])
+        if len(size) > 1:
+            shown, stretch = size[0], 2.0 * size[1]
+        if name in eye or share >= args.least and name not in keep and not lab and not re.search(r"\bmirrorWay\s*\(", src):
+            worlds.append("%s\t%.2f\t%d\t%d\n" % (name, shown, stretch > 1.5, size[2] if len(size) > 2 else "texPhotoB0" in src))
             own.add(name)
         if lab:
             continue  # a lab walks through its worlds at its own pace
@@ -243,14 +260,23 @@ def tables(tags, args):
             k = max(0.8 * (40.0 / speed) ** 0.6, 0.4)
         if k > 1.0:
             k = max(min(k, 1.6 / max(change, 0.01)), 1.0)
-        if name in own:  # small things on a photo at rest: the mean is low, they are not; and its world moves by itself
+        if name in own and share >= 0.3:  # small things on a photo at rest: the mean is low, they are not; and its world moves by itself
             k = min(k, 1.6)
         if abs(k - 1.0) > 0.07:
             pace.append("Scene2D/%s\t%.2f\n" % (name, k))
+    for name, size in eye.items():
+        path = os.path.join(ROOT, "Scene3D", name + ".frag")
+        if name not in own and len(size) == 2 and os.path.exists(path):
+            src = io.open(path, encoding="utf-8", errors="replace").read()
+            worlds.append("%s\t%.2f\t%d\t%d\n" % (name, size[0], size[1], "texPhotoB0" in src))
+            own.add(name)
+    print("picked by eye but not found:", sorted(set(eye) - own))
+    worlds.sort()
     io.open(os.path.join(ROOT, "Engine", "photo_worlds.tsv"), "w", encoding="utf-8", newline="\n").write(
         "# The scenes that show the photo for the most part as it is: they get one of its worlds instead\n"
-        "# (Source/LiveChamber.h, Engine/PhotoWorlds.frag).  Written by Tools/scene_look.py from their pictures.\n"
-        "# scene, how many of the photo's heights the screen shows, 1: stretched over the frame, 1: reads the second photo too\n"
+        "# (Source/LiveChamber.h, Engine/PhotoWorlds.frag).  Written by Tools/scene_look.py from their pictures and from\n"
+        "# Tools/photo_worlds_by_eye.tsv.\n"
+        "# scene, how many of the photo's heights the screen shows, 1: stretched over the frame, 1: reads the second photo too, 2: a world only there\n"
         + "".join(worlds))
     io.open(os.path.join(ROOT, "Engine", "pace.tsv"), "w", encoding="utf-8", newline="\n").write(
         "# How fast the music's clock runs for a 2D scene (EffectShader::setUniforms(), placeprobe::tempo()): one that hardly\n"
@@ -310,7 +336,7 @@ def main():
     ap.add_argument("--music", default=os.path.join(ROOT, "Release", "scene_look", "music.wav"))
     ap.add_argument("--photo", default=os.path.join(ROOT, "Images", "treibholzhaufen-orange-amethyst.jpg"))
     ap.add_argument("--show", action="store_true", help="as in the show: with the photo's worlds and the music's clock")
-    ap.add_argument("--least", type=float, default=0.3, help="from this share on a scene gets a world")
+    ap.add_argument("--least", type=float, default=0.15, help="from this share on a scene gets a world")
     args = ap.parse_args()
     if args.film:
         film(args.film, args)

@@ -43,12 +43,13 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 uniform float audioRoughness; ///< Roughness (dissonance) of the sound, 0..1.
 uniform float audioMode;      ///< Mode of the music: 0 minor .. 1 major.
-uniform float audioHigh;      ///< High band level, 0..1.
+uniform float audioHigh;      ///< High band level (above 6 kHz), 0..1.
 
 uniform float seamsP; ///< Seams knob: base seam count, 0..1.
 uniform float scaleP; ///< Scale knob.
@@ -251,7 +252,7 @@ void main()
 {
     vec2  p = screenP();
     float hi = clamp( audioHigh * 1.5, 0.0, 1.0 );
-    gT = sceneTime * 0.8 + 6.0 * audioAdvance;
+    gT = sceneTime * 0.5 + 1.5 * audioAdvance;
     gCurve = 0.4 + 1.2 * clamp( curveP, 0.0, 1.0 );
     gRough = clamp( audioRoughness, 0.0, 1.0 );
     float sc = 1.0 + 1.2 * clamp( scaleP, 0.0, 1.0 );

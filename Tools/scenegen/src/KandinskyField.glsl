@@ -38,6 +38,7 @@ void main()
     float mode = clamp(audioMode, 0.0, 1.0);
     vec2 uv = p * 0.5 + 0.5;
     vec3 ground = mix(vec3(0.05, 0.07, 0.15), vec3(0.93, 0.88, 0.76), mode);
+    ground = groundOf(p, ground, 0.8);
     ground = mix(ground, ground * (0.7 + 0.6 * imgLod(uv, 5.0)), 0.3 + 0.4 * swell);
     ground *= 0.9 + 0.1 * smoothstep(-0.8, 0.8, p.y + 0.3 * sin(p.x));
     vec3 col = ground;

@@ -237,7 +237,7 @@ void main()
     float n = 6.5 + 2.0 * sin( 0.6 * h ) + 0.5 * sin( 0.27 * h + 1.0 );
     float rim_k = 2.0 + 3.0 * clamp( rimP, 0.0, 1.0 ) - 1.2 * clamp( audioSwell, 0.0, 1.0 );
     float height = 1.42 + 0.2 * clamp( heightP, 0.0, 1.0 );
-    float fly = 0.025 * sceneTime + 0.1 * audioAdvance;
+    float fly = 0.025 * sceneTime + 0.05 * audioAdvance;
     vec3  ro = height * normalize( vec3( cos( fly ), 0.45 * sin( 0.7 * fly ), sin( fly ) ) );
     vec3  at = 0.85 * normalize( vec3( cos( fly + 0.45 ), 0.4 * sin( 0.7 * fly + 0.4 ), sin( fly + 0.45 ) ) );
     vec3  fw = normalize( at - ro );
@@ -251,7 +251,7 @@ void main()
     {
         float d = bulb( ro + rd * t, n, trap );
         glow += exp( -40.0 * max( d, 0.0 ) ) * 0.015;
-        if ( d < 0.0005 * ( 1.0 + 2.0 * t ) )
+        if ( d < 0.0016 * ( 1.0 + 2.0 * t ) )
         {
             hit = true;
             break;
@@ -263,7 +263,7 @@ void main()
     if ( hit )
     {
         vec3  x = ro + rd * t;
-        float e = 0.0008 * ( 1.0 + 2.0 * t ), tr;
+        float e = 0.004 * ( 1.0 + 2.0 * t ), tr; // (0.0008: finer than a pixel, the rims flickered)
         vec3 nrm = normalize( vec3( bulb( x + vec3( e, 0.0, 0.0 ), n, tr ) - bulb( x - vec3( e, 0.0, 0.0 ), n, tr ),
                                     bulb( x + vec3( 0.0, e, 0.0 ), n, tr ) - bulb( x - vec3( 0.0, e, 0.0 ), n, tr ),
                                     bulb( x + vec3( 0.0, 0.0, e ), n, tr ) - bulb( x - vec3( 0.0, 0.0, e ), n, tr ) ) );

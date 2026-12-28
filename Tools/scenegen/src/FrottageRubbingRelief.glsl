@@ -29,6 +29,7 @@ void main()
     float band = exp(-pow(dot(p, ax) - 0.45 * sin(0.04 * audioAdvance + 0.05 * sceneTime), 2.0) / 0.18);
     float ink = stroke * mark * (0.5 + 0.5 * band);
     vec3 paper = vec3(0.96, 0.94, 0.9) * (0.94 + 0.08 * tooth);
+    paper = groundOf(p, paper, 0.9);
     vec3 pencil = mix(vec3(0.15, 0.15, 0.2), c * 0.5, 0.45);
     finish(mix(paper, pencil, ink * 0.95));
 }

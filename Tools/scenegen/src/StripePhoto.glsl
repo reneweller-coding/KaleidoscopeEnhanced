@@ -28,20 +28,21 @@ void main()
     float ang = 0.3 * sin(0.01 * sceneTime) + 0.2 * audioPhase;
     vec2 d = vec2(cos(ang), sin(ang));
     vec2 nrm = vec2(-d.y, d.x);
-    float N = 30.0 + 40.0 * clamp(stripeP, 0.0, 1.0);
+    float N = 14.0 + 18.0 * clamp(stripeP, 0.0, 1.0);
     // Displacement: the photo's brightness lifts the stripes (perpendicular to them).
-    float lum = luma(imgLod(uv, 4.0)) * 0.8 + 0.2 * luma(imgLod(uv, 2.5));
-    float depth = (0.04 + 0.08 * clamp(audioSpread, 0.0, 1.0));
+    float lum = luma(richOf(uv, 4.0)) * 0.8 + 0.2 * luma(richOf(uv, 2.5));
+    float depth = (0.10 + 0.08 * clamp(audioSpread, 0.0, 1.0));
     float T = 0.05 * sceneTime + 0.3 * audioAdvance;
     float x = (dot(p, nrm) + depth * lum) * N - T * 10.0;
     float f = abs(fract(x) - 0.5) * 2.0;
     float px = fwidth(x) * 2.0 + 1e-4;
-    float w = 0.12 + 0.3 * clamp(widthP, 0.0, 1.0);
+    float w = 0.2 + 0.25 * clamp(widthP, 0.0, 1.0) + 0.25 * clamp(lum, 0.0, 1.0); // wider where the picture is bright
     float line = smoothstep(w + px, w - px, f);
     line = mix(line, w, smoothstep(0.4, 0.9, px));
-    vec3 pc = imgLod(uv, 1.5);
-    vec3 lc = mix(vec3(1.0), glowColour(pc, p, hueP * 0.159), 0.15 + 0.7 * swell);
-    vec3 dark = lc * line * (0.8 + 0.5 * kick);
-    vec3 light = mix(vec3(0.94, 0.92, 0.88), lc * 0.2, line);
+    // Stripes and ground both carry the picture (white stripes on black, black on paper, were nearly one colour).
+    vec3 pc = richOf(uv, 0.6);
+    vec3 lc = mix(pc * 1.2, glowColour(pc, p, hueP * 0.159), 0.1 + 0.4 * swell);
+    vec3 dark = mix(pc * 0.12, lc * (0.9 + 0.4 * kick), line);
+    vec3 light = mix(pc * 0.95 + 0.05, lc * 0.1, line);
     finish(mix(dark, light, mode));
 }

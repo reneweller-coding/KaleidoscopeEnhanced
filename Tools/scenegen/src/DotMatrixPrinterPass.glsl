@@ -34,6 +34,7 @@ void main()
     float headY = fract(t * 0.3) * 1.4 - 0.7;
     float head = exp(-pow((p.y - headY) / 0.07, 2.0));
     vec3 paper = vec3(0.86, 0.84, 0.78);
+    paper = groundOf(p, paper, 0.9);
     vec3 col = mix(paper, clamp(mix(vec3(luma(c)), c, 1.7), 0.0, 1.0) * 0.85, dotm) * (1.0 + 0.3 * head);
     finish(col);
 }

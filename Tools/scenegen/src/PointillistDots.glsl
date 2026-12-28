@@ -27,8 +27,9 @@ void main()
     float hi = clamp(audioHigh * 1.5, 0.0, 1.0);
     float zoom = 0.6 + 0.6 * clamp(zoomP, 0.0, 1.0);
     vec2 uv0 = p * zoom + 0.5 + vec2(0.004, 0.003) * sceneTime;
-    float ds = (0.018 + 0.016 * clamp(sizeP, 0.0, 1.0)) * (1.2 - 0.4 * clamp(audioSpread, 0.0, 1.0));
+    float ds = (0.026 + 0.018 * clamp(sizeP, 0.0, 1.0)) * (1.2 - 0.4 * clamp(audioSpread, 0.0, 1.0));
     vec3 canvas = vec3(0.92, 0.9, 0.84);
+    canvas = groundOf(p, canvas, 0.9);
     vec3 col = canvas * 0.9;
     float rep = 0.15 * sceneTime + 1.5 * audioAdvance;
     // Two staggered layers of dabs so they overlap and fill the canvas.
@@ -44,17 +45,17 @@ void main()
             float gen = floor(rep * (0.3 + 0.4 * h) + h);
             vec2 c = id + 0.5 + (0.3 + 0.2 * clamp(audioRoughness, 0.0, 1.0)) * (hash22(id + gen) - 0.5);
             vec2 cp = (c - fl * vec2(0.5, 0.37)) * ds;
-            vec3 ph = imgLod(cp * zoom + 0.5 + vec2(0.004, 0.003) * sceneTime, 2.0);
+            vec3 ph = richOf(cp * zoom + 0.5 + vec2(0.004, 0.003) * sceneTime, 3.0);
             // Split the photo colour into pure pigments: the dab takes the
             // hue, pushed to full saturation, or its complement / white, so
             // the average matches the photo but the dabs are pure.
             float hh = hue_of(ph);
             float sat = satOf(ph);
             float pick = hash21(id + gen * 3.0 + 5.0);
-            float split = 0.25 + 0.5 * clamp(splitP, 0.0, 1.0);
+            float split = 0.12 + 0.22 * clamp(splitP, 0.0, 1.0);
             float hue = fract(hh + (pick < split * 0.5 ? 0.5 : pick < split ? 0.08 : 0.0) + 0.04 * (clamp(audioMode, 0.0, 1.0) - 0.5));
-            if (sat < 0.12) hue = fract(hueP * 0.159 + 0.2 * valueNoise2(cp * 3.0) + (pick < split * 0.5 ? 0.5 : 0.0));
-            vec3 dab = hsv2rgb(vec3(hue, 0.5 + 0.35 * swell, 0.3 + 0.9 * luma(ph)));
+            if (sat < 0.04) hue = fract(hueP * 0.159 + 0.2 * valueNoise2(cp * 3.0) + (pick < split * 0.5 ? 0.5 : 0.0));
+            vec3 dab = hsv2rgb(vec3(hue, 0.5 + 0.35 * swell, 0.12 + 0.95 * luma(ph)));
             if (pick > 0.93) dab = mix(dab, vec3(1.0, 0.98, 0.9), 0.5 + 0.4 * hi);    // flecks of light
             // Dab shape: round, slightly elongated along the forms.
             vec2 gdir = normalize(texGrad(cp * zoom + 0.5, 4.0) + 1e-4);

@@ -86,9 +86,11 @@ void main()
     vec2 uv = gl_FragCoord.xy / resolution;
     vec2 px = 1.0 / resolution;
 
-    vec4  s = texture( texShards, uv );
-    vec3  col = s.rgb;
-    float cover = clamp( s.a, 0.0, 1.0 );
+    vec4 s = texture( texShards, uv );
+    vec3 col = s.rgb / max( s.a, 0.05 ); // the mean of what landed here (the sum, until 28.12.2026, was grey and dim)
+    // One and a half samples of weight 0.04 land on a pixel of a shard; any at all makes it solid.  (Against 0.28 ..
+    // 0.52, until 28.12.2026, nothing but overlaps ever was: the shards were drawn as empty frames.)
+    float cover = smoothstep( 0.01, 0.035, s.a );
 
     // The gaps: where no shard is, the frame falls away into near-black with
     // just a memory of the photo, which is what sells the pieces as SOLID.
@@ -99,21 +101,21 @@ void main()
     // Harder shard/void decision: the soft 0.05..0.35 ramp blended every
     // shard into its neighbours, which is what made the field read as
     // fine noise rather than as broken glass.
-    col = mix( bg * 0.35, col, smoothstep( 0.28, 0.52, cover ) );
+    col = mix( bg * 0.35, col, cover );
 
     // Rim light on the shard edges: the gradient of the coverage mask marks
     // every break line, and a hard specular there reads as glass.
-    float cx = texture( texShards, uv + vec2( px.x * 1.5, 0.0 ) ).a
-               - texture( texShards, uv - vec2( px.x * 1.5, 0.0 ) ).a;
-    float cy = texture( texShards, uv + vec2( 0.0, px.y * 1.5 ) ).a
-               - texture( texShards, uv - vec2( 0.0, px.y * 1.5 ) ).a;
-    float edge = clamp( length( vec2( cx, cy ) ) * 5.0, 0.0, 1.0 );
+    float cx = smoothstep( 0.01, 0.035, texture( texShards, uv + vec2( px.x * 1.5, 0.0 ) ).a )
+               - smoothstep( 0.01, 0.035, texture( texShards, uv - vec2( px.x * 1.5, 0.0 ) ).a );
+    float cy = smoothstep( 0.01, 0.035, texture( texShards, uv + vec2( 0.0, px.y * 1.5 ) ).a )
+               - smoothstep( 0.01, 0.035, texture( texShards, uv - vec2( 0.0, px.y * 1.5 ) ).a );
+    float edge = clamp( length( vec2( cx, cy ) ), 0.0, 1.0 );
 
     vec3 tint = imgPalette( 0.0 ) * 1.35;
     // (03.12.2026: the drums' light at 40 %, the catalogue bench counted it as flicker or a jump)
     // (the kick at 40 % of the rims' own light and the treble slowed since 04.12.2026)
-    col += tint * edge * ( 0.35 + 0.9 * glowP ) * ( 0.85 + 0.34 * audioKick );
-    col += vec3( 0.9, 0.95, 1.0 ) * edge * audioHighSlow * 0.5;
+    col += tint * edge * ( 0.12 + 0.3 * glowP ) * ( 0.85 + 0.34 * audioKick );
+    col += vec3( 0.9, 0.95, 1.0 ) * edge * audioHighSlow * 0.2;
 
     // A drop flashes the whole break pattern.
     col += tint * edge * audioDropSlow * 0.5; // (the drop itself at 1.2 until 04.12.2026)
@@ -122,7 +124,9 @@ void main()
     col = col / ( 1.0 + col * 0.28 );
     // The shards measured as fine noise: without a floor under the
     // photo term and a stronger edge, no individual shard reads.
-    col = col * 1.7 + pow( max( col, 0.0 ), vec3( 0.75 ) ) * 0.35;
+    // (The floor is the shard's own light, not a lift towards grey, since 28.12.2026.)
+    float shard = dot( col, vec3( 0.299, 0.587, 0.114 ) );
+    col = max( mix( vec3( shard ), col, 1.5 ), 0.0 ) * ( 1.1 + 0.9 * shard );
     col /= 1.0 + 0.35 * max( col.r, max( col.g, col.b ) );
     fragColor = vec4( col, interpolation );
 }

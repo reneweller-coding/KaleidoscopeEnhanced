@@ -32,6 +32,7 @@ void main()
     float line2 = (1.0 - smoothstep(w * 0.6, w, abs(r - rose2))) * smoothstep(0.35, 0.6, dark);
     float ink = max(line, line2);
     vec3 paper = vec3(0.95, 0.93, 0.88);
+    paper = groundOf(p, paper, 0.9);
     vec3 pen = mix(vec3(0.05, 0.05, 0.08), imgLod((ci + 0.5) * S * 0.85 + 0.5, 1.0) * 0.4, 0.3);
     finish(mix(paper, pen, ink));
 }

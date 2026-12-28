@@ -69,6 +69,35 @@ vec3 imgLod( vec2 uv, float lod )
     uv = mirrorUV( uv );
     return ( interpolation * textureLod( tex0, uv, lod ) + ( 1.0 - interpolation ) * textureLod( tex1, uv, lod ) ).rgb;
 }
+/**  Luminance of a colour (Rec. 601 weights).
+ *
+ * @param c  The colour. (in)
+ *
+ * @return
+ *   The luminance.
+ **/
+float luma( vec3 c )
+{
+    return dot( c, vec3( 0.299, 0.587, 0.114 ) );
+}
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -146,8 +175,8 @@ void main()
     float slide = 0.01 * audioAdvance + 0.02 * sceneTime;
     vec2  uv = vec2( t * 3.0 + slide, 0.5 + 0.28 * sin( 6.2831853 * t * 1.0 + 0.5 * slide ) ); // the photo there and
                                                                                                // back
-    vec3  c = imgLod( uv, 0.8 );
-    vec3  pc = imgLod( p * 0.85 + 0.5, 1.5 );
+    vec3  c = richOf( uv, 3.0 );
+    vec3  pc = richOf( p * 0.85 + 0.5, 1.5 );
     vec3  col = mix( c, pc, 0.25 );
     float edge = 0.85 + 0.15 * cos( 60.0 * t );
     finish( col * edge * 1.15 );

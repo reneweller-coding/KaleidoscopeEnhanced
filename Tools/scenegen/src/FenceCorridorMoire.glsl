@@ -16,7 +16,7 @@ void main()
 {
     vec2 p = screenP();
     vec2 uv = p * 0.8 + 0.5;
-    float run = 0.05 * sceneTime + 1.0 * audioAdvance;
+    float run = 0.05 * sceneTime + 0.35 * audioAdvance;
     float gap = 1.0 + 0.4 * sin(6.2831853 * clamp(audioPhrasePos, 0.0, 1.0));
     float m = 1.0;
     float N = 8.0 + 14.0 * clamp(meshP, 0.0, 1.0);

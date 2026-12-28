@@ -33,7 +33,8 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 
@@ -92,6 +93,39 @@ float luma( vec3 c )
 {
     return dot( c, vec3( 0.299, 0.587, 0.114 ) );
 }
+/**  The photo's picture at a place with its light and shade drawn apart and its colours further from grey: about 1 on
+ * the mean.
+ *
+ * @param uv   Coordinate in the photo. (in)
+ * @param lod  Mip level of the photo (0 = full detail). (in)
+ *
+ * @return
+ *   The colour, about 1 on the mean.
+ *
+ * A material: multiplied with a light, or as it is.
+ **/
+vec3 richOf( vec2 uv, float lod )
+{
+    vec3  c = imgLod( uv, lod );
+    float l = max( luma( c ), 0.004 ), x = log2( l / max( luma( imgLod( vec2( 0.5 ), 9.0 ) ), 0.04 ) );
+    c = c / l * exp2( 1.5 * x / ( 1.0 + 0.22 * abs( x ) ) );
+    return max( mix( vec3( luma( c ) ), c, 1.4 ), 0.0 );
+}
+/**  What a pattern is drawn on: k = 0 the paper of one colour, 1 the paper's light on the photo's picture.
+ *
+ * @param p      The place, as screenP() gives it. (in)
+ * @param paper  The paper's colour. (in)
+ * @param k      How much of the picture it shows, 0..1. (in)
+ *
+ * @return
+ *   The ground's colour.
+ **/
+vec3 groundOf( vec2 p, vec3 paper, float k )
+{
+    vec3  g = mix( richOf( p * 0.62 + 0.5, 3.6 ), richOf( p * 0.62 + 0.5, 1.5 ), 0.25 );
+    float l = max( luma( g ), 0.004 );
+    return mix( paper, luma( paper ) * g / l * ( 0.35 + 0.85 * l / ( 0.3 + l ) ), k );
+}
 /**  Centred coordinates: y in -0.5..0.5, x scaled by the aspect.
  *
  * @return
@@ -119,20 +153,21 @@ void main()
     vec2  p = screenP();
     vec2  uv = p * 0.8 + 0.5;
     float run = 0.05 * sceneTime + 0.6 * audioAdvance;
-    float N = 22.0 + 30.0 * clamp( holesP, 0.0, 1.0 );
+    float N = 14.0 + 14.0 * clamp( holesP, 0.0, 1.0 );
     vec2  q = vec2( p.x * N, ( p.y + run ) * N );
     vec2  cell = floor( q );
     vec2  f = fract( q ) - 0.5;
     vec2  cp = ( cell + 0.5 ) / N;
     vec2  card_uv = vec2( cp.x, cp.y - run ) * 0.8 + 0.5;
-    float L = luma( imgLod( card_uv, 2.0 ) );
+    float L = luma( richOf( card_uv, 3.5 ) );
     float th = 0.4 + 0.25 * clamp( thresholdP, 0.0, 1.0 );
     float hole = smoothstep( th - 0.05, th + 0.05, L );
     float rad = ( 0.22 + 0.2 * clamp( audioSwell, 0.0, 1.0 ) ) * hole;
     float m = smoothstep( rad, rad * 0.7, length( f ) );
     vec3  card = vec3( 0.78, 0.7, 0.52 ) * ( 0.5 + 0.7 * imgLod( uv, 4.0 ) ) * ( 0.85 + 0.15 * hash21( cell ) );
-    vec3  behind = imgLod( uv, 0.5 ) * 1.15;
-    vec3  col = mix( card, behind, m * step( 0.01, rad ) );
+    card = groundOf( p, card, 0.9 );
+    vec3 behind = richOf( uv, 0.5 ) * 1.3;
+    vec3 col = mix( card, behind, m * step( 0.01, rad ) );
     col *= 1.0 - 0.25 * smoothstep( 0.38, 0.5, max( abs( f.x ), abs( f.y ) ) );
     finish( col );
 }
