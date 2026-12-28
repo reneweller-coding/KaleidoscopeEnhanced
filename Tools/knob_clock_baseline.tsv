@@ -1699,6 +1699,15 @@ Scene3D/BrakingBurn.frag	audioSwell	flame: return c * through * ( 0.70 + 0.40 * 
 Scene3D/BrakingBurn.frag	audioSwell	main: col += [sum] / ( 1.0 + 0.35 * max ( sum . r , max ( sum . g , sum . b ) ) )
 Scene3D/BubbleBoats.frag	audioSwell	main: col = ( haze ( r , max ( px , 0.002 ) ) + skins ( vec3 ( at . x , 0.0 , at . y ) , r , 1e6 , px * 2.0 ) ) * [mirror] * vec3 ( 0.80 , 0.78 , 0.80 )
 Scene3D/BubbleBoats.frag	audioSwell	main: tilt += u / max ( [r] , 0.2 ) * 0.020 * sin ( 3.4 * r - 1.5 * sceneTime + float ( i ) ) * exp ( - 0.45 * r ) * smoothstep ( 0.6 , 1.6 , r ) * exp ( - foot * 1.5 )
+Scene3D/ChainCarousel.vert	audioSwell	main: float r = length ( w . xz ) , a = step ( 33.0 , r ) * ( 0.20 * ( audioSwell - 0.45 ) + 0.030 * sin ( 0.31 * t + 3.0 * atan ( [w] . x , w . z ) ) )
+Scene3D/ChainCarousel.vert	audioSwell	main: n = [h] * n
+Scene3D/ChainCarousel.vert	audioSwell	main: n = vec3 ( n . xz + [o] * ( m . x - nr ) , m . y )
+Scene3D/ChainCarousel.vert	audioSwell	main: vec2 m = vec2 ( nr * [c] - n . y * s , nr * s + n . y * c )
+Scene3D/ChainCarousel.vert	audioSwell	main: vec2 o = [w] . xz / max ( r , 1e-3 )
+Scene3D/ChainCarousel.vert	audioSwell	main: w . xz = [o] * mix ( r , 34.5 + dr * c - dy * s , step ( 33.0 , r ) )
+Scene3D/ChainCarousel.vert	audioSwell	main: w . y = 40.3 + dr * [s] + dy * c
+Scene3D/ChimeYard.vert	audioSwell	main: float x = min ( abs ( w . x ) , 104.0 ) , bow = 42.0 - 0.42 * ( 105.0 - sqrt ( 105.0 * 105.0 - [x] * x ) ) - 2.4
+Scene3D/ChimeYard.vert	audioSwell	main: w . yz = vec2 ( bow + down * [c] - w . z * s , down * s + w . z * c )
 Scene3D/ColdHold.frag	audioSwell	main: col += mix ( cold , vec3 ( 1.0 ) , 0.5 ) * m . r * 0.55 * ( 0.5 + 0.5 * sin ( 1.1 * time + 40.0 * m . g ) ) * ( 0.6 + 0.5 * [audioSwell] )
 Scene3D/CollisionCathedral.vert	audioAmbient	main: float wide = length ( v ) * 0.0024 * [c] . y * ( 0.62 + 0.68 * note ) * smoothstep ( 0.0 , 0.16 , u ) * ( 1.0 - smoothstep ( 0.96 , 1.0 , u ) )
 Scene3D/CollisionCathedral.vert	audioAmbient	main: w = p0 + normalize ( cross ( [p1] - p0 , v ) + 1e-6 ) * side * wide

@@ -46,8 +46,11 @@ import nights       # noqa: E402
 import reaches      # noqa: E402
 import patina       # noqa: E402
 import grand        # noqa: E402
+import tangle       # noqa: E402
+import thicket      # noqa: E402
+import vast         # noqa: E402
 
-YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below, route, yonder, glide, drift, claims, havens, nights, reaches, patina, grand)
+YARDS = (ships, stations, interiors, grown, kits, works, sites, rooms, wonders, ways, places, dark, below, route, yonder, glide, drift, claims, havens, nights, reaches, patina, grand, tangle, thicket, vast)
 CLASSES, LENGTHS = {}, {}
 TEXELS = dict({k: 4600.0 for k in stations.CLASSES}, lander=1500.0)
 PICTURES, SHADES = {}, {}                                    # classes with pictures or a way of shading of their own
@@ -124,6 +127,31 @@ LIVERIES = {
     "organ": dict(hull="6d5f68", accent="9c5a2c", dark="1e1a20", trim="55495a", bloom="ffc070", drive="ff9a40"),
     "willow": dict(hull="a68c5a", accent="7a3f2a", dark="2b2318", trim="7f6a44", foil="c2a872", drive="ffc070", odd=("5a7a5a", "c0983c", "7a3a2a", "4a6a7a", "8a8a4a")),
     "scrap": dict(hull="8c8a83", accent="a8482c", dark="222327", trim="64666a", drive="ff7a2a"),
+    # tangle.py and thicket.py: hung up, overgrown, crept, crystallised, found
+    "fairground": dict(hull="b08a62", accent="b0342e", dark="241c1a", trim="8a7a5c", drive="ffc070", grime=0.7, odd=("2f7f8a", "d0a02c", "7a2f5a", "4a6ab0", "e0d0a0")),
+    "husk": dict(hull="7c8078", accent="9a6a42", dark="1f2120", trim="6a6c66", bloom="fff0cc", drive="ffb060", grime=0.95, odd=("5a7a80", "a8803a", "7a3a30", "8a8a70", "4a5a6a")),
+    "overrun": dict(hull="8a867c", accent="6a4a34", dark="20221e", trim="6c6a60", drive="d8ffa0", grime=0.95, leaf=("3f7a34", "5a9440", "2c5f3a", "8aa83e", "c89a3a", "e0608a")),
+    "bracket": dict(hull="6e6a70", accent="c86a24", dark="1c1a1e", trim="565058", bloom="7affc8", drive="8affc0", grime=0.9),
+    "gossamer": dict(hull="7a7480", accent="e6dcc4", dark="1d1b22", trim="5e5866", rock="6a6070", silk="ece2cc", drive="ffd890", odd=("5a6a90", "a07ab0", "b08a5a", "4a7a7a", "80506a")),
+    "digger": dict(hull="b8882e", accent="8c3a24", dark="221e18", trim="6a6458", rock="7a5a48", ore="ffb45a", drive="ffb060", grime=0.8, odd=("d0a848", "6a6a62", "8a4a2a", "50606a", "b0a080")),
+    "motley": dict(hull="8a7258", accent="a8482c", dark="241c18", trim="7a6248", drive="ffb050",
+                   cloths=(("b8432f", "d8b060", "3f6f8a", "e0d4b4", "8a2f4a"), ("d89a34", "4a7a5a", "c8c0a0", "7a3f6a", "b85a2a"), ("4a5fa0", "d8cca8", "a83a34", "6a9a8a", "caa040"))),
+    "ragged": dict(hull="7a6e66", accent="b8a888", dark="221e1c", trim="6e6258", drive="ffc070",
+                   cloths=(("d8c49a", "b06a4a", "e8dcc0", "8a5a5a", "caa06a"), ("c0553a", "e0b870", "7a3a44", "d8d0b8", "a87a4a"), ("8a9aa0", "d0c8b0", "5a6a86", "b88a6a", "e6dabc"))),
+    "caravan": dict(hull="8c6f52", accent="3f7a78", dark="231d19", trim="6e5c48", rock="77675a", drive="ffb060", grime=0.85, odd=("c0902c", "8a2f2a", "4a5f90", "7a8a4a", "d8c8a0")),
+    "kelp": dict(hull="6a7a72", accent="8a9a3a", dark="182420", trim="54625a", rock="4a5a58", blade="7a8a2e", blade2="b0842c", bloom="7affd8", drive="8affd0"),
+    "mollusc": dict(hull="8a7a68", accent="c89a5a", dark="221e1a", trim="70685a", skin="5e5c50", hem="a8683e", shell=("a8875c", "5c3f2c", "c9b48e", "74503a", "9c805c"), drive="ffc070", grime=0.9),
+    "termite": dict(hull="b07a4a", accent="8a4a2a", dark="231812", trim="7a5a40", rock="5e4a40", mud="b4713e", mud2="e0b078", drive="ffa050"),
+    "relic": dict(hull="8f8d86", accent="33343c", dark="202226", trim="6a6c70", rock="7d6a5a", old="2c2e36", bloom="ffb04a", drive="ffc070", grime=0.8),
+    "chimes": dict(hull="7f8a92", accent="5a8a80", dark="1e2226", trim="6c767c", drive="ffc890", grime=0.75, odd=("a86a4a", "c0a860", "5a5f8a", "7a3a4a", "90a088")),
+    "salt": dict(hull="7a6a62", accent="9a4a34", dark="231f20", trim="62544e", salt="e8b0b8", salt2="9fd8dc", bloom="ffa868", drive="ffb070", grime=0.95),
+    "counting": dict(hull="7c5c40", accent="b0842c", dark="221a16", trim="927048", drive="ffc070", grime=0.7, odd=("2f6f6a", "a83a2a", "d8c090", "4a4a7a", "6a8a4a")),
+    # vast.py
+    "arbour": dict(hull="d8d6c8", accent="2f7f86", dark="2e3430", bloom="d0ffd8", land=("6f8f42", "9aa24a", "3a6636"), sea="2f7f86", bark="6e5340"),
+    "matron": dict(hull="d6cdb8", accent="3a7a9a", dark="38342e", bloom="ffd8a0", land=("8a9448", "a8a052", "52703a"), sea="3a7a9a"),
+    "strait": dict(hull="d0d6dc", accent="1f5f86", dark="2a3038", bloom="a8e0ff", land=("6a8c48", "94a050", "38623c"), sea="1f6a90"),
+    "orange": dict(hull="c9ccd4", accent="2a7a8a", dark="30323c", bloom="ffe0a8", land=("74963e", "a8a848", "3c6c36"), sea="2a7a8a"),
+    "cascade": dict(hull="dcd4ce", accent="2a7f92", dark="343032", bloom="c0f0ff", land=("6a8e46", "9ca04c", "3c6640"), sea="2a7f92"),
     "seed": dict(hull="8a6a44", accent="c8a468", dark="4a3a28", bloom="fff2dc", land=("8d9447", "b09a55", "4d6a3a"), sea="2c6a78"),
 }
 

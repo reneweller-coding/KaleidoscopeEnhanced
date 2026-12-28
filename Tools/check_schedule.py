@@ -185,7 +185,9 @@ def check_voyages(entries, rows, bad):
     rows = [r for r in rows if r["kind"] in ("scene", "voyage", "stories")]
     journeys, since = [], None
     stands, homes, home_at = {}, 0, {}                       # per ship: the next chapter; stories ended, and when hers
+    fresh = False                                            # no chapter told yet since the stories' stand was written
     for r in [r for r in rows if r["kind"] == "stories"]:
+        fresh = True
         rows.remove(r)
         stands = {s.split(":")[0]: CHAPTERS.get(s.split(":")[1], len(CHAPTERS)) for s in r["scene"].split("|") if s}
     k = 0
@@ -291,6 +293,11 @@ def check_voyages(entries, rows, bad):
             continue
 
         # The ship's story: this is the chapter she had come to, or the next one the preset has scenes for.
+        # The plan writes that stand down once the first of them is under way: one whose turning point is its very first
+        # scene counts as told there already.
+        if fresh and 0 in turns and stands.get(ship) == CHAPTERS[chapter] + 1:
+            stands[ship] = CHAPTERS[chapter]
+        fresh = False
         was = stands.get(ship, 0)
         if was >= len(CHAPTERS):                             # she had come home
             if homes - home_at.get(ship, 0) < rest:

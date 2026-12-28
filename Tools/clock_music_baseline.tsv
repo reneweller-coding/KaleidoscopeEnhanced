@@ -111,6 +111,11 @@ Scene3D/AuroraCrossing.frag	aurora	float y = ( h - 10.0 ) / tall
 Scene3D/AuroraCrossing.frag	aurora	sum *= 0.66 * ( 0.66 + 0.46 * audioSwell + 0.34 * audioKick )
 Scene3D/AuroraCrossing.frag	aurora	sum += tone * dens * ( shape * bright + hem * ( 0.30 + 0.35 * audioKick ) * ray ) * min( go, 2.0 * thick / flat_ ) * exp( -t / 300.0 )
 Scene3D/BrakingBurn.frag	lampLight	lit( k, v, d / sqrt( max( r2, 1e-3 ) ), c / ( 1.0 + r2 / ( reach * reach ) ) )
+Scene3D/ChainCarousel.vert	main	n = h * n
+Scene3D/ChainCarousel.vert	main	vec2 m = vec2( nr * c - n.y * s, nr * s + n.y * c )
+Scene3D/ChainCarousel.vert	main	w.xz = o * mix( r, 34.5 + dr * c - dy * s, step( 33.0, r ) )
+Scene3D/ChainCarousel.vert	main	w.y = 40.3 + dr * s + dy * c
+Scene3D/ChimeYard.vert	main	w.yz = vec2( bow + down * c - w.z * s, down * s + w.z * c )
 Scene3D/DarkMass.frag	wakes	sum += mix( tone, late, smoothstep( 0.0, 0.7, m ) ) * light * seen * brake * ( 0.45 + 0.80 * e + 0.50 * audioKick )
 Scene3D/FogHarp.frag	lamps	sum += RED * glow * step( 1.0, s.y ) * smoothstep( -3.0, 0.5, far - s.y ) * exp( -0.7 * s.y / a.reach ) * ( exp( -s.x * s.x / ( r * r ) ) * min( 1.0, 0.8 / r + 0.10 ) * 5.0 + 0.26 * exp( -s.x / 11.0 )
 Scene3D/LanternWheels.frag	glim	WARM * 0.030 + sum * ( 1.00 + 0.55 * audioSwell )

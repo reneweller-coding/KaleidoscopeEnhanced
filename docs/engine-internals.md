@@ -19966,3 +19966,50 @@ yard `band`).  In BeadsOfWeather every bead's skin of force is reckoned on the r
 **Scale needs company.**  GreatPassing first showed a city hull beside a station, and it looked like a model beside a model.
 Now it lies on its side behind the station, hangs over it as a ceiling of streets, or comes on and passes beneath: it is the
 part that does not fit into the picture that tells how long it is.
+
+## 28.12.2026 (155): thicket, stations that hang, grow, creep and crystallise
+
+Sixteen more stations nobody planned and five more of the largest smooth ships; twenty-one scenes, all of them seen from
+outside, every one with a shape no other has: a chain carousel, a drum without a shell, a wheel under leaves, shelves of
+fungus on a dead hull, a harbour in a web, a bucket wheel at a rock, a town under balloons, a ship with sails of rags, a
+train of scrap, kelp that sways without a sea, a town on a snail, towers of mud, something old in a rock with scaffolds
+round it, hulls on lines like a chime, cubes of salt, houses on wires; then one single tree on a hull, four hulls that glide out of
+each other, a sea between two ships, eight lands round a small sun, and a stair of nine lakes.
+
+**The yard.**  `Tools/shipyard/tangle.py`, `thicket.py` (the stations) and `vast.py` (the ships).  They use patina.py's
+parts (`pile`, `jetty`, `garland`, `hulk`, `cabin`) and `grime`, and nearly every class paints one or two regions of the sheet
+itself: leaves in the six cells of the region solar, the zones and gills of fungi, wound silk, sewn cloth in three sets of
+colours, ore, a blade with a midrib, a snail's shell and skin, mud laid on by the mouthful, black without a scratch with
+lines in it, salt with its growth planes.  The scene knows these regions by their place on the sheet (`onSheet`) and
+treats them as what they are: leaves, cloth, blades and salt let the light through that falls on their other side.
+
+**The music is a number in the shape.**  The slow loudness (`audioSwell`, seconds) sets how far the chains of the carousel fly
+out, how high the swell runs through the web, how full the sails stand, how far the kelp sways and the hulls swing on their
+lines, how far the houses on the wires move apart, how much water comes down the falls and how brightly the small sun in the
+lantern burns.  The spectrum goes into windows, gills, holes, blades and lines, always in an order one can follow: along the
+hull, up the tower, from wire to wire, from hull to hull.  Everything travels at a steady pace of its own.
+
+**Hinges.**  Three scenes turn a part of a model about a hinge in the vertex stage: the chains about the pins they hang from
+(radius 34.5, height 40.3, in the plane through the axis), the hulls of the chime about the arch over them (the arch's
+formula stands in the shader as in the yard), the sails about nothing: they belly, most half way out.  The phase of all of it
+runs on smoothly from part to part, so that nothing tears.
+
+**Kits in motion.**  LongTrain lays 32 wagons on a line in space that never changes (`track`): a wagon's ends lie on it, so
+the couplings meet; an odd factor gives every eight wagons another order.  AbacusTown hangs 56 houses on twelve wires; a
+whole wire opens, closes and wanders, and since the gap between two neighbours is one number per wire, none can meet.
+SnailTown carries its beam along in lengths of 1.8 km.  In BucketWheel lumps come out of the buckets, ride down the belt
+and vanish into the house at its end.
+
+**Water and light.**  The sea in SeaBetween is a slab: from above waves with the nebula in them, where it is cut off a clear
+green that swallows light on the way down.  NineFalls draws falling water as noise stretched along the fall and moved
+along it at one speed; the loudness moves the threshold, not the speed.  The shafts in LanternOfLand are a sum over 28 places on the
+ray, each asking whether a gap between two lands lies between it and the sun.
+
+**Ground.**  Rocks had the narrow strip of the sheet on them, repeated fourteen times: seen from close by they were marbled
+wood, and the huts, set at a share of the radius, hovered over the hollows.  `stone()` paints the region vane as ground
+(grain, dust, craters, veins if there is ore), and `boulder()` gives back its points, so that `seat()` finds the surface
+in any direction together with the way it faces there: houses, jetties, masts and towers stand on what one sees.
+
+**The plan's checker.**  `check_schedule.py` blamed Noir for a chapter told twice.  The plan writes down where the ships' stories
+stand once the first chapter is under way; when that chapter's turning point is its very first scene, the stand counts it
+already.  The checker now takes that one step back, for the first chapter only.
