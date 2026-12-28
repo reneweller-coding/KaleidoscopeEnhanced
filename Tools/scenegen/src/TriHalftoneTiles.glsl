@@ -23,7 +23,8 @@ void main()
     vec2 cs = f + (up > 0.5 ? vec2(0.6667) : vec2(0.3333));
     float y = cs.y / 1.1547;
     vec2 centre = vec2(cs.x - y * 0.57735, y);
-    vec3 c = imgLod(centre / N * 0.8 + 0.5, 1.5);
+    // (a triangle's colour is the mean of the piece it stands for: a single dot of a running picture flickered)
+    vec3 c = imgLod(centre / N * 0.8 + 0.5, clamp(log2(1024.0 * 0.8 / N) - 0.7, 1.5, 6.0));
     vec2 d = q - centre;
     float k = up > 0.5 ? -1.0 : 1.0;
     float L = clamp(luma(c), 0.1, 1.0);

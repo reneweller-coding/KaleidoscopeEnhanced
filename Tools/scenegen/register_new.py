@@ -16,11 +16,13 @@ blocks = []
 for name, mood, cx in SCENES:
     frag = os.path.join(ROOT, "Scene2D", name + ".frag")
     assert os.path.exists(frag), frag
-    if (name + ".frag\"") in s:
+    # (with the folder's separator in front: WindingRings is not SolenoidWindingRings)
+    there = re.search(r"[" + BS * 2 + "/]" + re.escape(name) + r'\.frag"', s)
+    if there:
         if not REPLACE:
             print("schon registriert:", name); continue
         # Neubau: den alten Eintrag komplett entfernen, neu anhaengen.
-        k = s.index(name + ".frag\"")
+        k = there.start()
         st = s.rindex("<TextureShader", 0, k)
         st = s.rindex(eol, 0, st) + len(eol)
         en = s.index("</TextureShader>", k) + len("</TextureShader>")

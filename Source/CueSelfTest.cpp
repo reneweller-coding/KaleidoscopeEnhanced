@@ -4469,6 +4469,32 @@ void modulationChecks()
                rad ? sc.explainLiteral( rad->tok ) : std::string( "not a candidate" ) );
     }
     {
+        // the number of what was found, by a condition or in a loop: a factor of it inside a fract() picks the piece of
+        // the picture it shows, and moved it runs every piece through the picture (WiperFields, SpidronSwirl,
+        // 28.12.2026).  A factor of the place itself is a stripe's width, and free.
+        const std::string src =
+            "#version 330 core\nout vec4 fragColor;\n"
+            "float hash11( float x ) { return fract( sin( x * 127.1 ) * 43758.5453 ); }\n"
+            "void main(){ vec2 p = gl_FragCoord.xy / 100.0; float who = 0.0, best = 9.0;\n"
+            "  for ( int i = 0; i < 8; ++i ) { float d = abs( p.x - float( i ) );\n"
+            "    if ( d < best ) { best = d; who = hash11( float( i ) ); } }\n"
+            "  float no = floor( p.y ), last = p.x < 2.7 ? no : no + 1.0;\n"
+            "  float piece = fract( who * 3.71 ), tone = fract( last * 0.382 ), wave = fract( p.x * 1.63 );\n"
+            "  fragColor = vec4( piece, tone, wave, 1.0 ); }\n";
+        const modscan::Scan                 sc( src );
+        const std::vector<modscan::Literal> lit = sc.literals();
+        auto                                fate = [&]( const char *t )
+        {
+            for ( const modscan::Literal &l : lit )
+                if ( sc.tokens()[l.tok].s == t )
+                    return l.cls;
+            return ClassE::DISC;
+        };
+        check( fate( "3.71" ) == ClassE::DISC, "a factor of a rolled number in a fract(): it chooses, not free" );
+        check( fate( "0.382" ) == ClassE::DISC, "a factor of a number a condition chose, in a fract(): not free" );
+        check( fate( "1.63" ) == ClassE::CONT, "a factor of the place in a fract(): a stripe's width, free" );
+    }
+    {
         // a real scene: FlatTorusUnfold's grid count steps, its sheet's thickness decides inside/outside for the whole
         // frame (the ray starts in or out of it), its photo share only blends
         const std::string src = textFileRead( "..\\Scene2D\\FlatTorusUnfold.frag" );

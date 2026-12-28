@@ -20013,3 +20013,45 @@ in any direction together with the way it faces there: houses, jetties, masts an
 **The plan's checker.**  `check_schedule.py` blamed Noir for a chapter told twice.  The plan writes down where the ships' stories
 stand once the first chapter is under way; when that chapter's turning point is its very first scene, the stand counts it
 already.  The checker now takes that one step back, for the first chapter only.
+
+## 28.12.2026 (156): sixty-three abstract planes
+
+A bet: no fifty more abstract scenes with a motion that fills the plane could be found.  Sixty-three stand in
+[scenes-abstract-2026-12-28.md](scenes-abstract-2026-12-28.md), each with its idea, the one trick that carries it and
+what the music does in it: wheels, rollers and pumps; paper that folds and cloth that opens; tilings that rebuild
+themselves; number circles, Julia carpets, waves; and the principles of painters and of the eye's mistakes.  None of
+them existed in principle among the 2,075 flat scenes; their descriptions were searched for every idea first.
+
+What they share: the field is defined for every coordinate, about three to nine large forms stand over the height,
+everything travels all the time, a thing keeps its picture and its name while it travels, and the music is a number
+inside the mechanism (how deep, how wide, how many), never a light on top.  The photo comes as one of its mirror worlds
+(`Engine/photo_worlds.tsv`, 1.3 heights) and is cut into pieces that belong to the things.
+
+**The family's hue leapt.**  `famHue()` reads the photo's broad colour at one wandering place.  That is steady for a
+photo and wild for a world that runs: the hue went round half the circle within a second, and in 57 of 251 frames of a
+film it leapt, because the mean of a mirror world is often nearly grey, where a hue is noise.  Scenes with a world in
+the first photo's place get another `famHue()` from gen.py (`FAMILY_WORLD_HUE`): the hue knob's hue, drawn toward the
+picture's mean by at most a tenth of the circle.  The pull is the part of the mean's colour that stands square to the
+knob's hue; it is nothing at grey and nothing where the two are opposite, so it never changes sides.  WalshCarpet with
+calm music: blink 5.34 before, 0.00 since; largest jump 13.6 and 1.7.  Forty-one older scenes had the same fault and
+were built again.
+
+**Two kinds of number the modulation must not move.**  `ShaderModScan` lets free constants wander with the music and
+leaves those alone that choose something.  Two kinds of choice got past it.  (a) `n = a < b ? k : m` was taken for as
+smooth as `a` and `b` are, because the taint of a place went through the condition.  A condition hands no value on to its
+results (`m_condition`); where the condition itself is judged, `length( p ) < r`, the place still counts, and the edge
+may move.  (b) A number rolled for a thing that a loop finds has no place the scan could follow; `fract( who * 37.1 )`
+then looked like a free factor, and every tile ran through the picture.  Whatever a hash gives, called or written out as
+`fract( sin( x ) * 43758.5453 )`, is followed now (`m_rolled`), and a factor of it inside a `fract()` or `mod()` stays.
+In 33 of 2,626 shaders the choice of moving constants changed, among them the places of the dots in
+ChoreographedLightDots and of the rings in CherenkovRingDetector.
+
+**For the next one who writes a scene.**  Places and turns hang on `startSeed`, not on `hueP`, which goes with the
+harmony.  A thing's piece of the picture is chosen by a hash with a second argument, `hash21( vec2( who, 37.0 ) )`.
+Small things that spin fast lose their detail (SpaceFillingBearing blinked with its spokes until they faded by size).  A
+field of mapped tiles can open and close differently from place to place without a gap exactly if the map keeps angles
+(ReschTucks, WindingRings); a tiling that must stay covered while its parts swell is a power diagram (FlasherFold,
+AztecDominoDrift).  A mirror world has a heart round the picture's middle that kick, snare and hi-hat move directly
+(`mirrorPlay()` in `Engine/PhotoWorlds.frag`), in some worlds more than in others: whoever reads the world round (0.5,
+0.5) at every repeat, or magnifies it, blinks with the beat and may not see it in one film (GosperRiver, 1.23; 0.03
+since it reads beside the middle, finer and with more tint).

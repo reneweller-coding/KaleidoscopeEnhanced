@@ -12,7 +12,7 @@
  *
  *  Audio Reactivity:
  *    audioAdvance -> drives continuous forward plunge along the Klein loop
- *    audioKick    -> flashes self-intersection singularity & topology inversion
+ *    audioSwell   -> widens the tube and brightens its ribs, over seconds
  *    audioCentroid-> modulates Klein bottle surface ribbing resolution
  *    audioSubBass -> expands bottle neck diameter breathing
  *    audioChromaHue-> steers the non-orientable surface rainbow palette
@@ -32,7 +32,6 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
-uniform float audioKick;      ///< Kick-drum envelope, 0..1 (fast attack, short decay).
 uniform float audioCentroid;  ///< Spectral centroid (brightness of the sound), 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
 uniform float audioSubBass;   ///< Sub-bass band level, 0..1.
@@ -223,7 +222,8 @@ void main()
     float ribs = mix( pow( max( 0.0, sin( hit_u * 3.0 + rib_v * 5.0 + t ) ), 6.0 ),
                       pow( max( 0.0, sin( hit_u * 3.0 + rib_v * 9.0 + t ) ), 6.0 ), clamp( audioCentroid, 0.0, 1.0 ) );
     float rib_glow = ribs * glw * float( hit ) * ( 0.30 + 0.25 * audioLevel );
-    vec3  glow_tint = glowSat( vec3( 1.3, 1.1, 1.8 ), rib_glow * ( 1.0 + 2.5 * audioKick ), 1.15 );
+    // (by the slow loudness: with the kick the ribs flashed to three and a half times their light, 28.12.2026)
+    vec3 glow_tint = glowSat( vec3( 1.3, 1.1, 1.8 ), rib_glow * ( 1.2 + 1.0 * audioSwell ), 1.15 );
 
     // Surface-vs-background selection. The old test was
     // mix(bg, hit_col, clamp(length(hit_col), 0, 1)) -- with a dark photo a

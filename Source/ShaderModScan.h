@@ -235,6 +235,10 @@ public:
         m_round.bounded = true;
         m_round.round = true;
         spreadAll( m_round, false );
+        m_rolled = blank();
+        m_rolled.bounded = true;
+        m_rolled.dice = true;
+        spreadAll( m_rolled, false );
     }
 
     /**  The outputs a growing clock reaches: what the next stage's Scan has to know of this one.
@@ -807,7 +811,8 @@ private:
         bool stepped = false; ///< The coordinate's taint that stops at a step (floor, int ...): a cell's number.
         bool angle = false;   ///< Seeded by every atan() call: an angle, up to the periodic call that takes it.
         bool round = false;   ///< Seeded by every fract() and mod() of a clock: how far a round has come.
-        bool view = false;    ///< A value that may move the view: a bounded call with no place in it lets it through.
+        bool              dice = false;       ///< Seeded by every hash, called or written out: a rolled number.
+        bool view = false; ///< A value that may move the view: a bounded call with no place in it lets it through.
     };
     /** What movesView() needs, worked out on its first call: the show asks for it only where nothing was measured. */
     struct ViewS
@@ -854,9 +859,10 @@ private:
     std::map<std::string, int> m_funcIdx; ///< Function name -> index (the last of an overloaded name: overload()).
     std::map<std::string, int>                          m_varId;       ///< "f::name" / "::name" -> variable id.
     std::map<int, std::set<std::string>>                m_locals; ///< Per function: its parameters and declared locals.
-    std::vector<char> m_boundedOpen; ///< Per token: a '(' opening a call whose result is bounded.
-    std::vector<char> m_closingOpen; ///< Per token: a '(' opening a call that closes a round (sin, fract ...).
-    std::vector<char> m_stepOpen;    ///< Per token: a '(' opening a step (floor, int, ivec2 ...).
+    std::vector<char>   m_boundedOpen; ///< Per token: a '(' opening a call whose result is bounded.
+    std::vector<char>   m_closingOpen; ///< Per token: a '(' opening a call that closes a round (sin, fract ...).
+    std::vector<char>   m_stepOpen;    ///< Per token: a '(' opening a step (floor, int, ivec2 ...).
+    std::vector<size_t> m_condition; ///< Per token in a ternary's condition, which hands no value on: its '?', else 0.
     std::vector<size_t>                                 m_matchOf;     ///< Per '(' or '[': the index of its partner.
     std::vector<std::vector<std::pair<size_t, size_t>>> m_callArgs;    ///< Per call name token: its argument ranges.
     std::vector<std::vector<char>> m_reach;  ///< Per function and parameter: the parameter reaches the result.
@@ -877,6 +883,9 @@ private:
      * closes it takes it: what a factor of it turns or shifts must come out whole there, or the picture springs at
      * every end (HemiolaRotors' 3.0 turns a phrase, 25.12.2026). */
     Taint m_round;
+    /** What a rolled number reaches (a call of a hash): each cell, light, ring has its own, and a wrap of it times a
+     * moving factor springs for one after the other (28.12.2026). */
+    Taint m_rolled;
 
     /**  True for a type keyword or a struct of this source.
      *
@@ -1218,6 +1227,25 @@ private:
         for ( size_t k = 1; k < m_tok.size(); ++k )
             if ( m_tok[k].s == "(" && m_tok[k - 1].kind == Tok::IDENT && Steps.count( m_tok[k - 1].s ) )
                 m_stepOpen[k] = 1;
+        // the conditions of the ternaries: `a < b ? n : m` is n or m, however smoothly a and b run.  Until 28.12.2026
+        // it counted as smooth as they are: the number of a wiper's last pass (WiperFields) was taken for a place, a
+        // factor in the fract() that picks its colour for a stripe's width, and pieces changed colour with the music
+        m_condition.assign( m_tok.size(), 0 );
+        for ( size_t k = 1; k < m_tok.size(); ++k )
+        {
+            if ( m_tok[k].s != "?" )
+                continue;
+            const int dep = m_tok[k].depth;
+            for ( size_t q = k; q > 0; --q )
+            {
+                const Tok &t = m_tok[q - 1];
+                if ( t.depth < dep || t.func != m_tok[k].func || t.s == "{" || t.s == "}"
+                     || ( t.depth == dep && separator( q - 1, false ) ) )
+                    break;
+                if ( !m_condition[q - 1] )
+                    m_condition[q - 1] = k; // the nearest one's, where conditions stand in each other
+            }
+        }
         // pass 3: resolve every name in a body to a variable id or a call
         for ( size_t k = 0; k < m_tok.size(); ++k )
         {
@@ -1402,6 +1430,10 @@ private:
             return true;
         if ( t.angle && k.kind == Tok::IDENT && k.s == "atan" && i + 1 < m_tok.size() && m_tok[i + 1].s == "(" )
             return true;
+        // (a hash written out: fract( sin( id * 12.9898 ) * 43758.5453 ))
+        if ( t.dice && k.s == "fract" && i + 4 < m_tok.size() && m_tok[i + 1].s == "("
+             && ( inlineHash( i + 2 ) || inlineHash( i + 4 ) ) )
+            return true;
         if ( t.round && k.kind == Tok::IDENT && ( k.s == "fract" || k.s == "mod" ) && i + 1 < m_tok.size()
              && m_tok[i + 1].s == "(" && k.func >= 0 && !helperFunc( m_func[static_cast<size_t>( k.func )].name )
              && rangeTainted( m_time, i + 2, m_matchOf[i + 1] ) )
@@ -1421,6 +1453,8 @@ private:
     bool callTainted( const Taint &t, size_t i ) const
     {
         const size_t f = static_cast<size_t>( m_tok[i].call );
+        if ( t.dice && hashName( m_func[f].name ) )
+            return true;
         // a noise, a hash, a colour conversion is bounded whatever grows in its argument: a clock stops there (inside
         // its argument it still counts, judged where the argument is written)
         if ( t.bounded && boundedHelper( m_func[f].name ) )
@@ -1441,6 +1475,22 @@ private:
                 return true;
         return false;
     }
+    /**  True for a token that only chooses in the judged range: it stands in the condition of a ternary whose results
+     * the range holds as well, and the taint is the one a step stops (m_spaceS).  In a range inside the condition,
+     * `length( p ) < r`, it counts: there the comparison itself is judged, and its edge may move.
+     *
+     * @param t  The taint. (in)
+     * @param i  The token. (in)
+     * @param b  One past the judged range's last token. (in)
+     *
+     * @return
+     *   True if its value does not reach the range's.
+     **/
+    bool chosenBy( const Taint &t, size_t i, size_t b ) const
+    {
+        return t.stepped && m_condition[i] && m_condition[i] < b;
+    }
+
     /**  True if anything in [a, b) carries the taint.
      *
      * @param t  The taint. (in)
@@ -1461,7 +1511,7 @@ private:
             const Tok &k = m_tok[i];
             if ( k.call >= 0 && i + 1 < b && m_tok[i + 1].s == "(" )
             {
-                if ( inside == 0 && callTainted( t, i ) )
+                if ( inside == 0 && !chosenBy( t, i, b ) && callTainted( t, i ) )
                     return true;
                 i = m_matchOf[i + 1]; // past its arguments
                 continue;
@@ -1481,7 +1531,7 @@ private:
                 inside -= open.back();
                 open.pop_back();
             }
-            else if ( inside == 0 && tokenTainted( t, i ) )
+            else if ( inside == 0 && !chosenBy( t, i, b ) && tokenTainted( t, i ) )
                 return true;
         }
         return false;
@@ -1899,6 +1949,11 @@ private:
                 // or a phase's turn (judged elsewhere).
                 if ( ( fn == "fract" || fn == "mod" ) && rangeTainted( m_space, o + 1, match( o ) )
                      && !rangeTainted( m_spaceS, o + 1, match( o ) ) )
+                    return true;
+                // the same where the number was rolled for a thing found in a loop, whose place the scan does not
+                // follow: fract( who * 37.1 ) picks the piece of the picture a triangle shows, and with the 37.1 moved
+                // every triangle ran through the picture (SpidronSwirl, 28.12.2026)
+                if ( ( fn == "fract" || fn == "mod" ) && inProductWith( i, m_rolled, src ) )
                     return true;
                 // smoothstep's two edges and clamp's two bounds: modulated apart they can cross --
                 // smoothstep( 1.0, 0.95, x ) with 0.95 carried to 1.12 -- and the result flips for the whole frame

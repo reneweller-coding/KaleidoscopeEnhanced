@@ -506,6 +506,56 @@ vec3 famExpose(vec3 col, float gain, float gam, float haze, float h)
 }
 """
 
+# The family's hue where one of the photo's worlds stands in the photo's place (Engine/photo_worlds.tsv, 28.12.2026).
+# A world runs: the broad colour at one place of it goes round half the colour circle within a second, and the mean of
+# the whole is often nearly grey, where its hue is noise.  famHue() leapt in 57 of 251 frames of a film, and every
+# colour of the family with it (SupergraphicRoads: blue, yellow, blue, green within four seconds).
+FAMILY_WORLD_HUE = r"""/**  Which way a photo's mean colour lies from grey: its direction is the hue, its length the saturation.  Smooth in
+ * the colour everywhere, grey and black included, where a hue is noise.
+ *
+ * @param m  The mean colour. (in)
+ *
+ * @return
+ *   The way, at most 1 long.
+ **/
+vec2 famWay(vec3 m)
+{
+    return vec2(m.r - 0.5 * (m.g + m.b), 0.8660254 * (m.g - m.b)) / max(max(m.r, max(m.g, m.b)), 0.1);
+}
+
+/**  The hue the scene is built on, steady beside a running picture: the hue knob's, drawn toward the hue of the
+ * picture's mean by at most a tenth of the circle.  The pull grows with the part of the mean's colour that stands
+ * square to the knob's hue, so it is nothing at grey, nothing where the two are opposite, and never changes sides in
+ * one frame.
+ *
+ * @return
+ *   The hue in turns, 0..1.
+ **/
+float famHue()
+{
+    vec2  w = mix(famWay(textureLod(tex1, vec2(0.5), 12.0).rgb), famWay(textureLod(tex0, vec2(0.5), 12.0).rgb), interpolation);
+    float away = w.y * cos(hueP) - w.x * sin(hueP);
+    return fract((hueP + 0.9 * away / (0.45 + abs(away))) / 6.2831853 + 2.0);
+}
+
+"""
+
+
+def family_lib(name):
+    """The colour family's functions for one scene: beside one of the photo's worlds famHue() is another one."""
+    global _WORLDS
+    if _WORLDS is None:
+        with io.open(os.path.join(ROOT, "Engine", "photo_worlds.tsv"), encoding="utf-8") as f:
+            rows = [l.rstrip("\n").split("\t") for l in f if l.strip() and l[0] != "#"]
+        _WORLDS = {r[0] for r in rows if len(r) < 4 or r[3].strip() != "2"}   # (2: a world only in the second place)
+    if name not in _WORLDS:
+        return FAMILY_LIB
+    a, b = FAMILY_LIB.index("/**  The hue one photo gives the family"), FAMILY_LIB.index("/**  A colour of the family:")
+    return FAMILY_LIB[:a] + FAMILY_WORLD_HUE + FAMILY_LIB[b:]
+
+
+_WORLDS = None   # the scenes with a world in the first photo's place, read once
+
 # The labs of 23.10.2026 (docs/proposals-2026-10-23-flaechig-400.md, family A): a lab has a vocabulary of up to four
 # slots, each with some classes.  It plays in acts (labact_lib.glsl): every act shows another class in every slot and
 # stands in another room.  Until 23.12.2026 labWalk() stepped one slot at a time through a cross-fade, and two looks
@@ -3969,7 +4019,7 @@ def assemble(name):
     if depth and re.search(r"\bfreqDepth\s*\(", src):
         out.append(FREQ_LIB)
     if re.search(r"\bfamHue\s*\(", src):
-        out.append(FAMILY_LIB)
+        out.append(family_lib(name))
     if re.search(r"\bmirror(Ray|Solid|Chamber|Photo|Mean|Way|Play)\s*\(", src):               # exact mirror systems: the kaleidoscopes of 25.12.2026
         out.append((MIRROR_PAST if past else "") + (MIRROR_TAP_ON if acts or travels else MIRROR_TAP) + io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
     if notes:

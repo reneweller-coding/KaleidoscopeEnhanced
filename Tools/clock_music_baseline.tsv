@@ -15,15 +15,20 @@ Scene2D/AuroraBorealisCurtainFlight.frag	main	aurora_acc += curtain_col * densit
 Scene2D/AuroraBorealisCurtainFlight.frag	main	density *= ( 0.025 + 0.035 * audioLevel )
 Scene2D/AuroraBorealisCurtainFlight.frag	main	float density = exp( -d_curtain * 14.0 ) * height_envelope * ( 0.4 + 0.6 * ray_filament )
 Scene2D/AuroraBorealisCurtainFlight.frag	main	float ray_filament = sin( p.x * ( 15.0 + 8.0 * audioCentroid ) + p.z * 5.0 - t * 4.0 ) * 0.5 + 0.5
+Scene2D/BallLatticeSlice.frag	ballColour	float at = ( deep - core ) / ( 1.0 - core ) * many
+Scene2D/BallLatticeSlice.frag	ballColour	float off = abs( at - seam ) * scale1, thick = 0.02 + 0.03 * clamp( audioMidSlow, 0.0, 1.0 )
+Scene2D/BallLatticeSlice.frag	main	face *= 1.0 + 0.55 * rim * dot( lamp, up.x * e1 + up.y * e2 )
 Scene2D/BasilicaCisternColumns.frag	uplight	acc += lc * lam * ( 0.9 + 1.3 * e ) * 4.5 * up / ( 1.0 + dist * dist * 0.5 )
 Scene2D/BioLuminescentTendrilTunnel.frag	main	bio_plankton += exp( -d * 6.0 ) * ( 0.015 + 0.02 * audioLevel )
 Scene2D/BioLuminescentTendrilTunnel.frag	main	vec3 p = ro + rd * tot_dist
 Scene2D/BioluminescentDeepSeaTrenchDive.frag	mapTrench	float rock_noise = sin( p.z * 1.5 ) * 0.4 + sin( p.y * ( 2.0 + 1.5 * audioCentroid ) + p.z ) * ( 0.2 / ( 1.0 + 0.6 * audioCentroid ) )
 Scene2D/BoogieWoogieGrid.frag	main	float x = along * 12.0 + dir * T * ( 0.6 + 0.6 * hash11( lane ) )
+Scene2D/BubbleRaftGlide.frag	faultPush	vec2( along, ( 0.05 + 0.05 * clamp( audioBassSlow, 0.0, 1.0 ) ) * s * s * exp( -0.5 * abs( y ) ) )
 Scene2D/BullseyeMirrorRings.frag	main	float rk = ( k + 0.0 + 0.03 * audioAdvance + 0.01 * sceneTime ) / N
 Scene2D/CalatravaRibsHall.frag	hall	white * 0.8 + lc * mid * ( 0.15 + 2.4 * b ) * exp( -t_in * 0.04 )
 Scene2D/ChainLab2D.frag	main	vec3 photo = max( ( ph - m ) * ( ChainPhotoOnly ? 1.0 : 1.35 ) + m, 0.0 ) * ( 0.45 + 1.1 * smoothstep( 0.05, 0.7, m ) )
 Scene2D/ChromeDreams.frag	main	p.xy = p.xy * crot( c )
+Scene2D/ColourLamellae.frag	main	vec3 fin = paintedAt( vec2( ( at_k + side * ( top_z / tall - 0.5 ) ) * pitch - drift, q.y ), m > 0.0 ? 1 : 2, mod( at_k, 2.0 ), way, fh, grow )
 Scene2D/ContourDynamicsPatches.frag	patchFlow	float w = pa.w * ( 0.6 + 0.8 * clamp( audioSwell, 0.0, 1.0 ) )
 Scene2D/CyberGridCity.frag	main	vec3 t1 = ( bc + bhalf - ro ) / rs
 Scene2D/CyberpunkSynthGridHighwayFly.frag	main	float line_width = 0.06 * ( 1.0 - 0.35 * audioCentroid ) * ( 1.0 + 0.05 * t_ground )
@@ -34,7 +39,15 @@ Scene2D/DarningStitchField.frag	main	vec2 cp = vec2( ( id + 0.5 ) * ls - off, ( 
 Scene2D/DiffractionLab.frag	diffLook	k.z == 0 ) q = rot2( lv( kv.z, 1.0, 0.02, 0.08 ) * t ) * q
 Scene2D/DoyleSpiralTexture.frag	doyle	rim = best / R
 Scene2D/DoyleSpiralTexture.frag	doyle	vec2 local = ( w - cw ) / R
+Scene2D/EllipticJulia.frag	main	float joint = min( 0.014 + 0.03 * open1, fold * see * ( 0.006 + 0.006 * open1 ) ), high = 0.55 + 0.6 * clamp( audioSwell, 0.0, 1.0 )
 Scene2D/FeatherBarbuleComb.frag	main	gust += exp( -pow( ( along - c ) / w, 2.0 ) ) * ( 0.4 + 0.6 * sin( 1.3 * t * ( 1.0 + fk ) + fk ) )
+Scene2D/FlasherFold.frag	main	float b = ( dot( d, d ) - gGive * letOut( i ) - best ) / ( 2.0 * length( e ) )
+Scene2D/FlasherFold.frag	main	float o = letOut( i ), w = dot( d, d ) - gGive * o
+Scene2D/FlasherFold.frag	main	float r = length( q ), ang = odd * atan( q.y, q.x ), px = many / resolution.y
+Scene2D/FlasherFold.frag	main	float reach = 0.5 + gGive * out1
+Scene2D/FlasherFold.frag	main	nh = rot2( -odd * spun ) * nh
+Scene2D/FlasherFold.frag	main	vec2 h = rot2( odd * spun ) * q
+Scene2D/FlasherFold.frag	main	vec2 slope = odd * across * tall
 Scene2D/FlowPaintLab.frag	flowVel	float df = 2.0 * a * x + b
 Scene2D/FlowPaintLab.frag	flowVel	float f = a * x * x + b * x
 Scene2D/FlowPaintLab.frag	flowVel	vec2( -3.14159 * sin( 3.14159 * f ) * cos( 3.14159 * y ), 3.14159 * cos( 3.14159 * f ) * sin( 3.14159 * y ) * df ) * lv( vi, 4.0, 0.4, 0.8 )
@@ -44,6 +57,7 @@ Scene2D/GyroidTriplyPeriodicLabyrinth.frag	gyroidSDF	vec3 q = p * scale
 Scene2D/GyroidTriplyPeriodicLabyrinth.frag	main	vec3 ro = vec3( 0.25 * clear * sin( t * 0.5 ), 1.5707963 / scale + 0.25 * clear * cos( t * 0.35 ), t * 2.125 / scale )
 Scene2D/HistogramTerrainFlight.frag	main	vec3 ground = gc * ( 0.3 + 0.9 * lam ) * ( 0.6 + 0.6 * clamp( pos.y / ( amp + 0.3 ), 0.0, 1.0 ) )
 Scene2D/HolmboeCuspWaves.frag	licVel	float ph = 3.0 * q.x - up * 0.8 * t
+Scene2D/HornGearBraid.frag	main	wheel_q = rot2( hand * turn * HalfPi ) * q
 Scene2D/HyperbolicPoincareTunnel.frag	main	vec2 p = ( uv - tunnel_center / ( z * 0.5 + 1.0 ) )
 Scene2D/JupiterJunoSwirls.frag	main	d = vec2( ca * d.x - sa * d.y, sa * d.x + ca * d.y )
 Scene2D/JupiterJunoSwirls.frag	main	float ang = -3.5 * exp( -dot( od, od ) / 0.012 ) * smoothstep( -1.6, -1.3, oc.x ) * ( 1.0 - smoothstep( 1.5, 1.8, oc.x ) )
@@ -62,6 +76,7 @@ Scene2D/KaleidoPoolLight.frag	main	gWave[i] = vec4( k * cos( a ), k * sin( a ), 
 Scene2D/KaleidoVortexSheet.frag	kfold	length( d ) * vec2( cos( a ), sin( a ) )
 Scene2D/KerrNewmanSingularity.frag	main	float band = fract( atan( hit_p.z, hit_p.x ) / 6.2831853 + audioAdvance * 0.03 * v_orb + dr * 0.08 )
 Scene2D/KleinianLightNecklace.frag	main	float g = exp( -pow( d / ( px * sharp * ( 1.5 + 2.0 * swell ) ), 1.4 ) )
+Scene2D/KnitAndRavel.frag	main	float ply = sin( ( 1.15 + 0.35 * clamp( audioMidSlow, 0.0, 1.0 ) ) * at + 2.6 * asin( clamp( across, -1.0, 1.0 ) ) + 1.0 )
 Scene2D/LagrangeTadpoleFlow.frag	main	float om = ( k == 0 ? 1.0 : -1.0 ) * t * 6.0 / ( r / ( rw - 0.06 * clamp( audioSwell, 0.0, 1.0 ) ) + 0.4 )
 Scene2D/LagrangeTadpoleFlow.frag	main	vec2 dr = rot2( om * w ) * d
 Scene2D/LightCoralIFS.frag	coral	p.xy = rot2( -ang ) * p.xy
@@ -77,15 +92,24 @@ Scene2D/NonEuclideanOctahedralLabyrinth.frag	main	vec3 n = normalize( vec3( cham
 Scene2D/NonEuclideanOctahedralLabyrinth.frag	main	vec3 q = mod( p * scl + 2.0, 4.0 ) - 2.0
 Scene2D/NonEuclideanOctahedralLabyrinth.frag	main	vec3 ro = vec3( vec2( 0.35 * sin( t * 0.5 ), 0.30 * cos( t * 0.4 ) ) * roomk / scl, qz / scl )
 Scene2D/PersistenceOfVisionFan.frag	main	vec3 fresh = paint * on_spoke * 0.9 * ( 0.9 + 0.2 * audioLevel )
+Scene2D/PrismTriangles.frag	rowAt	front *= 1.0 + 0.4 * side * lamp.x * smoothstep( 0.03, 0.0, best )
 Scene2D/PrismaticMirrorHexTunnel.frag	main	strut_acc += exp( -strutDist( pRot, hex_radius ) * ( 20.0 + 12.0 * audioCentroid ) ) * dot( ray_color, vec3( 0.3333 ) ) * fog
 Scene2D/PrismaticMirrorHexTunnel.frag	main	vec2 pRot = mat2( cs, -sn, sn, cs ) * p.xy
 Scene2D/PrismaticMirrorHexTunnel.frag	main	vec2 pRot = mat2( cs, -sn, sn, cs ) * p_cur.xy
 Scene2D/PrismaticMirrorHexTunnel.frag	strutDist	length( vec2( rr * cos( da ) - rv, rr * sin( da ) ) )
+Scene2D/RakedSand.frag	main	float age, tone, rake_y = 1e3, shade = 1.0, v = 0.0, tooth, stone_r = sr * ( 0.5 + 0.1 * clamp( audioSwell, 0.0, 1.0 ) )
+Scene2D/RakedSand.frag	main	wood *= 0.55 + 0.6 * sqrt( max( 1.0 - h * h, 0.0 ) ) + 0.35 * h * dot( rake_dir, Lamp )
+Scene2D/RootsRotors.frag	main	abs( al ) < Pi * r1 ) K = vec2( 1.0 + r1 + r1 * cos( al / r1 ), -r1 * sin( al / r1 ) )
+Scene2D/RuinMarble.frag	main	third < 0.45 ) q = unbroken( q, 1.5707963 - 0.4 * steep + 0.5 * ( third - 0.2 ), 0.2 * large, 0.45 * slide, 0.5 * drag, s3, c3, b3 )
 Scene2D/SolarFlareSurfing.frag	main	float dens = exp( -max( cp.y + 2.0, 0.0 ) * 0.3 ) * ( 0.5 + audioSwell * 0.5 )
 Scene2D/SphereGrid.frag	main	a.z += s_adv * ( 1.0 + 0.10 * audioSwell )
+Scene2D/SpidronSwirl.frag	hexCell	id = first ? 2.0 * a : 2.0 * b + 1.0
 Scene2D/SpinNetworkGlow.frag	main	float core = exp( -pow( d / ( 2.5 * width ), 2.0 ) )
+Scene2D/SquareWheelRoads.frag	main	core *= 0.35 + 0.65 * smoothstep( 0.0, 0.035, dw ) + 0.25 * dot( side2, lamp )
+Scene2D/SquareWheelRoads.frag	main	wheel *= 1.0 - 0.9 * dot( side2, lamp ) * exp( -pow( dw / 0.009, 2.0 ) )
 Scene2D/StarNestKaliFlight.frag	main	v += famLight( fh, layer, 0.05 + 0.45 * warm * f ) * f * f * f * w
 Scene2D/StarNestKaliFlight.frag	main	v = ( v * v * 2.2 + v * 0.35 ) * gain
+Scene2D/StrataByways.frag	main	float v = ( q.y + lean * ( x - 0.5 ) * wide * broad ) / tall + pace * ( 0.9 * sceneTime + 1.7 * audioAdvance ) / tall + 7.7 * who1
 Scene2D/TextureCoilSpring.frag	coil	float u = z / pitch - ( a + turn ) / 6.2831853
 Scene2D/TextureCoilSpring.frag	main	vec3 c1 = coil( z1 + travel * pitch / pitch0, a, pitch, width, turn )
 Scene2D/TextureCoilSpring.frag	main	vec3 c2 = coil( z2 + travel * 0.6 * pitch / pitch0, -a, pitch * 1.3, width, -turn * 0.7 )
@@ -102,10 +126,16 @@ Scene2D/TimeChainLab.frag	chainMap	m == 3 ) return rot2( lv( vi, 1.0, 0.9, 2.7 )
 Scene2D/TimeChainLab.frag	chainMap	r * vec2( cos( an ), sin( an ) )
 Scene2D/TruchetMaze.frag	main	float px_l = px / w * ( L == 0 ? 0.5 : 1.0 ) * 1.2
 Scene2D/Tunnel.frag	look	vec2 uv_zoomed = vec2( uv.x - ( throat / r ) * ( 1.0 - 1.0 / zoom ), ( uv.y - 0.5 ) / zoom + 0.5 )
+Scene2D/TusiCouples.frag	main	float r = length( stud_at ), q = r / big, rim = 0.68
+Scene2D/TusiCouples.frag	main	idle *= 1.0 + 0.9 * dot( g / max( r, 1e-3 ), lamp ) * exp( -pow( d / 0.05, 2.0 ) )
 Scene2D/TwinPhotoLab.frag	twinConnect	mix( twinA( uv - gs * st * g * m, 0.3 ), twinB( uv + gs * st * g * ( 1.0 - m ), 0.3 ), m )
 Scene2D/VaultShaftUp.frag	main	stone += lc * ( corner + cornice ) * 0.15
 Scene2D/Voyager.frag	hueRot	c * cs + cross( k, c ) * sn + k * dot( k, c ) * ( 1.0 - cs )
 Scene2D/Voyager.frag	main	O += glow * pow( n, 5.0 ) / dd * pal
+Scene2D/WignerCats.frag	main	float amp = ripples * smoothstep( 1.62, 1.15, far1 ) * ( exp( -e ) - 0.0067 )
+Scene2D/WignerCats.frag	main	float over = i == 0 ? ( 1.0 - f ) * wide : 0.0, own = i == 0 ? f * wide : wide
+Scene2D/WignerCats.frag	main	high += amp * c
+Scene2D/WignerCats.frag	main	rise += amp * ( -2.0 * d / quant * c - s * wave * vec2( apart.y, -apart.x ) )
 Scene2D/ZonohedronBloom.frag	main	float d = min( min( seg3( q, vec3( 1.0, 0.0, 0.0 ), vec3( 0.5 ) ), seg3( q, vec3( 0.0, 1.0, 0.0 ), vec3( 0.5 ) ) ), seg3( q, vec3( 0.0, 0.0, 1.0 ), vec3( 0.5 ) ) ) * open * L
 Scene3D/AuroraCrossing.frag	aurora	float y = ( h - 10.0 ) / tall
 Scene3D/AuroraCrossing.frag	aurora	sum *= 0.66 * ( 0.66 + 0.46 * audioSwell + 0.34 * audioKick )

@@ -31,9 +31,10 @@ uniform float audioAdvance;   ///< The music's advance: integrated tempo-weighte
                               ///< backwards).
 uniform float audioLevel;     ///< Overall loudness, 0..1.
 uniform float audioValence;   ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue; ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue; ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                              ///< 0..1 level.
 uniform float audioPhase;     ///< Rotation phase driven by the music (integrated, never jumps).
-uniform float audioSpread;    ///< Spectral spread, 0..1.
+uniform float audioSpread;    ///< Spectral spread, 0..1 (0 a single tone .. 1 the whole range).
 
 uniform float gridP; ///< Grid knob, 0..1.
 uniform float hueP;  ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
@@ -111,7 +112,8 @@ void main()
     vec2  cs = f + ( up > 0.5 ? vec2( 0.6667 ) : vec2( 0.3333 ) );
     float y = cs.y / 1.1547;
     vec2  centre = vec2( cs.x - y * 0.57735, y );
-    vec3  c = imgLod( centre / N * 0.8 + 0.5, 1.5 );
+    // (a triangle's colour is the mean of the piece it stands for: a single dot of a running picture flickered)
+    vec3  c = imgLod( centre / N * 0.8 + 0.5, clamp( log2( 1024.0 * 0.8 / N ) - 0.7, 1.5, 6.0 ) );
     vec2  d = q - centre;
     float k = up > 0.5 ? -1.0 : 1.0;
     float L = clamp( luma( c ), 0.1, 1.0 );
