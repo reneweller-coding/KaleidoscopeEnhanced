@@ -173,7 +173,8 @@ vec3 hueRotate( vec3 c, float turns )
  * @return
  *   The colour with the picture's contrast.
  *
- * A picture with a range of its own passes unchanged.  The same function in Present.frag and SafetyLimit.comp: the limiter counts what the viewer sees.
+ * A picture with a range of its own passes unchanged.  The same function in Present.frag and SafetyLimit.comp: the
+ * limiter counts what the viewer sees.
  **/
 vec3 pictureLook( vec3 c )
 {
@@ -1286,8 +1287,8 @@ void main()
     // so that the bars stay clean black (a real matte, no film picture).
     if ( letterbox > 0.001 )
     {
-        // A slight build-up shows none: a hundredth of the height with a soft edge looked like a fault, a dark smear along
-        // the border (29.12.2026).  The edge is as sharp as a matte's, two pixels.
+        // A slight build-up shows none: a hundredth of the height with a soft edge looked like a fault, a dark smear
+        // along the border (29.12.2026).  The edge is as sharp as a matte's, two pixels.
         float bar = 0.11 * smoothstep( 0.2, 1.0, letterbox ), soft = 2.0 / resolution.y;
         c *= smoothstep( bar - soft, bar, uv.y ) * smoothstep( bar - soft, bar, 1.0 - uv.y );
     }

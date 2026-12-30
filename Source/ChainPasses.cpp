@@ -66,9 +66,8 @@ struct PassProg
           useStart = -1, res = -1, sceneTime = -1, adv = -1, phase = -1, spread = -1, speed = -1, tilt = -1, swell = -1,
           scale = -1, tiltA = -1, walkHost = -1, pieceW = -1, pieceBeat = -1, foldIn = -1, flightW = -1, tubeW = -1,
           hallW = -1, parts0 = -1, parts1 = -1, partsW = -1, glassW = -1, glassK = -1, glassP = -1, tex0 = -1,
-          tex1 = -1, interp = -1, photoB0 = -1, photoB1 = -1, photoBMix = -1,
-          photoLives = -1, own = -1, harm = -1, kick = -1, snare = -1, hat = -1, bands = -1, endless = -1, tile0 = -1, tile1 = -1, tileB0 = -1,
-          tileB1 = -1;
+          tex1 = -1, interp = -1, photoB0 = -1, photoB1 = -1, photoBMix = -1, photoLives = -1, own = -1, harm = -1,
+          kick = -1, snare = -1, hat = -1, bands = -1, endless = -1, tile0 = -1, tile1 = -1, tileB0 = -1, tileB1 = -1;
     /** @} */
 };
 std::map<std::string, PassProg> s_passProgs;            ///< pass shader file -> program and locations
@@ -228,8 +227,8 @@ void bindPhotos( const PassProg &p, const LabScene &scene )
         glUniform1f( p.photoLives, scene.lives );
 }
 
-/**  Hands a kaleidoscope (Kaleido.frag) the music that moves its chamber and forms the things in it, and the photos beyond
- * their edges, for the chamber travels on past them.
+/**  Hands a kaleidoscope (Kaleido.frag) the music that moves its chamber and forms the things in it, and the photos
+ * beyond their edges, for the chamber travels on past them.
  *
  * @param p        The pass; its program is bound. (in)
  * @param scene    The scene: the music. (in)

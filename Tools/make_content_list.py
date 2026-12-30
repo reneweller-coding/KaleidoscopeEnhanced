@@ -46,11 +46,27 @@ PACKS = [
     ("objects", "models-v5", "KaleidoscopeModels-objects-2.zip", "Models"),  # those of Tools/workshop
     ("ships", "models-v6", "KaleidoscopeModels-ships-2.zip", "Models"),      # the freighter of the long route and where she goes
     ("objects", "models-v6", "KaleidoscopeModels-objects-3.zip", "Models"),  # the workshop's second round
+    ("ships", "models-v7", "KaleidoscopeModels-ships-3.zip", "Models"),      # the great smooth ships and those who live beside them
+    ("stations", "models-v7", "KaleidoscopeModels-stations-2.zip", "Models"),  # harbours, towns, works and worlds seen from outside
 ]
 # An archive of PACKS that is not published yet, and the models that belong into it whatever the others have.
 NAMED = {"KaleidoscopeModels-ships-2.zip": {"BerthLantryTwentySeven.glb", "HaulerOttolineDray.glb", "HaulerOttolineDrayEmpty.glb",
                                             "HoldTolliversTurn.glb", "PassageOttolineDray.glb", "StationTolliversTurn.glb",
-                                            "TugCorrieBell.glb"}}
+                                            "TugCorrieBell.glb"},
+         "KaleidoscopeModels-ships-3.zip": {
+    "BearerPocketfulOfTide.glb", "BrakeshipLongWayRound.glb", "CityHullAsYouWere.glb", "CityHullLateForSupper.glb",
+    "CityHullLeaveTheDoorOpen.glb", "CityHullMindThePuddle.glb", "CityHullNoHurryAtAll.glb",
+    "CityHullSmallHill.glb", "CityHullTwoMindsAboutIt.glb", "CityHullUnderTheWeather.glb",
+    "CoralHullStillGrowing.glb", "DiversOfUnderneath.glb", "DropFirstGuess.glb", "DropOnReflection.glb",
+    "DropSlightlyRude.glb", "FlowerOpenIfSunny.glb", "FogFolk.glb", "GlasshouseWaterTwiceWeekly.glb",
+    "GreatMeeting.glb", "HarvesterBlueApron.glb", "HarvesterCoraWinters.glb", "HullPieceHarrowmere.glb",
+    "KnotHundredAndOneNights.glb", "LanternFolk.glb", "LooseHullKeepTogether.glb", "MachineFolk.glb",
+    "NeedleBackByTea.glb", "NestHullsAndOneMore.glb", "PearlsEachItsWeather.glb", "PodSwarm.glb",
+    "PrismSecondThoughts.glb", "PrismSideways.glb", "RagSailsTatterdemalion.glb", "RibbonHullOtherSideToo.glb",
+    "ScrapTrainSlowMail.glb", "SeedShips.glb", "ShuttleFlock.glb", "SledgeTrain.glb", "TallShipHundredMornings.glb",
+    "TallShipWestOfWeather.glb", "TangleLowVoice.glb", "TangleSlowChord.glb", "TreeShipOneSummerLong.glb",
+    "WaitingLineMixed.glb"
+         }}
 # Earlier editions of the models.  What is in them and in none of PACKS is what an update leaves behind.
 OLD = [("ships", "models-v1", "KaleidoscopeModels-ships.zip"), ("stations", "models-v1", "KaleidoscopeModels-stations.zip"),
        ("objects", "models-v1", "KaleidoscopeModels-earthbound.zip")]

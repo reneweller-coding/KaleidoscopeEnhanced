@@ -204,7 +204,7 @@ New-Item -ItemType Directory -Force -Path $modelsDir | Out-Null
 
 Dieser Ordner ist absichtlich leer. Die 3D-Modelle sind optionaler
 Zusatzinhalt und werden getrennt heruntergeladen -- zusammen sind sie gut
-1,3 Gigabyte und damit ein Vielfaches des Programms selbst.
+1,8 Gigabyte und damit ein Vielfaches des Programms selbst.
 
 Am einfachsten laedt sie das Setup-Programm (bin\KaleidoscopeSetup.exe,
 "Zusatzinhalte herunterladen"): nur, was noch fehlt. Von Hand:
@@ -216,6 +216,8 @@ Am einfachsten laedt sie das Setup-Programm (bin\KaleidoscopeSetup.exe,
        (KaleidoscopeModels-objects-1.zip, KaleidoscopeModels-objects-2.zip)
      https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v6
        (KaleidoscopeModels-ships-2.zip, KaleidoscopeModels-objects-3.zip)
+     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v7
+       (KaleidoscopeModels-ships-3.zip, KaleidoscopeModels-stations-2.zip)
   2. Den Inhalt (die .glb-Dateien) direkt in DIESEN Ordner entpacken.
   3. Programm neu starten.
 
@@ -226,7 +228,7 @@ nach Thema getrennt, man kann also auch nur einen Teil nehmen.
 --
 
 This folder is intentionally empty. The 3D models are optional extra content
-and are downloaded separately -- together they come to about 1.3 gigabytes,
+and are downloaded separately -- together they come to about 1.8 gigabytes,
 many times the size of the program itself.
 
 The easiest way is the setup program (bin\KaleidoscopeSetup.exe, "Download
@@ -239,6 +241,8 @@ extra content"): it fetches only what is missing. By hand:
        (KaleidoscopeModels-objects-1.zip, KaleidoscopeModels-objects-2.zip)
      https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v6
        (KaleidoscopeModels-ships-2.zip, KaleidoscopeModels-objects-3.zip)
+     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v7
+       (KaleidoscopeModels-ships-3.zip, KaleidoscopeModels-stations-2.zip)
   2. Unpack the .glb files straight into THIS folder.
   3. Restart the program.
 

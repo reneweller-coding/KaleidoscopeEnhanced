@@ -198,8 +198,8 @@ public:
         bool  second = false;    ///< Whether the scene reads the second photo as well.
         bool  first = true; ///< Whether the first one's place gets a world too; a lab that bends the photo keeps it
                             ///< and has a world in the second place, for what it shows unbent.
-        bool  quiet = false; ///< Whether the scene wears the world as the skin of its things (wood, stone, silk): it
-                             ///< wanders on, but no drum makes it swell or twist.
+        bool quiet = false; ///< Whether the scene wears the world as the skin of its things (wood, stone, silk): it
+                            ///< wanders on, but no drum makes it swell or twist.
     };
 
     /**  Whether a scene shows the photo for the most part as it is: then it gets one of the photo's worlds instead

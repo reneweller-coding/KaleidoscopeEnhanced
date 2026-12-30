@@ -1266,7 +1266,8 @@ private:
                     // A voice the scene shows itself already, or that has a place, comes after the others; so does the
                     // harmony's next axis: four of them must not leave the rest without a place.
                     const bool  chord = v >= FIFTHS_X && v <= THIRDS_Y;
-                    const float fresh = ( ( m_own >> i ) & 1u ? 0.45f : 1.f ) * ( !played[i] ? 1.f : v == KICK ? 0.7f : 0.25f )
+                    const float fresh = ( ( m_own >> i ) & 1u ? 0.45f : 1.f ) * ( !played[i] ? 1.f : v == KICK ? 0.7f
+                                                                                                               : 0.25f )
                                         * ( chord ? std::pow( 0.6f, static_cast<float>( axes ) ) : 1.f );
                     // In calm music the layers of the sound say what happens: they go before loudness and timbre.
                     const float says = v >= LAYER ? 0.8f + 0.9f * voices.calm() : 1.f;

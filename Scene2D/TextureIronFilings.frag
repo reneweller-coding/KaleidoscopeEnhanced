@@ -270,8 +270,8 @@ void finish( vec3 col )
     fragColor = vec4( clamp( t, 0.0, 1.0 ), 1.0 );
 }
 
-vec2 gPos[4];   ///< Positions of the four magnets.
-vec2 gDir[4];   ///< Directions of the four magnets.
+vec2 gPos[4]; ///< Positions of the four magnets.
+vec2 gDir[4]; ///< Directions of the four magnets.
 /**  2D dipole field (line poles), and its stream function: the field lines are its isolines, so filings can gather
  * along them.
  *

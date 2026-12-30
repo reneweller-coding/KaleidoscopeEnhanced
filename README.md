@@ -24,7 +24,7 @@ build. See [Quick start](#quick-start).
 
 ![Eight scenes in motion](docs/screenshots/demo.webp)
 
-*Eight of the 2,445 scenes, three seconds each, rendered by the built-in video
+*Eight of the 2,665 scenes, three seconds each, rendered by the built-in video
 export at a quarter of Full HD (`Tools/make_demo_clip.py`); the app itself
 runs at the screen's resolution and frame rate.*
 
@@ -33,12 +33,12 @@ runs at the screen's resolution and frame rate.*
 | ![HexKaleido](docs/screenshots/kaleidoscope.png) | ![ChromeForm](docs/screenshots/chromeform.png) |
 | ![ShadowTheatre](docs/screenshots/shadowtheatre.png) | ![KaleidoWithinKaleido](docs/screenshots/kaleidowithin.png) |
 
-*Four of the 2,445 scenes in the [scene catalogue](docs/Catalog/Katalog.md) — a
+*Four of the 2,665 scenes in the [scene catalogue](docs/Catalog/Katalog.md) — a
 photograph folded into a kaleidoscope, a loaded 3D model used as a mirror, one
 used as a shadow puppet, and a kaleidoscope that looks into another.*
 
 **Highlights**
-- 2,445 scenes + 30 overlay effects + 227 scene transitions, all audio-reactive
+- 2,665 scenes + 30 overlay effects + 227 scene transitions, all audio-reactive
   and image-driven — see the [scene catalogue](docs/Catalog/Katalog.md).
 - Kaleidoscopes with exact mirrors, some hundred of them -- real ones, some with a running
   scene behind the glass, and eight that nobody could build -- and a preset of nothing else.
@@ -55,7 +55,7 @@ used as a shadow puppet, and a kaleidoscope that looks into another.*
   every scene — see [The music plays the scene's numbers](#the-music-plays-the-scenes-numbers).
 - It knows a piece again that it has heard before, and is ready for its drops and
   turns — see [Pieces heard before](#pieces-heard-before).
-- A photo library and 253 3D models it can fetch and install for you — see
+- A photo library and 355 3D models it can fetch and install for you — see
   [Extra content](#extra-content-photos-and-3d-models).
 - Synced lyrics, artist photos and the official music video can play alongside
   the visuals — see [Optional online features](#optional-online-features).
@@ -118,7 +118,7 @@ either way. Press **`h`** any time for the full keyboard reference in-app.
 The scenes that fold photographs need photographs, and some scenes place a
 **real 3D model** in the shot — a station against a nebula, a capital ship
 making a slow pass, a chrome torus on a plinth. Both are **optional downloads**
-rather than part of the installer: together they run to about 2.1 GB, many
+rather than part of the installer: together they run to about 2.6 GB, many
 times the program, and most of it is of no use to someone who only wants the
 classic visualizer.
 
@@ -138,6 +138,7 @@ more. By hand: unpack into the program's `Images` and `Models` folders and resta
 | [Models: stations](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4) | 84 models, 530 MB | space stations, shipyards, refineries, docks, relays and gates, ports on worlds — and the places inside: bridge, engine hall, promenade, bar, cabin |
 | [Models: objects](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v5) | 66 models, 284 MB, two archives | sculptures, hi-fi gear, sea creatures, eroded rock, gongs, pierced lattices, and the real-object scenes: rocket and pad, peacock, organ, aqueduct, bells, candles, gears, pendulums, metronomes, seismograph, foundry |
 | [Models: new in 1.24](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v6) | 35 models, 114 MB, two archives (7 ships, 28 objects) | the freighter of the long route with her berth, tug and station; particle detector, wind turbine, suspension bridge, balloon, orrery, music box, observatory, kelp, bamboo, whale |
+| [Models: new in 1.25](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v7) | 102 models, 605 MB, two archives (44 ships, 58 stations) | smooth ships as large as cities, sailing ships, swarms of small craft, folk of paper and fog; stations lived in for too long: harbours in webs, towns on snails and under balloons, wheels, wells, quarries, ice palaces |
 
 **Older versions need older packs:** 1.23.0 does without v6, 1.22.0 takes the objects of
 [pack v4](https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/models-v4), 1.21.0 and before the whole of
@@ -578,7 +579,7 @@ Every scene re-rolls its own parameters each time it's picked, so one
 shader yields many different looks over a session rather than repeating
 itself identically.
 
-**[Browse the full scene catalogue](docs/Catalog/Katalog.md)** — all 2,445
+**[Browse the full scene catalogue](docs/Catalog/Katalog.md)** — all 2,665
 scenes, 30 overlay effects and 227 transitions, each with a description and
 three example frames. A printable `Katalog.pdf` ships with every release.
 The same catalogue as a page with search and filters by kind, genre preset

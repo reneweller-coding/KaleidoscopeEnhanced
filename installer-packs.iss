@@ -6,3 +6,5 @@ Source: "{tmp}\KaleidoscopeModels-objects-1.zip"; DestDir: "{app}\Models"; Check
 Source: "{tmp}\KaleidoscopeModels-objects-2.zip"; DestDir: "{app}\Models"; Check: PackArrived('KaleidoscopeModels-objects-2.zip'); Flags: external extractarchive recursesubdirs ignoreversion
 Source: "{tmp}\KaleidoscopeModels-ships-2.zip"; DestDir: "{app}\Models"; Check: PackArrived('KaleidoscopeModels-ships-2.zip'); Flags: external extractarchive recursesubdirs ignoreversion
 Source: "{tmp}\KaleidoscopeModels-objects-3.zip"; DestDir: "{app}\Models"; Check: PackArrived('KaleidoscopeModels-objects-3.zip'); Flags: external extractarchive recursesubdirs ignoreversion
+Source: "{tmp}\KaleidoscopeModels-ships-3.zip"; DestDir: "{app}\Models"; Check: PackArrived('KaleidoscopeModels-ships-3.zip'); Flags: external extractarchive recursesubdirs ignoreversion
+Source: "{tmp}\KaleidoscopeModels-stations-2.zip"; DestDir: "{app}\Models"; Check: PackArrived('KaleidoscopeModels-stations-2.zip'); Flags: external extractarchive recursesubdirs ignoreversion

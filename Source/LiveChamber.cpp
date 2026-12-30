@@ -273,8 +273,9 @@ void LiveChamber::drawWorlds( SlotS &s, float time, float photos, const AudioFea
     GLint view[4] = { 0, 0, 0, 0 }, had[4] = { 0, 0, 0, 0 };
     glGetIntegerv( GL_VIEWPORT, view );
     const float up = 1.f / s.view.shown;
-    // A world that is the skin of things keeps still under the drums: enlarged on a stone, its swelling on the kick made
-    // the whole stone change its colour within one frame (measured 29.12.2026: hundreds of tiles a film, now a few).
+    // A world that is the skin of things keeps still under the drums: enlarged on a stone, its swelling on the kick
+    // made the whole stone change its colour within one frame (measured 29.12.2026: hundreds of tiles a film, now a
+    // few).
     AudioFeatures calm;
     if ( s.view.quiet )
     {
@@ -282,7 +283,7 @@ void LiveChamber::drawWorlds( SlotS &s, float time, float photos, const AudioFea
         calm.kickVis = calm.snareVis = calm.hatVis = 0.f;
     }
     const AudioFeatures &heard = s.view.quiet ? calm : audio;
-    const float wide = static_cast<float>( view[2] ) / static_cast<float>( std::max( view[3], 1 ) );
+    const float          wide = static_cast<float>( view[2] ) / static_cast<float>( std::max( view[3], 1 ) );
     for ( int j = s.view.first ? 0 : 1; j < ( s.two ? 2 : 1 ); ++j )
     {
         GuestS &g = s.guest[j];

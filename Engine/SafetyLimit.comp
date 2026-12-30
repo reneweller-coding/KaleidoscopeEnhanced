@@ -67,7 +67,8 @@ const int Windows = 128;
  * @return
  *   The colour with the picture's contrast.
  *
- * A picture with a range of its own passes unchanged.  The same function in Present.frag and SafetyLimit.comp: the limiter counts what the viewer sees.
+ * A picture with a range of its own passes unchanged.  The same function in Present.frag and SafetyLimit.comp: the
+ * limiter counts what the viewer sees.
  **/
 vec3 pictureLook( vec3 c )
 {
