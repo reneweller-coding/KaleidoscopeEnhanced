@@ -253,8 +253,8 @@ split by theme, so taking just one of them is fine.
 Once they are installed, every preset simply has more scenes to draw from.
 "@ | Set-Content -Path (Join-Path $modelsDir "LIESMICH-MODELLE.txt") -Encoding utf8
 
-# The photo library is the same story: 977 licence-free 1024x1024 textures at
-# roughly 600 MB, thirty times the installer. Every preset's ImageDirectory
+# The photo library is the same story: 1,266 licence-free 1024x1024 textures with their
+# depth maps, 826 MB, thirty times the installer. Every preset's ImageDirectory
 # attribute points at this folder ("..\Images"), so unpacking the pack here is
 # all it takes; RenderPipeline falls back to a procedural texture while it is
 # empty, and says so at startup. Tools\make_image_pack.ps1 builds the archive.
@@ -268,14 +268,15 @@ Dieser Ordner ist absichtlich leer. Er ist die eingestellte Bilderquelle des
 Programms -- die Szenen, die Fotos verarbeiten (Kaleidoskope, Spiegelungen,
 Foto-Tunnel, Cinematic ...), holen ihr Material von hier.
 
-Mitgeliefert wird ein Satz von 977 lizenzfreien, eigens erzeugten Texturen
+Dazu gibt es einen Satz von 1.266 lizenzfreien, eigens erzeugten Texturen
 (1024x1024, quadratisch, vollflaechig -- also ohne Motivrand, der beim
-Spiegeln stoert). Zusammen sind das rund 600 MB und damit ein Vielfaches des
+Spiegeln stoert). Mit Tiefenkarten sind das 826 MB und damit ein Vielfaches des
 Programms, deshalb liegen sie als eigener Download bei den Releases.
 
   1. Bilderpaket von der Releases-Seite laden:
-     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases
-  2. Die .jpg-Dateien direkt in DIESEN Ordner entpacken.
+     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/images-v3
+     (oder im Kaleidoscope Setup: "Zusatzinhalte herunterladen")
+  2. Den Inhalt direkt in DIESEN Ordner entpacken.
   3. Programm neu starten.
 
 EIGENE BILDER: Man muss die mitgelieferten nicht verwenden. Entweder eigene
@@ -294,14 +295,15 @@ This folder is intentionally empty. It is the program's configured photo
 source: every scene that works on photographs (kaleidoscopes, mirrors, the
 gallery, photo tunnels, ...) takes its material from here.
 
-A set of 977 licence-free, purpose-generated textures is available for it
+A set of 1,266 licence-free, purpose-generated textures is available for it
 (1024x1024, square, edge-to-edge -- no subject border to break the mirroring).
-Together they come to roughly 600 MB, many times the size of the program, so
+With their depth maps they come to 826 MB, many times the size of the program, so
 they are published as a separate download.
 
   1. Get the photo pack here:
-     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases
-  2. Unpack the .jpg files straight into THIS folder.
+     https://github.com/reneweller-coding/KaleidoscopeEnhanced/releases/tag/images-v3
+     (or in Kaleidoscope Setup: "Download extra content")
+  2. Unpack its contents straight into THIS folder.
   3. Restart the program.
 
 YOUR OWN PICTURES: you do not have to use the bundled ones. Either drop your
