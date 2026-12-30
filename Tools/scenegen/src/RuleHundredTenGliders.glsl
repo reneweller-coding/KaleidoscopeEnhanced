@@ -9,7 +9,7 @@
  * Knobs: scaleP (cell size), hueP.
 //@params scaleP
 //@audio audioSwell audioSpread
-//@state 480 270 30 32
+//@state 480 270 30 32 warm 270
 //@body
 /**  The photo at a field cell (the photo fitted to the field's height, 0.8 of it).
  *

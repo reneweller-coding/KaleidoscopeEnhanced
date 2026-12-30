@@ -1,6 +1,6 @@
 # Kaleidoscope Enhanced — Szenen-Katalog
 
-_2445 Szenen, 30 FX-Overlays, 227 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, BioluminescentCombJellyCydippid für 3D)._
+_2665 Szenen, 30 FX-Overlays, 227 Übergänge. Generiert von `Tools/make_catalog.py`; Beschreibungen stammen aus den Shader-Header-Kommentaren. Szenen-Bilder aus dem Metrik-Scan-Harness (je: audio-still t=8, audio-still t=16, audio-heiß t=8; 480×300 → 320×200). FX-/Übergangs-Bilder zeigen den Effekt audio-heiß über zwei festen Referenzszenen (TunnelPlain für 2D, BioluminescentCombJellyCydippid für 3D)._
 
 
 ---
@@ -141,6 +141,15 @@ AFTERIMAGE FIELD: the eye's afterimage -- what was bright a moment ago glows on 
 AGATE BANDS BACKLIT: a slice of agate held against the light, seen so close that its bands fill the picture: concentric bands round a sparkling crystal hollow, milky and clear by turns, in the photo's colours, and through every phrase the bands grow outward by one, as the stone grew. The bands follow the distance from an irregular heart (a noise-bent distance), so they ripple and pinch like real agate; each band take…
 
 ![AgateBandsBacklit ruhig (t=8)](img/AgateBandsBacklit_A.jpg) ![AgateBandsBacklit ruhig (t=16)](img/AgateBandsBacklit_B.jpg) ![AgateBandsBacklit audio-heiß (t=21)](img/AgateBandsBacklit_C.jpg)
+
+
+### AgateChambers
+
+`Scene2D/AgateChambers.frag` · type=normal · mood=dreamy,gallery · complexity=8
+
+Chambers open in the stone, and quartz grows in them: ring behind ring of clear six-sided points push from the wall toward a polished drop in the middle, while band after band of agate is laid on the wall until the heart is closed, and by then the next chamber has broken through. Why it works: a chamber's wall moves outward while its filling grows inward from that wall, so the bands travel with the wall and the hollo…
+
+![AgateChambers ruhig (t=8)](img/AgateChambers_A.jpg) ![AgateChambers ruhig (t=16)](img/AgateChambers_B.jpg) ![AgateChambers audio-heiß (t=21)](img/AgateChambers_C.jpg)
 
 
 ### AiryBeamCurves
@@ -570,7 +579,7 @@ AUTOCORRELATION ECHO LATTICE: the autocorrelation: the photo is compared with it
 
 `Scene2D/AutostereogramDepthDrift.frag` · type=normal · mood=electronic,psychedelic,playful · complexity=2
 
-AUTOSTEREOGRAM DEPTH DRIFT: a random-dot stereogram, the "magic eye": the photo's brightness is the hidden depth, encoded in a repeating random pattern; with relaxed eyes the photo stands out as relief, and the random pattern itself drifts slowly sideways, so the relief stays while its dots flow. Each pixel looks back by one pattern period, corrected by the depth, until it lands in the first strip. Audio Reactivity (…
+AUTOSTEREOGRAM DEPTH DRIFT: the wallpaper autostereogram: a strip of the picture repeats side by side, and the repeats lie closer together where the hidden depth -- the picture's own broad light and dark -- comes forward; with relaxed eyes the columns merge and the relief stands out. Until 28.12.2026 the strip was random dots: to eyes that do not merge it, nothing but noise. Audio Reactivity (structure, not only ligh…
 
 ![AutostereogramDepthDrift ruhig (t=8)](img/AutostereogramDepthDrift_A.jpg) ![AutostereogramDepthDrift ruhig (t=16)](img/AutostereogramDepthDrift_B.jpg) ![AutostereogramDepthDrift audio-heiß (t=21)](img/AutostereogramDepthDrift_C.jpg)
 
@@ -582,6 +591,15 @@ AUTOSTEREOGRAM DEPTH DRIFT: a random-dot stereogram, the "magic eye": the photo'
 AXELROD CULTURE DOMAINS: the Axelrod model: cells with feature vectors that grow alike when they are already similar; cultural domains form with sharp borders. Each cell has three features (red, green and blue traits of four values each); the photo's channels set the first traits, and neighbours that share some traits copy a further one, until the picture falls into domains of uniform colour mixed from the traits. Au…
 
 ![AxelrodCultureDomains ruhig (t=8)](img/AxelrodCultureDomains_A.jpg) ![AxelrodCultureDomains ruhig (t=16)](img/AxelrodCultureDomains_B.jpg) ![AxelrodCultureDomains audio-heiß (t=21)](img/AxelrodCultureDomains_C.jpg)
+
+
+### AztecDominoDrift
+
+`Scene2D/AztecDominoDrift.frag` · type=normal · mood=playful,psychedelic · complexity=7
+
+AZTEC DOMINO DRIFT: domino shuffling without an end. Dominoes cover a chessboard without a gap; by the way it lies and by the colour of the field it starts on, each belongs to one of four kinds, and each kind walks its own way, up, down, left or right, one field a step and never stopping. Two that would run into each other shrink away together, and where four fields fall empty a new pair opens. So four streams of til…
+
+![AztecDominoDrift ruhig (t=8)](img/AztecDominoDrift_A.jpg) ![AztecDominoDrift ruhig (t=16)](img/AztecDominoDrift_B.jpg) ![AztecDominoDrift audio-heiß (t=21)](img/AztecDominoDrift_C.jpg)
 
 
 ### AzulejoPanelDrift
@@ -618,6 +636,15 @@ BAKER HORSESHOE FOLD: the baker's map as Smale's horseshoe -- the photo is stret
 BALLISTIC GRAPHENE ELECTRON FOCUSSING: Veselago electron-optic lens in monolayer graphene. Relativistic Dirac electrons undergo negative refraction at p-n junction interfaces, forming caustic cusp focal points, Klein tunneling fringes, and quantum interference lattices. audioAdvance -> steers ballistic electron trajectory wavefronts across p-n interface audioKick -> flashes Klein tunneling transmission focal hot-spot…
 
 ![BallisticGrapheneElectronFocussing ruhig (t=8)](img/BallisticGrapheneElectronFocussing_A.jpg) ![BallisticGrapheneElectronFocussing ruhig (t=16)](img/BallisticGrapheneElectronFocussing_B.jpg) ![BallisticGrapheneElectronFocussing audio-heiß (t=21)](img/BallisticGrapheneElectronFocussing_C.jpg)
+
+
+### BallLatticeSlice
+
+`Scene2D/BallLatticeSlice.frag` · type=normal · mood=calm,playful · complexity=5
+
+BALL LATTICE SLICE: a plane that sinks through the closest packing of balls, the greengrocer's heap of oranges without end. Wherever it cuts a ball there is a disc, and as the plane sinks, discs open out of a point, grow until they touch their neighbours, and close again, everywhere at once; while the plane turns, the discs fall into rows, into squares, into hexagons and out of them again. In the gaps the eye looks p…
+
+![BallLatticeSlice ruhig (t=8)](img/BallLatticeSlice_A.jpg) ![BallLatticeSlice ruhig (t=16)](img/BallLatticeSlice_B.jpg) ![BallLatticeSlice audio-heiß (t=21)](img/BallLatticeSlice_C.jpg)
 
 
 ### BallLightningPlasmoid
@@ -1034,6 +1061,15 @@ BIRKELAND FILAMENT PAIRS: twisted current filaments in a plasma: pairs of glowin
 ![BirkelandFilamentPairs ruhig (t=8)](img/BirkelandFilamentPairs_A.jpg) ![BirkelandFilamentPairs ruhig (t=16)](img/BirkelandFilamentPairs_B.jpg) ![BirkelandFilamentPairs audio-heiß (t=21)](img/BirkelandFilamentPairs_C.jpg)
 
 
+### BismuthHoppers
+
+`Scene2D/BismuthHoppers.frag` · type=normal · mood=electronic,psychedelic · complexity=8
+
+Bismuth grows: out of the heart of every hopper crystal comes the next one, square with soft corners, winds its golden stairs in a spiral down to a stone or up to it, wears the oxide's colours on its treads, turns, and pushes out over its parent and its neighbours. Giants here, small ones there, and twins sit on their corners. No two are built alike: one winds round a square stone, one is a canyon round a long cut ba…
+
+![BismuthHoppers ruhig (t=8)](img/BismuthHoppers_A.jpg) ![BismuthHoppers ruhig (t=16)](img/BismuthHoppers_B.jpg) ![BismuthHoppers audio-heiß (t=21)](img/BismuthHoppers_C.jpg)
+
+
 ### BismuthHyperLabyrinth
 
 `Scene2D/BismuthHyperLabyrinth.frag` · type=normal · mood=psychedelic,bright · complexity=5
@@ -1113,6 +1149,15 @@ BLACKLIGHT STRING SCULPTURE: string art under black light: taut threads spanned 
 BLACK SAND BEACH WAVES: an Icelandic black sand beach seen straight down from high above -- the dark ocean rolling in from the top, line after line of white breakers crossing it, each one leaving behind a lace of foam that stretches and tears into a fine white net as it drifts, and at the bottom the black volcanic sand, wet and shining where the last film of each wave slides up and drains back. The camera hangs still…
 
 ![BlackSandBeachWaves ruhig (t=8)](img/BlackSandBeachWaves_A.jpg) ![BlackSandBeachWaves ruhig (t=16)](img/BlackSandBeachWaves_B.jpg) ![BlackSandBeachWaves audio-heiß (t=21)](img/BlackSandBeachWaves_C.jpg)
+
+
+### BlaschkeDiscs
+
+`Scene2D/BlaschkeDiscs.frag` · type=normal · mood=dreamy,psychedelic · complexity=7
+
+BLASCHKE DISCS: a map that winds a disc onto itself three times round, and then twice round again. Such a map (a Blaschke product) has a zero for every time it goes round, and all the plane outside the disc is its mirror picture. What is wound up here is a single blossom: petals over petals, born small in its heart, growing outward until they slip under the disc's rim. Drawn back through the map there is a blossom at…
+
+![BlaschkeDiscs ruhig (t=8)](img/BlaschkeDiscs_A.jpg) ![BlaschkeDiscs ruhig (t=16)](img/BlaschkeDiscs_B.jpg) ![BlaschkeDiscs audio-heiß (t=21)](img/BlaschkeDiscs_C.jpg)
 
 
 ### BlazeZigzagRadial
@@ -1205,6 +1250,15 @@ BOTTLE WALL TUNNEL: a tunnel walled with stacked glass bottles, their round bott
 ![BottleWallTunnel ruhig (t=8)](img/BottleWallTunnel_A.jpg) ![BottleWallTunnel ruhig (t=16)](img/BottleWallTunnel_B.jpg) ![BottleWallTunnel audio-heiß (t=21)](img/BottleWallTunnel_C.jpg)
 
 
+### BoustrophedonBelts
+
+`Scene2D/BoustrophedonBelts.frag` · type=normal · mood=playful,electronic · complexity=5
+
+BOUSTROPHEDON BELTS: conveyor belts that wind to and fro across the whole plane as an ox ploughs, several side by side without a gap, every one running against its neighbours, and plates of the photo's world riding on them that fan out in the bends and close up again on the straights. Where one bundle turns back the bends of the next one nest between its own, like discs packed as closely as discs can be; small idlers…
+
+![BoustrophedonBelts ruhig (t=8)](img/BoustrophedonBelts_A.jpg) ![BoustrophedonBelts ruhig (t=16)](img/BoustrophedonBelts_B.jpg) ![BoustrophedonBelts audio-heiß (t=21)](img/BoustrophedonBelts_C.jpg)
+
+
 ### BraidedPhotoBands
 
 `Scene2D/BraidedPhotoBands.frag` · type=normal · mood=dreamy,bright,gallery · complexity=8
@@ -1221,6 +1275,15 @@ BRAIDED PHOTO BANDS: the photo in four plaits that are plaited anew without end:
 BRAID WORD LIGHTS: strands of light braided after a braid word: every step two neighbouring strands cross, one over the other, and the history of crossings runs off into the depth like a plait of light lying on a plane. A strand belongs to a slot; at each step the word picks a pair of neighbouring slots, whose strands swap places in a smooth S-curve, the overcrossing strand drawn over a gap in the under one; strands …
 
 ![BraidWordLights ruhig (t=8)](img/BraidWordLights_A.jpg) ![BraidWordLights ruhig (t=16)](img/BraidWordLights_B.jpg) ![BraidWordLights audio-heiß (t=21)](img/BraidWordLights_C.jpg)
+
+
+### BranchedRiver
+
+`Scene2D/BranchedRiver.frag` · type=normal · mood=dreamy,gallery · complexity=6
+
+BRANCHED RIVER: a broad even light runs through a medium that is only slightly uneven -- and yet does not spread evenly. Every gentle hollow bends it a little together, and after a while it gathers in branches like a river's arms, that split and meet and split again (a flow found for electrons, for sea waves and for light in a soap film). A field of the scene's own follows the wave from row to row, each row made from…
+
+![BranchedRiver ruhig (t=8)](img/BranchedRiver_A.jpg) ![BranchedRiver ruhig (t=16)](img/BranchedRiver_B.jpg) ![BranchedRiver audio-heiß (t=21)](img/BranchedRiver_C.jpg)
 
 
 ### BranchLab
@@ -1266,6 +1329,24 @@ Forked from https://www.shadertoy.com/view/DsscWn (the same fold/rotate fractal 
 Forked from https://www.shadertoy.com/view/DsscWn (the same fold/rotate fractal core as BreathingFractal.frag, extended here with an oscillating zoom and a final palette remap). Palette from https://www.shadertoy.com/view/dlVSDK (iq-style cosine palette). Adapted to our engine: GLSL 1.20 (gl_FragCoord/resolution/time); the original's comma-operator loop body de-golfed into ordinary statements; its mouse-driven per-it…
 
 ![BreathingFractalZoom ruhig (t=8)](img/BreathingFractalZoom_A.jpg) ![BreathingFractalZoom ruhig (t=16)](img/BreathingFractalZoom_B.jpg) ![BreathingFractalZoom audio-heiß (t=21)](img/BreathingFractalZoom_C.jpg)
+
+
+### BreathingPinwheels
+
+`Scene2D/BreathingPinwheels.frag` · type=normal · mood=gallery,psychedelic · complexity=6
+
+BREATHING PINWHEELS: four oblongs round a small square, all over the plane. Every square of a chessboard grows long, by turns lying and standing, at the cost of its neighbours, and where four of them meet a small square opens between them; it grows, the four oblongs run thinner and thinner, and when they are gone the small squares are the chessboard, and grow long in their turn. So every tile is born as a point, beco…
+
+![BreathingPinwheels ruhig (t=8)](img/BreathingPinwheels_A.jpg) ![BreathingPinwheels ruhig (t=16)](img/BreathingPinwheels_B.jpg) ![BreathingPinwheels audio-heiß (t=21)](img/BreathingPinwheels_C.jpg)
+
+
+### BreathingSquares
+
+`Scene2D/BreathingSquares.frag` · type=normal · mood=playful,gallery,electronic · complexity=4
+
+BREATHING SQUARES: big squares turn quite evenly, and yet they seem to swell and shrink. The cause are the covers before them, which hide the squares' corners: in the cross-shaped gap between four covers one sees only how far a square reaches there -- little while one of its sides stands across the gap, much while a corner passes. A slow wave runs over the plane in which the covers draw together: there the squares st…
+
+![BreathingSquares ruhig (t=8)](img/BreathingSquares_A.jpg) ![BreathingSquares ruhig (t=16)](img/BreathingSquares_B.jpg) ![BreathingSquares audio-heiß (t=21)](img/BreathingSquares_C.jpg)
 
 
 ### BriansBrainStorm
@@ -1367,6 +1448,15 @@ BUBBLE OIL LAMP: a wall of glowing bubble-tube lamps -- tall columns of coloured
 ![BubbleOilLamp ruhig (t=8)](img/BubbleOilLamp_A.jpg) ![BubbleOilLamp ruhig (t=16)](img/BubbleOilLamp_B.jpg) ![BubbleOilLamp audio-heiß (t=21)](img/BubbleOilLamp_C.jpg)
 
 
+### BubbleRaftGlide
+
+`Scene2D/BubbleRaftGlide.frag` · type=normal · mood=calm,playful · complexity=6
+
+BUBBLE RAFT GLIDE: a raft of equal bubbles in the closest packing, like the ones that show how metal bends. It gives way along its rows: bands of it slide past each other, not all at once but by faults that run along the border. Where a fault passes, the bubbles climb over the ones below and drop into the next hollow, one place on; before and behind it all lie snug. Faults of both hands run against each other, and ea…
+
+![BubbleRaftGlide ruhig (t=8)](img/BubbleRaftGlide_A.jpg) ![BubbleRaftGlide ruhig (t=16)](img/BubbleRaftGlide_B.jpg) ![BubbleRaftGlide audio-heiß (t=21)](img/BubbleRaftGlide_C.jpg)
+
+
 ### BubbleWrapRefraction
 
 `Scene2D/BubbleWrapRefraction.frag` · type=normal · mood=bright,playful,gallery · complexity=2
@@ -1374,6 +1464,15 @@ BUBBLE OIL LAMP: a wall of glowing bubble-tube lamps -- tall columns of coloured
 BUBBLE WRAP REFRACTION: bubble wrap over the photo: every bubble a lens that bends the picture in a dome; some bubbles go flat and swell up again, softly, as a skin collapsing and refilling; a small gloss sits on each dome. Audio Reactivity (structure, not only light): audioSwell -> the bubbles' size and how many are full audioAdvance -> the bubbles swell and collapse in turn (integrated, soft) Knobs: cellsP (how man…
 
 ![BubbleWrapRefraction ruhig (t=8)](img/BubbleWrapRefraction_A.jpg) ![BubbleWrapRefraction ruhig (t=16)](img/BubbleWrapRefraction_B.jpg) ![BubbleWrapRefraction audio-heiß (t=21)](img/BubbleWrapRefraction_C.jpg)
+
+
+### BucklingHoles
+
+`Scene2D/BucklingHoles.frag` · type=normal · mood=dreamy,electronic · complexity=5
+
+BUCKLING HOLES: a thick rubber sheet with a square lattice of round holes. Pressed, it buckles all at once: every hole turns into an ellipse, one upright, the next lying, and pressed further they close to slits; let go, they swing back through the circle and into the opposite order. The rubber between them turns to and fro in little crosses and carries its picture along. The press comes in slow waves from three direc…
+
+![BucklingHoles ruhig (t=8)](img/BucklingHoles_A.jpg) ![BucklingHoles ruhig (t=16)](img/BucklingHoles_B.jpg) ![BucklingHoles audio-heiß (t=21)](img/BucklingHoles_C.jpg)
 
 
 ### BuddhabrotCosmicGhost
@@ -1493,6 +1592,15 @@ CAHN-HILLIARD QUENCH: spinodal decomposition -- a mixture quenched below its cri
 ![CahnHilliardQuench ruhig (t=8)](img/CahnHilliardQuench_A.jpg) ![CahnHilliardQuench ruhig (t=16)](img/CahnHilliardQuench_B.jpg) ![CahnHilliardQuench audio-heiß (t=21)](img/CahnHilliardQuench_C.jpg)
 
 
+### CairoPentagonDrift
+
+`Scene2D/CairoPentagonDrift.frag` · type=normal · mood=calm,gallery · complexity=5
+
+CAIRO PENTAGON DRIFT: the pentagons that pave Cairo's streets, not as one tiling but as a whole family that flows through itself. Every square of a hidden lattice holds a short bar, by turns lying and standing, whose ends are tied to the square's corners; the four fields round the bar join with those of the next squares into pentagons. Only the bars' lengths change, as waves that cross the plane: where they are short…
+
+![CairoPentagonDrift ruhig (t=8)](img/CairoPentagonDrift_A.jpg) ![CairoPentagonDrift ruhig (t=16)](img/CairoPentagonDrift_B.jpg) ![CairoPentagonDrift audio-heiß (t=21)](img/CairoPentagonDrift_C.jpg)
+
+
 ### CalabiYauManifold
 
 `Scene2D/CalabiYauManifold.frag` · type=normal · mood=psychedelic,bright · complexity=7
@@ -1608,6 +1716,15 @@ CARAMEL BUBBLING: a pan of caramelising sugar seen from above -- a molten golden
 CARBON TWILL SHEEN SWEEP: carbon fibre in twill: two fibre directions that change in a twill and scatter the light in bands; the light wanders, and the bands run over the surface; the photo colours the resin above. Every weave cell holds a bundle of fibres across or along (by the twill rule), an anisotropic highlight runs along each bundle, and a clear coat tints with the photo. Audio Reactivity (structure, not only …
 
 ![CarbonTwillSheenSweep ruhig (t=8)](img/CarbonTwillSheenSweep_A.jpg) ![CarbonTwillSheenSweep ruhig (t=16)](img/CarbonTwillSheenSweep_B.jpg) ![CarbonTwillSheenSweep audio-heiß (t=21)](img/CarbonTwillSheenSweep_C.jpg)
+
+
+### CarouselOfBowls
+
+`Scene2D/CarouselOfBowls.frag` · type=normal · mood=playful,psychedelic · complexity=7
+
+In every bowl a carousel of bowls rolls round a jewel, and in each of these another one, without an end; the ring sits off the middle, so every bowl swells on one side and shrinks on the other while it goes round. The way leads down into one of them, and into one of its, for ever. Why it works: a ring of equal discs between two circles round one middle always closes; a map that takes the big circle to itself and circ…
+
+![CarouselOfBowls ruhig (t=8)](img/CarouselOfBowls_A.jpg) ![CarouselOfBowls ruhig (t=16)](img/CarouselOfBowls_B.jpg) ![CarouselOfBowls audio-heiß (t=21)](img/CarouselOfBowls_C.jpg)
 
 
 ### CasimirCavityVacuumFluctuations
@@ -2690,6 +2807,15 @@ CLING FILM CREASES: clear film over the photo, drawn tight at one point: from th
 ![ClingFilmCreases ruhig (t=8)](img/ClingFilmCreases_A.jpg) ![ClingFilmCreases ruhig (t=16)](img/ClingFilmCreases_B.jpg) ![ClingFilmCreases audio-heiß (t=21)](img/ClingFilmCreases_C.jpg)
 
 
+### ClockworkBuds
+
+`Scene2D/ClockworkBuds.frag` · type=normal · mood=dreamy,playful · complexity=7
+
+Enamelled globes that blossom, great ones and middling ones by turns: six shells of the globe are hinged at its foot and lean outward all together, six smaller ones inside follow a moment later and give a ball of lacquer free; where a great one opens, its four smaller neighbours shut. Between them spin tops of lacquer, ten twisted gores each, in turned dishes. Why it works: a petal is a sixth of a hollow ball, from p…
+
+![ClockworkBuds ruhig (t=8)](img/ClockworkBuds_A.jpg) ![ClockworkBuds ruhig (t=16)](img/ClockworkBuds_B.jpg) ![ClockworkBuds audio-heiß (t=21)](img/ClockworkBuds_C.jpg)
+
+
 ### CloisonneEnamelCells
 
 `Scene2D/CloisonneEnamelCells.frag` · type=normal · mood=bright,psychedelic,calm · complexity=6
@@ -2742,6 +2868,15 @@ CLOUD SEA SUMMIT: above a sea of cloud at sunrise. The cloud tops roll slowly th
 CLOUD STREET ROLLS: cloud streets: rolls in the air make parallel bands of cloud with gaps of blue sky; the photo sets the colour of cloud and gap, and the bands wander with a slight cross slope. The bands are stripes whose clouds thin out between and thicken along (stretched noise), the sky in the gaps is darker and bluer, and the bands slowly run sideways. Audio Reactivity (structure, not only light): audioSpread -…
 
 ![CloudStreetRolls ruhig (t=8)](img/CloudStreetRolls_A.jpg) ![CloudStreetRolls ruhig (t=16)](img/CloudStreetRolls_B.jpg) ![CloudStreetRolls audio-heiß (t=21)](img/CloudStreetRolls_C.jpg)
+
+
+### CloudVolutes
+
+`Scene2D/CloudVolutes.frag` · type=normal · mood=playful,dreamy · complexity=6
+
+Banks of ornamental clouds, lacquered and hemmed with gold, slide past each other; every cloud head is wound of bands that run in volutes, rise out of pearls, cross over from one curl to the next and vanish under the hem. Why it works: the bands are the levels of one phase: the soft distance from the cloud's outline plus three times the SUM of the angles seen from its curls. A sum of angles has no seam anywhere -- on…
+
+![CloudVolutes ruhig (t=8)](img/CloudVolutes_A.jpg) ![CloudVolutes ruhig (t=16)](img/CloudVolutes_B.jpg) ![CloudVolutes audio-heiß (t=21)](img/CloudVolutes_C.jpg)
 
 
 ### CnoidalWaveLattice
@@ -2852,6 +2987,15 @@ COLOURED SMOKE RING COLLISIONS: smoke rings of two colours fly at each other hea
 ![ColouredSmokeRingCollisions ruhig (t=8)](img/ColouredSmokeRingCollisions_A.jpg) ![ColouredSmokeRingCollisions ruhig (t=16)](img/ColouredSmokeRingCollisions_B.jpg) ![ColouredSmokeRingCollisions audio-heiß (t=21)](img/ColouredSmokeRingCollisions_C.jpg)
 
 
+### ColourLamellae
+
+`Scene2D/ColourLamellae.frag` · type=normal · mood=electronic,gallery,psychedelic · complexity=6
+
+COLOUR LAMELLAE: three pictures on one relief. Thin coloured fins stand upright on a painted ground; the first picture is painted on the ground between them, the second on their left sides, the third on their right sides. Which of them is seen depends on the angle of view alone, and that changes over the plane and with the eye that wanders before it: large shapes come out of the strips, mix with others and vanish. Th…
+
+![ColourLamellae ruhig (t=8)](img/ColourLamellae_A.jpg) ![ColourLamellae ruhig (t=16)](img/ColourLamellae_B.jpg) ![ColourLamellae audio-heiß (t=21)](img/ColourLamellae_C.jpg)
+
+
 ### ColourPhaseVortices
 
 `Scene2D/ColourPhaseVortices.frag` · type=normal · mood=psychedelic,dreamy,electronic · complexity=2
@@ -2949,6 +3093,15 @@ CONCRETE FORMWORK PORE TEXTURE: exposed concrete: pores, formwork joints and clo
 CONE DEFICIT SEAMS: a flat cone of changing angle: a wedge is cut out of the plane and the edges are glued, and the photo stands in fans around the apex; at an angle that is not a fraction of a whole turn the last fan is cut short and the seams overlap. The cone angle glides with the harmony through the broken values (five-sevenths, three-fifths ...), the picture turns with the phase of the music. Round the seam each…
 
 ![ConeDeficitSeams ruhig (t=8)](img/ConeDeficitSeams_A.jpg) ![ConeDeficitSeams ruhig (t=16)](img/ConeDeficitSeams_B.jpg) ![ConeDeficitSeams audio-heiß (t=21)](img/ConeDeficitSeams_C.jpg)
+
+
+### ConeScales
+
+`Scene2D/ConeScales.frag` · type=normal · mood=gallery,psychedelic · complexity=8
+
+Big cones seen from above, their scales in crossing spirals; a wave runs along the spirals, the scales it reaches part and lift, and in the gaps lie pairs of bright seeds. Why it works: scales grow as on a real cone, each at the golden angle to the one before. On a globe in Mercator's map their places form a square lattice, so that a place finds its scale by two multiplications; the younger scale always lies on the o…
+
+![ConeScales ruhig (t=8)](img/ConeScales_A.jpg) ![ConeScales ruhig (t=16)](img/ConeScales_B.jpg) ![ConeScales audio-heiß (t=21)](img/ConeScales_C.jpg)
 
 
 ### ConformalKaleidoBloom
@@ -3574,6 +3727,15 @@ DECALCOMANIA BLOT MIRROR: decalcomania: paint is pressed between two sheets and 
 ![DecalcomaniaBlotMirror ruhig (t=8)](img/DecalcomaniaBlotMirror_A.jpg) ![DecalcomaniaBlotMirror ruhig (t=16)](img/DecalcomaniaBlotMirror_B.jpg) ![DecalcomaniaBlotMirror audio-heiß (t=21)](img/DecalcomaniaBlotMirror_C.jpg)
 
 
+### DecoSunrise
+
+`Scene2D/DecoSunrise.frag` · type=normal · mood=bright,gallery · complexity=6
+
+Hills and valleys of suns in lacquer, chrome and mother-of-pearl: they come up from far away as small as buttons, ride over a long swell that runs through the whole land, roll past each other to the left and to the right, grow to giants as high as half the picture and sink away in front. Why it works: the rows stand at distances that shrink by the same factor from row to row, and so do the suns; when the way forward …
+
+![DecoSunrise ruhig (t=8)](img/DecoSunrise_A.jpg) ![DecoSunrise ruhig (t=16)](img/DecoSunrise_B.jpg) ![DecoSunrise audio-heiß (t=21)](img/DecoSunrise_C.jpg)
+
+
 ### DefectLab
 
 `Scene2D/DefectLab.frag` · type=normal · mood=psychedelic,dreamy,dark · complexity=1
@@ -3887,6 +4049,15 @@ DIN RECTANGLE BISECTION: the paper sizes: a sheet of ratio the square root of tw
 DIPOLE FIELD LINE DANCE: the field lines of several wandering magnets drawn as glowing lines over the whole picture: loops that join one magnet to the next, bundle, part and reconnect as the magnets glide about and turn. In the plane the field lines of a dipole are the level lines of its stream function (m x r) / |r|^2, and the field of several is the sum; the lines are drawn at even steps of that sum, a pixel and a …
 
 ![DipoleFieldLineDance ruhig (t=8)](img/DipoleFieldLineDance_A.jpg) ![DipoleFieldLineDance ruhig (t=16)](img/DipoleFieldLineDance_B.jpg) ![DipoleFieldLineDance audio-heiß (t=21)](img/DipoleFieldLineDance_C.jpg)
+
+
+### DipolePartners
+
+`Scene2D/DipolePartners.frag` · type=normal · mood=dreamy,calm · complexity=6
+
+DIPOLE PARTNERS: whirls that turn opposite ways go in pairs: each carries the other along, and the pair runs straight across the plane, like a mushroom seen from above. When two pairs run into each other they change partners, and the new pairs leave in new directions; a slanting blow only bends their ways. Six whirls move by exactly that law, each driven by all the others, on a plane that closes on itself at its bord…
+
+![DipolePartners ruhig (t=8)](img/DipolePartners_A.jpg) ![DipolePartners ruhig (t=16)](img/DipolePartners_B.jpg) ![DipolePartners audio-heiß (t=21)](img/DipolePartners_C.jpg)
 
 
 ### DiracConeGrapheneValleytronics
@@ -4303,6 +4474,15 @@ ELLIPSE ORBIT BLUR: smearing on Kepler ellipses: a photo that circles itself, th
 ![EllipseOrbitBlur ruhig (t=8)](img/EllipseOrbitBlur_A.jpg) ![EllipseOrbitBlur ruhig (t=16)](img/EllipseOrbitBlur_B.jpg) ![EllipseOrbitBlur audio-heiß (t=21)](img/EllipseOrbitBlur_C.jpg)
 
 
+### EllipticJulia
+
+`Scene2D/EllipticJulia.frag` · type=normal · mood=psychedelic,dreamy · complexity=8
+
+ELLIPTIC JULIA: a carpet of whirls, the picture of a map that repeats itself in two directions. The Weierstrass function p(z) has a pole in every cell of a lattice; the map z -> c p(z) + b is chosen so that one point stays where it is and draws everything round it in, by the same factor and the same turn each time. Its basin covers the whole plane but for the lace round the poles, and in the right coordinate (Koenigs…
+
+![EllipticJulia ruhig (t=8)](img/EllipticJulia_A.jpg) ![EllipticJulia ruhig (t=16)](img/EllipticJulia_B.jpg) ![EllipticJulia audio-heiß (t=21)](img/EllipticJulia_C.jpg)
+
+
 ### ELWireTangle
 
 `Scene2D/ELWireTangle.frag` · type=normal · mood=electronic,club,psychedelic · complexity=10
@@ -4310,6 +4490,15 @@ ELLIPSE ORBIT BLUR: smearing on Kepler ellipses: a photo that circles itself, th
 EL WIRE TANGLE: a room full of electroluminescent wire, tangled in knots that loosen and tighten again while the eye glides through: each wire is a closed 3D curve -- a sum of slow loops whose finer windings swell and shrink with the phrase -- glowing evenly along its length, the nearer parts thicker. The wires are sampled and projected in perspective from an eye travelling through the tangle; the parts behind the ey…
 
 ![ELWireTangle ruhig (t=8)](img/ELWireTangle_A.jpg) ![ELWireTangle ruhig (t=16)](img/ELWireTangle_B.jpg) ![ELWireTangle audio-heiß (t=21)](img/ELWireTangle_C.jpg)
+
+
+### EndlessStretch
+
+`Scene2D/EndlessStretch.frag` · type=normal · mood=dreamy,calm · complexity=6
+
+ENDLESS STRETCH: a lattice of soft bodies is pulled in one direction and pressed in the other, without an end and without ever tearing. That works at one slant only, the golden one: there the stretched lattice is after a while the same lattice again (the cat map takes whole numbers to whole numbers), and in between no two points ever come close. So the bodies draw out, let go of one neighbour, take hold of another an…
+
+![EndlessStretch ruhig (t=8)](img/EndlessStretch_A.jpg) ![EndlessStretch ruhig (t=16)](img/EndlessStretch_B.jpg) ![EndlessStretch audio-heiß (t=21)](img/EndlessStretch_C.jpg)
 
 
 ### EndOfTheUniverse
@@ -4438,6 +4627,15 @@ EVENT HORIZON SINGULARITY PLUNGE: Relativistic free-fall plunge past the Schwarz
 ![EventHorizonSingularityPlunge ruhig (t=8)](img/EventHorizonSingularityPlunge_A.jpg) ![EventHorizonSingularityPlunge ruhig (t=16)](img/EventHorizonSingularityPlunge_B.jpg) ![EventHorizonSingularityPlunge audio-heiß (t=21)](img/EventHorizonSingularityPlunge_C.jpg)
 
 
+### EvertingRings
+
+`Scene2D/EvertingRings.frag` · type=normal · mood=playful,bright · complexity=8
+
+Fat glossy rings lie side by side to the horizon of the picture and turn inside out without end: gadroons, scales, quilted lozenges and strings of pearls well up at the outer rim, sweep over the crest and vanish in the hole, or come out of it; one ring after another opens wide and shows the flower, the melon or the small ring in its heart, and shuts over it again. Why it works: a ring that rolls through its own hole …
+
+![EvertingRings ruhig (t=8)](img/EvertingRings_A.jpg) ![EvertingRings ruhig (t=16)](img/EvertingRings_B.jpg) ![EvertingRings audio-heiß (t=21)](img/EvertingRings_C.jpg)
+
+
 ### ExBDriftCycloids
 
 `Scene2D/ExBDriftCycloids.frag` · type=normal · mood=electronic,space,dreamy · complexity=8
@@ -4562,6 +4760,15 @@ FATOU PARABOLIC FLOWERS: z + z^2 + c near the parabolic parameter: petals into w
 FEATHER BARBULE COMB: feathers: barbs and rays that hook into each other with barbules; a gust of wind opens a gap, and the vane closes again; the photo colours the rays. Many parallel barbs run off a slanted shaft, each a thin line with fine barbules, and gusts push neighbouring barbs apart where they pass; the colour along each barb is the photo along it. Audio Reactivity (structure, not only light): audioSwell -> …
 
 ![FeatherBarbuleComb ruhig (t=8)](img/FeatherBarbuleComb_A.jpg) ![FeatherBarbuleComb ruhig (t=16)](img/FeatherBarbuleComb_B.jpg) ![FeatherBarbuleComb audio-heiß (t=21)](img/FeatherBarbuleComb_C.jpg)
+
+
+### FeatherCoat
+
+`Scene2D/FeatherCoat.frag` · type=normal · mood=dreamy,gallery · complexity=8
+
+A coat of peacocks' fans, great ones and small ones: out of the heart of every open wheel a new one rises as a folded bundle of plumes, spreads to both sides until its ends meet at the back, and lies over its parent and its neighbours; so one after another opens, somewhere every moment. Broad plumes with eyes stand outside, plain ones in the middle, short ones round a scaly bud. Why it works: a fan is three rings of …
+
+![FeatherCoat ruhig (t=8)](img/FeatherCoat_A.jpg) ![FeatherCoat ruhig (t=16)](img/FeatherCoat_B.jpg) ![FeatherCoat audio-heiß (t=21)](img/FeatherCoat_C.jpg)
 
 
 ### FeedbackKaleidoscope
@@ -4852,6 +5059,15 @@ FLARE GHOST TRAIN: the brightest places of the photo throw ghost images along a 
 ![FlareGhostTrain ruhig (t=8)](img/FlareGhostTrain_A.jpg) ![FlareGhostTrain ruhig (t=16)](img/FlareGhostTrain_B.jpg) ![FlareGhostTrain audio-heiß (t=21)](img/FlareGhostTrain_C.jpg)
 
 
+### FlasherFold
+
+`Scene2D/FlasherFold.frag` · type=normal · mood=gallery,playful · complexity=6
+
+FLASHER FOLD: origami flashers. A square hub turns and winds the whole sheet round itself in a spiral of pleats; turning back it lets the sheet out again to wide, almost radial blades. Here hubs stand in a square lattice, neighbours wind opposite ways, and what one takes up the next gives away: the borders between them swing to and fro, squares become octagons and octagons squares, and the plane stays covered. That c…
+
+![FlasherFold ruhig (t=8)](img/FlasherFold_A.jpg) ![FlasherFold ruhig (t=16)](img/FlasherFold_B.jpg) ![FlasherFold audio-heiß (t=21)](img/FlasherFold_C.jpg)
+
+
 ### FlatTextureSplit
 
 `Scene2D/FlatTextureSplit.frag` · type=normal · mood=calm,dreamy · complexity=3
@@ -4895,6 +5111,15 @@ FLIPBOOK PAGE CASCADE: a flip book that pages through the photo: the pages fall 
 FLIP DOT WAVE BOARD: a flip-dot display: every dot is a two-sided disc (bright and dark) that turns over; the photo stands there as the threshold of its brightness, and a slow wave of the threshold runs through the board so that rows of discs turn over one after the other: the picture appears as a travelling flip front. The discs are seen edge-on while they turn, so the front is a thin band of slivers. Audio Reactivi…
 
 ![FlipDotWaveBoard ruhig (t=8)](img/FlipDotWaveBoard_A.jpg) ![FlipDotWaveBoard ruhig (t=16)](img/FlipDotWaveBoard_B.jpg) ![FlipDotWaveBoard audio-heiß (t=21)](img/FlipDotWaveBoard_C.jpg)
+
+
+### FloatingPlanes
+
+`Scene2D/FloatingPlanes.frag` · type=normal · mood=playful,gallery · complexity=5
+
+FLOATING PLANES: plain bodies of colour -- slabs, bars, discs, rings and crosses -- hover in six sheets over each other and float slantwise past one another, the great ones slowly and almost as large as the picture, the small ones quickly, each swaying about the one slant that all share, or standing square to it. Every sheet is an endless field of cells with one body in each, and every body throws a soft shadow on al…
+
+![FloatingPlanes ruhig (t=8)](img/FloatingPlanes_A.jpg) ![FloatingPlanes ruhig (t=16)](img/FloatingPlanes_B.jpg) ![FloatingPlanes audio-heiß (t=21)](img/FloatingPlanes_C.jpg)
 
 
 ### FlockingPhaseTransition
@@ -4996,6 +5221,15 @@ FLUID INK MARBLE: 100% Full-screen liquid hydrodynamics & reaction-diffusion sur
 FLUID PHOTO MARBLING EBRU: 100% viewport-filling traditional Turkish Ebru paper-marbling simulation. The loaded photo floats as viscous liquid oil pigments on a water bath, combed and raked into elegant peacock plumes, curling swirls, and non-Euclidean fluid streamlines.
 
 ![FluidPhotoMarblingEbru ruhig (t=8)](img/FluidPhotoMarblingEbru_A.jpg) ![FluidPhotoMarblingEbru ruhig (t=16)](img/FluidPhotoMarblingEbru_B.jpg) ![FluidPhotoMarblingEbru audio-heiß (t=21)](img/FluidPhotoMarblingEbru_C.jpg)
+
+
+### FlutedMedallions
+
+`Scene2D/FlutedMedallions.frag` · type=normal · mood=gallery,playful · complexity=7
+
+Rosettes of glazed clay, plate upon plate, leaning towers of them, giant and small, seen from above: every plate is born as a button in the middle, lies folded under the next one while it grows, then bursts open: the flutes shoot out like petals, the gadroons unwind, the hollow ones push their lip outward; it becomes a wreath as broad as a hand and at last slides under the next rosette. The quiet plates between show …
+
+![FlutedMedallions ruhig (t=8)](img/FlutedMedallions_A.jpg) ![FlutedMedallions ruhig (t=16)](img/FlutedMedallions_B.jpg) ![FlutedMedallions audio-heiß (t=21)](img/FlutedMedallions_C.jpg)
 
 
 ### FlyEyeLensArray
@@ -5394,6 +5628,33 @@ GENEVA WHEEL FIELD: a field of Maltese-cross drives that turn the photo on step 
 ![GenevaWheelField ruhig (t=8)](img/GenevaWheelField_A.jpg) ![GenevaWheelField ruhig (t=16)](img/GenevaWheelField_B.jpg) ![GenevaWheelField audio-heiß (t=21)](img/GenevaWheelField_C.jpg)
 
 
+### GerotorNest
+
+`Scene2D/GerotorNest.frag` · type=normal · mood=psychedelic,playful · complexity=5
+
+GEROTOR NEST: a gerotor pump in a gerotor pump in a gerotor pump. A wheel with n lobes rolls inside a ring with n + 1 hollows; the ring's own outer rim has n + 1 lobes and rolls inside the next ring, and so on outwards without an end. Every lobe of every wheel touches its ring all the time, so the room between two neighbours is always cut into n + 1 shut pockets, and these swell, wander round and are squeezed to noth…
+
+![GerotorNest ruhig (t=8)](img/GerotorNest_A.jpg) ![GerotorNest ruhig (t=16)](img/GerotorNest_B.jpg) ![GerotorNest audio-heiß (t=21)](img/GerotorNest_C.jpg)
+
+
+### GillCaps
+
+`Scene2D/GillCaps.frag` · type=normal · mood=playful,gallery · complexity=8
+
+Wide caps seen from below nod in a slow wave like umbrellas in a current: a pleated skin of silk draws back from the rim into the hollow and lays hundreds of standing gills open, and between the great ones crowds of small caps nod, some of them fluted parasols seen from above. Why it works: gills keep their distance, so where the cap grows wider new short ones begin between the long ones, and again between those: thr…
+
+![GillCaps ruhig (t=8)](img/GillCaps_A.jpg) ![GillCaps ruhig (t=16)](img/GillCaps_B.jpg) ![GillCaps audio-heiß (t=21)](img/GillCaps_C.jpg)
+
+
+### GimbalField
+
+`Scene2D/GimbalField.frag` · type=normal · mood=gallery,electronic · complexity=7
+
+Broad enamelled hoops, five in each other, hung like a ship's compass: every hoop turns on two pins in the next larger one and takes all the smaller ones along, so that ellipses open and shut, line up to a target and fall apart into a cage again, over a plane of turned dishes. Why it works: a hoop is the belt of a ball between two cuts, so it can take any turn inside the next belt without touching it. Each hoop's sta…
+
+![GimbalField ruhig (t=8)](img/GimbalField_A.jpg) ![GimbalField ruhig (t=16)](img/GimbalField_B.jpg) ![GimbalField audio-heiß (t=21)](img/GimbalField_C.jpg)
+
+
 ### GinzburgLandauDefects
 
 `Scene2D/GinzburgLandauDefects.frag` · type=normal · mood=psychedelic,energetic · complexity=8
@@ -5419,6 +5680,15 @@ GIRIH STRAPWORK: Islamic strapwork by Hankin's polygons-in-contact method -- fro
 GLACIER CREVASSE DESCENT: a steady descent into a blue crevasse. The walls are old ice -- layered, veined, lit from the sky far above so they glow deep blue near the top and fall into indigo dark below; ice crystals in the walls glint with the treble; the sub-bass is the glacier's groan, felt as light welling from the depth; drips of meltwater fall as round drops on the scene clock. The crevasse narrows and widens al…
 
 ![GlacierCrevasseDescent ruhig (t=8)](img/GlacierCrevasseDescent_A.jpg) ![GlacierCrevasseDescent ruhig (t=16)](img/GlacierCrevasseDescent_B.jpg) ![GlacierCrevasseDescent audio-heiß (t=21)](img/GlacierCrevasseDescent_C.jpg)
+
+
+### GlassBlisters
+
+`Scene2D/GlassBlisters.frag` · type=normal · mood=playful,psychedelic · complexity=7
+
+A flight through a cloud of glass balls: weights with ribbons drawn into a whirl under their domes, ribbed balls of deep coloured glass, and clear ones, in which all that lies behind them stands upside down and small; they come out of a dark depth as beads, clear to the last one, swell to the size of half the picture and pass by at the sides. Why it works: the balls hang in layers whose sizes shrink by one factor fro…
+
+![GlassBlisters ruhig (t=8)](img/GlassBlisters_A.jpg) ![GlassBlisters ruhig (t=16)](img/GlassBlisters_B.jpg) ![GlassBlisters audio-heiß (t=21)](img/GlassBlisters_C.jpg)
 
 
 ### GlassGyroidRefraction
@@ -5464,6 +5734,15 @@ GLASS LAB: the photo behind a catalogue of window glass -- reeded glass whose ri
 GLASS MARBLE CASCADE: a stream of glass marbles pouring through the frame without a floor -- a close-packed river of spheres sliding down and across, each one a little lens that turns the photo behind it upside down and shrinks it, with a bright highlight and a darker rim where the glass bends the light away. The marbles jostle and roll as they pour; the stream keeps flowing with the music's drive. Audio Reactivity (…
 
 ![GlassMarbleCascade ruhig (t=8)](img/GlassMarbleCascade_A.jpg) ![GlassMarbleCascade ruhig (t=16)](img/GlassMarbleCascade_B.jpg) ![GlassMarbleCascade audio-heiß (t=21)](img/GlassMarbleCascade_C.jpg)
+
+
+### GlassMarquise
+
+`Scene2D/GlassMarquise.frag` · type=normal · mood=dreamy,gallery · complexity=7
+
+Two blossoms of jewels share one plane: out of the heart of the one, wreath after wreath of petals is born, each petal a cut stone in pearls and gold; they grow until they fill the space between, and there they bow round the other heart, grow small again and are drunk by it. Why it works: the two hearts are the two ends of one map that keeps every angle, so a petal stays a petal of the right form wherever it is, larg…
+
+![GlassMarquise ruhig (t=8)](img/GlassMarquise_A.jpg) ![GlassMarquise ruhig (t=16)](img/GlassMarquise_B.jpg) ![GlassMarquise audio-heiß (t=21)](img/GlassMarquise_C.jpg)
 
 
 ### GlassMetaballRefraction
@@ -5563,6 +5842,15 @@ GOLDEN SPIRAL NEBULA: spirals of light-dust nested into the depth -- golden loga
 GONG SHIMMER BLOOM: a gong: the metal swings in modes that build up non-linearly until a noise in the middle opens the sound; in the picture a disc of photo opens in glowing nodal lines that wander outwards. The disc swells, its rim becomes ragged, and two neighbouring modes fade into one another so the lines keep rearranging themselves. Audio Reactivity (structure, not only light): audioSwell -> the build-up: the di…
 
 ![GongShimmerBloom ruhig (t=8)](img/GongShimmerBloom_A.jpg) ![GongShimmerBloom ruhig (t=16)](img/GongShimmerBloom_B.jpg) ![GongShimmerBloom audio-heiß (t=21)](img/GongShimmerBloom_C.jpg)
+
+
+### GosperRiver
+
+`Scene2D/GosperRiver.frag` · type=normal · mood=psychedelic,gallery · complexity=7
+
+GOSPER RIVER: a river along the flowsnake, the curve that fills the plane in islands of seven hexagons. It never crosses itself and never leaves a place out, so it parts the whole plane into two lands that reach into each other like the teeth of two zips, one colour on its left bank and one on its right. The eye sinks into it without an end: as the banks draw apart every straight reach begins to wind, seven bends to …
+
+![GosperRiver ruhig (t=8)](img/GosperRiver_A.jpg) ![GosperRiver ruhig (t=16)](img/GosperRiver_B.jpg) ![GosperRiver audio-heiß (t=21)](img/GosperRiver_C.jpg)
 
 
 ### GothicTraceryMorph
@@ -5725,6 +6013,15 @@ GRIN PHOTO MIRAGE: the photo as a field of refractive index: a ray from every pi
 GROUP ORBIT TRACER: a single wandering point and all its images under a symmetry group draw glowing trails -- a rosette of comets tracing mirrored curves round the centre -- and with each section the group changes (three-, four-, five-, six- or eight-fold with mirrors), the old figure fading as the new one appears. For a mirror group the distance from a place to the nearest image of a curve equals the distance betwee…
 
 ![GroupOrbitTracer ruhig (t=8)](img/GroupOrbitTracer_A.jpg) ![GroupOrbitTracer ruhig (t=16)](img/GroupOrbitTracer_B.jpg) ![GroupOrbitTracer audio-heiß (t=21)](img/GroupOrbitTracer_C.jpg)
+
+
+### GrowingWhorls
+
+`Scene2D/GrowingWhorls.frag` · type=normal · mood=dreamy,gallery · complexity=8
+
+Pleated whorls, like nautilus shells of folded silk with a smooth cord along the back, grow over each other, giants here and small ones there: every one swells and winds on at its lip until younger ones have covered it. Why it works: a logarithmic spiral is the only one that keeps its shape while it grows; made larger it is the same spiral, turned. So a shell simply swells, and its lip needs to travel only a third of…
+
+![GrowingWhorls ruhig (t=8)](img/GrowingWhorls_A.jpg) ![GrowingWhorls ruhig (t=16)](img/GrowingWhorls_B.jpg) ![GrowingWhorls audio-heiß (t=21)](img/GrowingWhorls_C.jpg)
 
 
 ### GuillocheEngraving
@@ -6042,6 +6339,15 @@ HERMANN GRID PHOTO: Hermann's grid: dark blocks cut from the photo with bright l
 ![HermannGridPhoto ruhig (t=8)](img/HermannGridPhoto_A.jpg) ![HermannGridPhoto ruhig (t=16)](img/HermannGridPhoto_B.jpg) ![HermannGridPhoto audio-heiß (t=21)](img/HermannGridPhoto_C.jpg)
 
 
+### HermanRing
+
+`Scene2D/HermanRing.frag` · type=normal · mood=psychedelic,dreamy · complexity=8
+
+HERMAN RING: a map of the plane, z -> u z^2 (z - 4) / (1 - 4z) with |u| = 1, that has a ring in which nothing ever arrives anywhere: every point runs round for ever on a closed curve of its own, always by the same angle, the golden section of a turn. Inside the ring everything falls to the middle, outside everything flies away, and the borders between are frayed without end; and since other places are thrown into the…
+
+![HermanRing ruhig (t=8)](img/HermanRing_A.jpg) ![HermanRing ruhig (t=16)](img/HermanRing_B.jpg) ![HermanRing audio-heiß (t=21)](img/HermanRing_C.jpg)
+
+
 ### HerringboneWrinkles
 
 `Scene2D/HerringboneWrinkles.frag` · type=normal · mood=calm,dark · complexity=5
@@ -6058,6 +6364,15 @@ HERRINGBONE WRINKLES: a thin stiff skin on a soft base, compressed: it buckles i
 HERTZ DIPOLE LOOPS: the field lines of an oscillating electric dipole, as Hertz drew them: near the dipole they reach from pole to pole, then they pinch off into closed loops that travel outward as waves, loop after loop, filling the picture; the melody sets the frequency. The lines are the level lines of sin^2(theta) (cos(k r - w t) / (k r) - sin(k r - w t)), the classic solution, drawn at even steps a pixel and a h…
 
 ![HertzDipoleLoops ruhig (t=8)](img/HertzDipoleLoops_A.jpg) ![HertzDipoleLoops ruhig (t=16)](img/HertzDipoleLoops_B.jpg) ![HertzDipoleLoops audio-heiß (t=21)](img/HertzDipoleLoops_C.jpg)
+
+
+### HexaflexagonField
+
+`Scene2D/HexaflexagonField.frag` · type=normal · mood=playful,gallery · complexity=6
+
+HEXAFLEXAGON FIELD: a plane of paper hexagons, each of them a hexaflexagon. Its six triangles pinch together into a star of three wings, stand upright back to back, and open again out of the middle with another face. The pinch is the true one: every triangle stays an equilateral triangle, three corners meet on the axis, three swing half way down, and seen from above only two radii change -- so the place on the paper …
+
+![HexaflexagonField ruhig (t=8)](img/HexaflexagonField_A.jpg) ![HexaflexagonField ruhig (t=16)](img/HexaflexagonField_B.jpg) ![HexaflexagonField audio-heiß (t=21)](img/HexaflexagonField_C.jpg)
 
 
 ### HexagonalLaserMatrixTunnel
@@ -6231,6 +6546,15 @@ HOFSTADTER BUTTERFLY PHOTO BANDS: Hofstadter's butterfly: the spectrum of electr
 ![HofstadterButterflyPhotoBands ruhig (t=8)](img/HofstadterButterflyPhotoBands_A.jpg) ![HofstadterButterflyPhotoBands ruhig (t=16)](img/HofstadterButterflyPhotoBands_B.jpg) ![HofstadterButterflyPhotoBands audio-heiß (t=21)](img/HofstadterButterflyPhotoBands_C.jpg)
 
 
+### HoleDive
+
+`Scene2D/HoleDive.frag` · type=normal · mood=psychedelic,gallery · complexity=7
+
+A dive through sponge after sponge of bent laminated wood: every lattice is glued from many veneers that run round its holes and carved along every hole with a border of eggs, cut lozenges or slanting flutes; through its holes lie the next ones, ever smaller, down to a warm light. A lattice comes up, its holes widen, its webs grow slender, the eye slips through one of its holes, and at the bottom a new one opens. Why…
+
+![HoleDive ruhig (t=8)](img/HoleDive_A.jpg) ![HoleDive ruhig (t=16)](img/HoleDive_B.jpg) ![HoleDive audio-heiß (t=21)](img/HoleDive_C.jpg)
+
+
 ### HoliColourCloud
 
 `Scene2D/HoliColourCloud.frag` · type=normal · mood=bright,psychedelic,dreamy · complexity=1
@@ -6303,6 +6627,15 @@ HONEY FOLD: a thick stream of honey falling onto itself, seen close and backlit 
 ![HoneyFold ruhig (t=8)](img/HoneyFold_A.jpg) ![HoneyFold ruhig (t=16)](img/HoneyFold_B.jpg) ![HoneyFold audio-heiß (t=21)](img/HoneyFold_C.jpg)
 
 
+### HoneyWells
+
+`Scene2D/HoneyWells.frag` · type=normal · mood=calm,playful · complexity=8
+
+A comb of wax whose six-sided wells wind out of one depth, as small as grains there and as large as a window at the picture's edge: coloured honey rises and sinks in them, lids of six wax blades turn open like a shutter and close again. Why it works: the logarithm of the plane turns a plain honeycomb into a spiral of cells that all have the same form in every size. In this map the look into a depth is a plain shift o…
+
+![HoneyWells ruhig (t=8)](img/HoneyWells_A.jpg) ![HoneyWells ruhig (t=16)](img/HoneyWells_B.jpg) ![HoneyWells audio-heiß (t=21)](img/HoneyWells_C.jpg)
+
+
 ### HopfFibrationStreamlines
 
 `Scene2D/HopfFibrationStreamlines.frag` · type=normal · mood=psychedelic,dark · complexity=7
@@ -6319,6 +6652,15 @@ HOPF FIBRATION STREAMLINES: 4D-to-3D Hopf Fibration (S3 -> S2) raymarching. Lumi
 HORIZON CHART BANDS: a horizon chart: the photo is shown as a series of time series in folded, coloured bands that lie on top of each other; where a value rises beyond a band, it is folded back and drawn again in a darker tone. Twelve rows each follow one line of the photo, and the depth of the folding glides steadily. Audio Reactivity (structure, not only light): audioSwell -> the fold depth (the number of bands) au…
 
 ![HorizonChartBands ruhig (t=8)](img/HorizonChartBands_A.jpg) ![HorizonChartBands ruhig (t=16)](img/HorizonChartBands_B.jpg) ![HorizonChartBands audio-heiß (t=21)](img/HorizonChartBands_C.jpg)
+
+
+### HornGearBraid
+
+`Scene2D/HornGearBraid.frag` · type=normal · mood=playful,psychedelic · complexity=7
+
+HORN GEAR BRAID: the machine that braids ropes, seen from above and without an end. Notched wheels stand on a square lattice, neighbours turning opposite ways, and hand bobbins to each other wherever they touch: a bobbin rides a quarter round on one wheel, changes over, rides a quarter round the other way on the next, and so winds across the plane in a long serpentine. Four families go to the four corners at once and…
+
+![HornGearBraid ruhig (t=8)](img/HornGearBraid_A.jpg) ![HornGearBraid ruhig (t=16)](img/HornGearBraid_B.jpg) ![HornGearBraid audio-heiß (t=21)](img/HornGearBraid_C.jpg)
 
 
 ### HotWaxBlobsTop
@@ -6382,6 +6724,15 @@ HYBRID IMAGE BREATH: a hybrid image: the low frequencies of the first photo and 
 HYBRID SEQUENCE FRACTAL: a hybrid that changes between the step z^2 + c and a Burning Ship step by the Thue-Morse sequence: the edges are neither round nor sharp but change from copy to copy. The photo is the orbit trap: wherever an orbit of the iteration lands in a window of the plane it gathers the photo there, so the picture shows in every copy of the fractal, turned, mirrored and nested, in its own colours; where…
 
 ![HybridSequenceFractal ruhig (t=8)](img/HybridSequenceFractal_A.jpg) ![HybridSequenceFractal ruhig (t=16)](img/HybridSequenceFractal_B.jpg) ![HybridSequenceFractal audio-heiß (t=21)](img/HybridSequenceFractal_C.jpg)
+
+
+### HyparPleats
+
+`Scene2D/HyparPleats.frag` · type=normal · mood=calm,gallery · complexity=5
+
+HYPAR PLEATS: the famous paper folded along concentric squares, which throws itself into a saddle -- a whole field of them, joined at their rims. The pleats travel without end: they are born in the middle of one square, run outwards, cross the rim and close in on the middle of the next. That goes without a seam because the distance to one middle and to the next make one number that simply counts on across the rim. Me…
+
+![HyparPleats ruhig (t=8)](img/HyparPleats_A.jpg) ![HyparPleats ruhig (t=16)](img/HyparPleats_B.jpg) ![HyparPleats audio-heiß (t=21)](img/HyparPleats_C.jpg)
 
 
 ### HyperbolaSqueezeExposure
@@ -6492,6 +6843,15 @@ HYPERBOLIC PENROSE ZOOM ABYSS: Infinite logarithmic scale dive into a 5-fold Pen
 ![HyperbolicPenroseZoomAbyss ruhig (t=8)](img/HyperbolicPenroseZoomAbyss_A.jpg) ![HyperbolicPenroseZoomAbyss ruhig (t=16)](img/HyperbolicPenroseZoomAbyss_B.jpg) ![HyperbolicPenroseZoomAbyss audio-heiß (t=21)](img/HyperbolicPenroseZoomAbyss_C.jpg)
 
 
+### HyperbolicPlait
+
+`Scene2D/HyperbolicPlait.frag` · type=normal · mood=gallery,playful · complexity=8
+
+A great wheel, plaited of five kinds of heavy trimming -- a garland of leaves, a row of cabochons, a plait round stones, a thick cord, pearls in rows. They are really woven over and under each other: out of a deep eye they come as fine as thread, grow outward to the breadth of a third of the picture and sweep round. Every one runs along itself, each its own way, and between them lie five-sided wells whose blossoms op…
+
+![HyperbolicPlait ruhig (t=8)](img/HyperbolicPlait_A.jpg) ![HyperbolicPlait ruhig (t=16)](img/HyperbolicPlait_B.jpg) ![HyperbolicPlait audio-heiß (t=21)](img/HyperbolicPlait_C.jpg)
+
+
 ### HyperbolicPoincareTunnel
 
 `Scene2D/HyperbolicPoincareTunnel.frag` · type=normal · mood=bright,psychedelic · complexity=8
@@ -6517,6 +6877,15 @@ HYPERBOLIC TILING POLYHEDRAL FLIGHT: 3D Raymarching flight through non-Euclidean
 HYPERBOLIC VORONOI PHOTO: a Voronoi diagram in the Poincare disc: the cells shrink without end toward the rim, every cell shows a piece of the photo as seen from its seed (the hyperbolic translation that brings the seed to the middle), with bright thin walls between them. The whole disc is moved by a hyperbolic translation that wanders, so the seeds stream past; the number of cells follows the spectral spread (a new …
 
 ![HyperbolicVoronoiPhoto ruhig (t=8)](img/HyperbolicVoronoiPhoto_A.jpg) ![HyperbolicVoronoiPhoto ruhig (t=16)](img/HyperbolicVoronoiPhoto_B.jpg) ![HyperbolicVoronoiPhoto audio-heiß (t=21)](img/HyperbolicVoronoiPhoto_C.jpg)
+
+
+### HyperCellDrift
+
+`Scene2D/HyperCellDrift.frag` · type=normal · mood=gallery,calm · complexity=6
+
+HYPER CELL DRIFT: a plane that sinks through four-dimensional space. That space is packed without a gap with 24-cells (the cells of the lattice D4, every one with twenty-four neighbours); where the plane cuts one there is a polygon, and as the plane sinks and turns, polygons open out of a point, grow, change their number of corners, shove each other aside and close again, everywhere at once and never twice the same. …
+
+![HyperCellDrift ruhig (t=8)](img/HyperCellDrift_A.jpg) ![HyperCellDrift ruhig (t=16)](img/HyperCellDrift_B.jpg) ![HyperCellDrift audio-heiß (t=21)](img/HyperCellDrift_C.jpg)
 
 
 ### HyperCube
@@ -6618,6 +6987,15 @@ ICE LENS HEAVE LAYERS: ice lenses in freezing ground: layers of pure ice lift th
 ![IceLensHeaveLayers ruhig (t=8)](img/IceLensHeaveLayers_A.jpg) ![IceLensHeaveLayers ruhig (t=16)](img/IceLensHeaveLayers_B.jpg) ![IceLensHeaveLayers audio-heiß (t=21)](img/IceLensHeaveLayers_C.jpg)
 
 
+### IceRayLattice
+
+`Scene2D/IceRayLattice.frag` · type=normal · mood=gallery,dreamy · complexity=6
+
+ICE RAY LATTICE: the windows with cracked-ice lattices, as a window that never comes to rest. A pane is split by a slanted lead bar, each part by another across it, and once more, down to a handful of corners. The bars glide: in every pane they come out of one side, cross it and go into the other, so on one side the glass is pressed to a splinter and gone while on the other a new piece opens, at all three sizes at on…
+
+![IceRayLattice ruhig (t=8)](img/IceRayLattice_A.jpg) ![IceRayLattice ruhig (t=16)](img/IceRayLattice_B.jpg) ![IceRayLattice audio-heiß (t=21)](img/IceRayLattice_C.jpg)
+
+
 ### IFSFlameVolume
 
 `Scene2D/IFSFlameVolume.frag` · type=normal · mood=psychedelic,dreamy,space · complexity=6
@@ -6670,6 +7048,15 @@ IMAGE QUILTING SEAM DRIFT: image quilting: the photo is put together from overla
 IMPINGING JET SPREAD: a jet that strikes a wall and spreads as a wall jet with vortex rings that detach from its edge: the photo streams from the middle outward. The photo is the dye in the flow: every pixel gathers the photo along its own streamline (a line-integral convolution, the smear's length breathing with the swell), so the flow is seen as silk, flags and marbling of the photo's own colours over the whole pic…
 
 ![ImpingingJetSpread ruhig (t=8)](img/ImpingingJetSpread_A.jpg) ![ImpingingJetSpread ruhig (t=16)](img/ImpingingJetSpread_B.jpg) ![ImpingingJetSpread audio-heiß (t=21)](img/ImpingingJetSpread_C.jpg)
+
+
+### ImpossibleBeams
+
+`Scene2D/ImpossibleBeams.frag` · type=normal · mood=electronic,gallery · complexity=6
+
+IMPOSSIBLE BEAMS: a scaffold that cannot be. Square beams lie in the three directions of the isometric plane, and at every crossing the same rule holds: the first passes before the second, the second before the third, and the third before the first. Each triangle of the net is therefore one of those figures whose every corner is right and whose whole is wrong, and there is no end of them. All beams slide lengthwise, …
+
+![ImpossibleBeams ruhig (t=8)](img/ImpossibleBeams_A.jpg) ![ImpossibleBeams ruhig (t=16)](img/ImpossibleBeams_B.jpg) ![ImpossibleBeams audio-heiß (t=21)](img/ImpossibleBeams_C.jpg)
 
 
 ### ImpressionistDabs
@@ -6870,6 +7257,15 @@ IRIS PORTAL SEQUENCE: a flight through a row of iris diaphragms, gate after gate
 ![IrisPortalSequence ruhig (t=8)](img/IrisPortalSequence_A.jpg) ![IrisPortalSequence ruhig (t=16)](img/IrisPortalSequence_B.jpg) ![IrisPortalSequence audio-heiß (t=21)](img/IrisPortalSequence_C.jpg)
 
 
+### IrisWells
+
+`Scene2D/IrisWells.frag` · type=normal · mood=psychedelic,gallery · complexity=8
+
+A heap of lacquered irises in golden rings: the curved blades of one stand shut round a stone, then they fly open to the rim, and in the deep well a second iris lies, wound the other way, which opens after it; both shut again, and the stone turns out to be the next iris, comes up out of the well, spreads over the blades that let it through, and opens in its turn. Why it works: a blade's edge is a piece of a circle th…
+
+![IrisWells ruhig (t=8)](img/IrisWells_A.jpg) ![IrisWells ruhig (t=16)](img/IrisWells_B.jpg) ![IrisWells audio-heiß (t=21)](img/IrisWells_C.jpg)
+
+
 ### IrrationalAngleKaleido
 
 `Scene2D/IrrationalAngleKaleido.frag` · type=normal · mood=psychedelic,dreamy,gallery · complexity=1
@@ -6931,6 +7327,15 @@ ISOPHOTE SILK STREAKS: the photo smeared along its own contour lines (perpendicu
 ISORHYTHM CYCLE GRID: isorhythm: two cycles of unequal length -- seven tones and five beats -- run against each other and their phase shift is a grid in which every cell is another piece of the photo: the 35 cells are met one after the other, a bright cell as each comes up and a glow fading behind it, and only after thirty-five beats does the pattern close. The beats are counted in a small field of the scene's own, s…
 
 ![IsorhythmCycleGrid ruhig (t=8)](img/IsorhythmCycleGrid_A.jpg) ![IsorhythmCycleGrid ruhig (t=16)](img/IsorhythmCycleGrid_B.jpg) ![IsorhythmCycleGrid audio-heiß (t=21)](img/IsorhythmCycleGrid_C.jpg)
+
+
+### JacobsLadderCascade
+
+`Scene2D/JacobsLadderCascade.frag` · type=normal · mood=playful,energetic · complexity=6
+
+JACOB'S LADDER CASCADE: the wooden toy over the whole picture. Tablets hang under each other in columns, held by ribbons, and a tablet seems to tumble down the ladder end over end; in truth each one only turns to its other side when the wave comes by. So a slot changes its face at the one moment when the tumbling tablet lies flat on it, and nobody sees the exchange. Several waves run down every column, one behind the…
+
+![JacobsLadderCascade ruhig (t=8)](img/JacobsLadderCascade_A.jpg) ![JacobsLadderCascade ruhig (t=16)](img/JacobsLadderCascade_B.jpg) ![JacobsLadderCascade audio-heiß (t=21)](img/JacobsLadderCascade_C.jpg)
 
 
 ### JacquardPunchcardLoop
@@ -7747,7 +8152,7 @@ KLEIN BOTTLE GLIDE FIELD: the photo in a fundamental domain of the Klein bottle:
 
 `Scene2D/KleinBottleHyperLoopDive.frag` · type=normal · mood=psychedelic,aggressive,dark · complexity=5
 
-KLEIN BOTTLE HYPER LOOP DIVE: 3D Raymarching plunge through a self-intersecting 4D Klein Bottle immersion. Seamless flight from exterior space into interior space without crossing an edge, with inverting normal colors and portal flash pulses. Audio Reactivity: audioAdvance -> drives continuous forward plunge along the Klein loop audioKick -> flashes self-intersection singularity & topology inversion audioCentroid-> m…
+KLEIN BOTTLE HYPER LOOP DIVE: 3D Raymarching plunge through a self-intersecting 4D Klein Bottle immersion. Seamless flight from exterior space into interior space without crossing an edge, with inverting normal colors and portal flash pulses. Audio Reactivity: audioAdvance -> drives continuous forward plunge along the Klein loop audioSwell -> widens the tube and brightens its ribs, over seconds audioCentroid-> modula…
 
 ![KleinBottleHyperLoopDive ruhig (t=8)](img/KleinBottleHyperLoopDive_A.jpg) ![KleinBottleHyperLoopDive ruhig (t=16)](img/KleinBottleHyperLoopDive_B.jpg) ![KleinBottleHyperLoopDive audio-heiß (t=21)](img/KleinBottleHyperLoopDive_C.jpg)
 
@@ -7822,6 +8227,15 @@ KLUVER FORM CONSTANTS: the four geometric hallucination forms -- tunnel, spiral,
 K MEANS PALETTE VORONOI: a decomposition by k colour centres: the picture is divided into cells by the nearest palette colour, the centres wander on slow orbits, and the cell boundaries swing with them; every cell carries the colour of the photo at its centre and the photo shines through it, so the picture is half photo, half palette. Audio Reactivity (structure, not only light): sceneAdvance -> the centres wander: t…
 
 ![KMeansPaletteVoronoi ruhig (t=8)](img/KMeansPaletteVoronoi_A.jpg) ![KMeansPaletteVoronoi ruhig (t=16)](img/KMeansPaletteVoronoi_B.jpg) ![KMeansPaletteVoronoi audio-heiß (t=21)](img/KMeansPaletteVoronoi_C.jpg)
+
+
+### KnitAndRavel
+
+`Scene2D/KnitAndRavel.frag` · type=normal · mood=calm,playful · complexity=6
+
+KNIT AND RAVEL: knitting as large as a hand. Loops are pulled through loops, thick twisted yarn, correctly over and under: the legs of every loop lie before the heads of the row below, its feet behind them. Long needles sweep slowly across the plane; behind a needle new fabric of another colour grows, loop by loop along the row, and in front of it the old fabric ravels, its loops slipping up and out one after the oth…
+
+![KnitAndRavel ruhig (t=8)](img/KnitAndRavel_A.jpg) ![KnitAndRavel ruhig (t=16)](img/KnitAndRavel_B.jpg) ![KnitAndRavel audio-heiß (t=21)](img/KnitAndRavel_C.jpg)
 
 
 ### KochSnowflakeBloom
@@ -8499,6 +8913,15 @@ LIGHT PILLARS CITY: a winter night so cold that ice crystals hang flat in the ai
 ![LightPillarsCity ruhig (t=8)](img/LightPillarsCity_A.jpg) ![LightPillarsCity ruhig (t=16)](img/LightPillarsCity_B.jpg) ![LightPillarsCity audio-heiß (t=21)](img/LightPillarsCity_C.jpg)
 
 
+### LightPlanes
+
+`Scene2D/LightPlanes.frag` · type=normal · mood=calm,gallery · complexity=5
+
+LIGHT PLANES: a plane broken by beams of light and shade. Each of thirteen straight edges cuts right through the picture: sharp on its one side, fading on the other, it lifts or lowers the tone of all it covers, turns its colour and shoves the world behind it a little, as a pane of glass does. Where edges cross, large facets stand, and every edge goes on through all of them. Shade is cool, light is warm, so the tone …
+
+![LightPlanes ruhig (t=8)](img/LightPlanes_A.jpg) ![LightPlanes ruhig (t=16)](img/LightPlanes_B.jpg) ![LightPlanes audio-heiß (t=21)](img/LightPlanes_C.jpg)
+
+
 ### LightSpaceModulator
 
 `Scene2D/LightSpaceModulator.frag` · type=normal · mood=dreamy,noir,gallery · complexity=9
@@ -8769,6 +9192,15 @@ LONG SCAN: the great plot on a star freighter's bridge -- a whole planetary syst
 ![LongScan ruhig (t=8)](img/LongScan_A.jpg) ![LongScan ruhig (t=16)](img/LongScan_B.jpg) ![LongScan audio-heiß (t=21)](img/LongScan_C.jpg)
 
 
+### LoopedBraids
+
+`Scene2D/LoopedBraids.frag` · type=normal · mood=gallery,calm · complexity=7
+
+Plaits of very different size run side by side: a mighty one of three strands as thick as an arm, a flat one of five, a middling one of three, strings of large pearls and golden cords between them. One strand is a rope, one a garland of leaves, one a lacquered band with beads. Waves of slack run along the plaits: they open into wide loops, stones come to light in the eyes, and they are pulled tight again. Why it work…
+
+![LoopedBraids ruhig (t=8)](img/LoopedBraids_A.jpg) ![LoopedBraids ruhig (t=16)](img/LoopedBraids_B.jpg) ![LoopedBraids audio-heiß (t=21)](img/LoopedBraids_C.jpg)
+
+
 ### LoopLayerAccumulation
 
 `Scene2D/LoopLayerAccumulation.frag` · type=normal · mood=electronic,gallery,cinematic · complexity=5
@@ -8803,6 +9235,15 @@ LOTUS LAYER UNFOLD: a mandala that unfolds like a lotus flower: five layers of p
 LOUIS VEIL POURS: after Morris Louis's "Veils" -- translucent sheets of thinned acrylic poured over one another, each a flowing curtain of colour with soft, tide-marked edges, the layers glazing into deeper colours where they overlap; the pours keep coming, each veil flowing across and slowly fading as newer ones cover it. The colours come from the photograph; the raw canvas shows where no paint reached. Endless, mir…
 
 ![LouisVeilPours ruhig (t=8)](img/LouisVeilPours_A.jpg) ![LouisVeilPours ruhig (t=16)](img/LouisVeilPours_B.jpg) ![LouisVeilPours audio-heiß (t=21)](img/LouisVeilPours_C.jpg)
+
+
+### LoxodromeBasket
+
+`Scene2D/LoxodromeBasket.frag` · type=normal · mood=gallery,playful · complexity=7
+
+A basket woven three ways: broad splints of coloured wood come winding out of one whirl, right-handed, left-handed and across, pass over and under each other in six-cornered stars and wind down into the other whirl; through the holes one looks at a second, finer basket that glides the other way. Why it works: the logarithm of (z - a) / (z - b) makes a straight strip of the plane between the whirls, and a turn round e…
+
+![LoxodromeBasket ruhig (t=8)](img/LoxodromeBasket_A.jpg) ![LoxodromeBasket ruhig (t=16)](img/LoxodromeBasket_B.jpg) ![LoxodromeBasket audio-heiß (t=21)](img/LoxodromeBasket_C.jpg)
 
 
 ### LuciferinBioluminescentWavefront
@@ -9354,6 +9795,15 @@ MEMORY LAB: the photo as a ground that remembers. Every other lab computes its l
 ![MemoryLab ruhig (t=8)](img/MemoryLab_A.jpg) ![MemoryLab ruhig (t=16)](img/MemoryLab_B.jpg) ![MemoryLab audio-heiß (t=21)](img/MemoryLab_C.jpg)
 
 
+### MengerStars
+
+`Scene2D/MengerStars.frag` · type=normal · mood=psychedelic,dark · complexity=7
+
+MENGER STARS: a slanted cut through a Menger sponge that goes on without an end in all three directions. The cutting plane stands square to the space diagonal and sinks along it, and where it meets the sponge's shafts there are six-pointed stars: they open as a triangle, become a star with smaller stars at its points, close again and hand on to the next ones. Nothing is drawn as a star; it is only the place in the la…
+
+![MengerStars ruhig (t=8)](img/MengerStars_A.jpg) ![MengerStars ruhig (t=16)](img/MengerStars_B.jpg) ![MengerStars audio-heiß (t=21)](img/MengerStars_C.jpg)
+
+
 ### MengerVoidLight
 
 `Scene2D/MengerVoidLight.frag` · type=normal · mood=psychedelic,electronic,club · complexity=8
@@ -9606,6 +10056,15 @@ MIRROR DRUM FACETS: a polygon mirror drum as in a laser printer: every facet sho
 ![MirrorDrumFacets ruhig (t=8)](img/MirrorDrumFacets_A.jpg) ![MirrorDrumFacets ruhig (t=16)](img/MirrorDrumFacets_B.jpg) ![MirrorDrumFacets audio-heiß (t=21)](img/MirrorDrumFacets_C.jpg)
 
 
+### MirroredRegalia
+
+`Scene2D/MirroredRegalia.frag` · type=normal · mood=gallery,psychedelic · complexity=8
+
+A real kaleidoscope whose loose pieces are jewellery in relief: a broad band of stones, twisted cords, strings of pearls, a leafed rosette, a golden ring and a great stone wander over one another behind the mirrors, and the mirrors make stars, wreaths and interlaced courts of them that open, touch and turn into one another, over one great enamelled rosette. Why it works: three mirrors at 30, 60 and 90 degrees fill th…
+
+![MirroredRegalia ruhig (t=8)](img/MirroredRegalia_A.jpg) ![MirroredRegalia ruhig (t=16)](img/MirroredRegalia_B.jpg) ![MirroredRegalia audio-heiß (t=21)](img/MirroredRegalia_C.jpg)
+
+
 ### MirrorLabyrinthPanels
 
 `Scene2D/MirrorLabyrinthPanels.frag` · type=normal · mood=electronic,club,gallery · complexity=9
@@ -9820,6 +10279,15 @@ MONSTER BUILDING COURTYARD: lying on your back in the courtyard of a Hong Kong h
 MOROCCAN LAMP TUNNEL: inside the light of a Moroccan pierced-metal lamp: its pattern of light points -- rosettes of dots, rings within rings, joined by little stars -- covers every wall of an endless tunnel, turning slowly as the lamp turns, the light breathing with the music. The wall is cut into cells with a whole number around; each cell holds a rosette (a centre, a ring of eight and a ring of twelve points) and s…
 
 ![MoroccanLampTunnel ruhig (t=8)](img/MoroccanLampTunnel_A.jpg) ![MoroccanLampTunnel ruhig (t=16)](img/MoroccanLampTunnel_B.jpg) ![MoroccanLampTunnel audio-heiß (t=21)](img/MoroccanLampTunnel_C.jpg)
+
+
+### MorphingMetricCells
+
+`Scene2D/MorphingMetricCells.frag` · type=normal · mood=playful,gallery · complexity=6
+
+MORPHING METRIC CELLS: every place belongs to the nearest of some wandering points, but what "near" means keeps changing. Measured by the way along streets a circle is a diamond, measured as the bird flies it is round, measured by the longer of two sides it is a square; here the measure glides from one to the other, and it differs from place to place. And every point pulls with a weight of its own that comes and goes…
+
+![MorphingMetricCells ruhig (t=8)](img/MorphingMetricCells_A.jpg) ![MorphingMetricCells ruhig (t=16)](img/MorphingMetricCells_B.jpg) ![MorphingMetricCells audio-heiß (t=21)](img/MorphingMetricCells_C.jpg)
 
 
 ### MorphologicalBreath
@@ -10659,6 +11127,15 @@ OUCHI FLOAT: the Ouchi illusion: a disc of upright bars lies in a ground of hori
 ![OuchiFloat ruhig (t=8)](img/OuchiFloat_A.jpg) ![OuchiFloat ruhig (t=16)](img/OuchiFloat_B.jpg) ![OuchiFloat audio-heiß (t=21)](img/OuchiFloat_C.jpg)
 
 
+### OuterBilliardNecklaces
+
+`Scene2D/OuterBilliardNecklaces.frag` · type=normal · mood=calm,gallery · complexity=6
+
+OUTER BILLIARD NECKLACES: the billiard that is played round the table instead of on it. A ball outside a table with five corners sees one of them on its far right; it jumps straight over that corner, as far again beyond it, and does the same from its new place, for ever. Some places come back to where they were: round each of them lies a whole island that travels with it, and the islands of one journey stand round th…
+
+![OuterBilliardNecklaces ruhig (t=8)](img/OuterBilliardNecklaces_A.jpg) ![OuterBilliardNecklaces ruhig (t=16)](img/OuterBilliardNecklaces_B.jpg) ![OuterBilliardNecklaces audio-heiß (t=21)](img/OuterBilliardNecklaces_C.jpg)
+
+
 ### OverturningWaveFold
 
 `Scene2D/OverturningWaveFold.frag` · type=normal · mood=dreamy,psychedelic · complexity=1
@@ -10758,6 +11235,15 @@ PAPERCUT SHADOW BOX: layered paper cut-outs in a lit box. Six sheets stand one b
 ![PapercutShadowBox ruhig (t=8)](img/PapercutShadowBox_A.jpg) ![PapercutShadowBox ruhig (t=16)](img/PapercutShadowBox_B.jpg) ![PapercutShadowBox audio-heiß (t=21)](img/PapercutShadowBox_C.jpg)
 
 
+### PaperLanterns
+
+`Scene2D/PaperLanterns.frag` · type=normal · mood=dreamy,gallery · complexity=8
+
+Paper lanterns, the kind that is folded flat and opens like a fan: a wedge of coloured tissue comes out of the heart of every ball, spreads round its axis, sector by sector, and is a whole ball of hundreds of glowing cells itself when the old one has vanished below it. Large ones here, small ones there. Why it works: such a ball is a pile of round leaves glued together at points that alternate from leaf to leaf. When…
+
+![PaperLanterns ruhig (t=8)](img/PaperLanterns_A.jpg) ![PaperLanterns ruhig (t=16)](img/PaperLanterns_B.jpg) ![PaperLanterns audio-heiß (t=21)](img/PaperLanterns_C.jpg)
+
+
 ### PaperStripBasketWeave
 
 `Scene2D/PaperStripBasketWeave.frag` · type=normal · mood=playful,gallery,calm · complexity=3
@@ -10848,6 +11334,15 @@ PARITY VORONOI DUET: Voronoi cells that show the first or the second photo by th
 ![ParityVoronoiDuet ruhig (t=8)](img/ParityVoronoiDuet_A.jpg) ![ParityVoronoiDuet ruhig (t=16)](img/ParityVoronoiDuet_B.jpg) ![ParityVoronoiDuet audio-heiß (t=21)](img/ParityVoronoiDuet_C.jpg)
 
 
+### ParquetDeformation
+
+`Scene2D/ParquetDeformation.frag` · type=normal · mood=playful,gallery · complexity=6
+
+PARQUET DEFORMATION: a parquet whose tiles change their outline from place to place: waved squares here, whirling arms further on, then bricks, then fans that stand on each other, and every shape grows out of the one before. The slope itself wanders across the plane, so every tile goes through all the shapes in turn while its neighbours are a little ahead of it or behind. Two neighbours always share their edge exactl…
+
+![ParquetDeformation ruhig (t=8)](img/ParquetDeformation_A.jpg) ![ParquetDeformation ruhig (t=16)](img/ParquetDeformation_B.jpg) ![ParquetDeformation audio-heiß (t=21)](img/ParquetDeformation_C.jpg)
+
+
 ### ParticleFlow
 
 `Scene2D/ParticleFlow.frag` · type=normal · mood=calm,dreamy · complexity=8
@@ -10891,6 +11386,15 @@ PARTITION LAB: the whole picture divided into cells -- a quadtree of uneven squa
 PASCAL RESIDUE CARPET: Pascal's triangle modulo n -- the Sierpinski triangle at n = 2, and at the other primes carpets of triangles with ever finer holes: the photo carries the residues as colour (the zero residue stays dark, the others are the photo's colour at the cell, lighter the larger the residue), the pattern mirrored through the picture so that triangles stand in every orientation. The modulus glides through …
 
 ![PascalResidueCarpet ruhig (t=8)](img/PascalResidueCarpet_A.jpg) ![PascalResidueCarpet ruhig (t=16)](img/PascalResidueCarpet_B.jpg) ![PascalResidueCarpet audio-heiß (t=21)](img/PascalResidueCarpet_C.jpg)
+
+
+### PassementerieKnots
+
+`Scene2D/PassementerieKnots.frag` · type=normal · mood=gallery,playful · complexity=8
+
+Wreaths of heavy plaited cord and rolls of silk bound with a slender cord grow out of several hearts, one ring out of the other without end; as they widen they slide over the rings of the next heart or under them, each turning against the one before it. Why it works: a strand of a plait swings to and fro once while it rises and falls twice; three of them a third of a swing apart always pass over and under by turns, a…
+
+![PassementerieKnots ruhig (t=8)](img/PassementerieKnots_A.jpg) ![PassementerieKnots ruhig (t=16)](img/PassementerieKnots_B.jpg) ![PassementerieKnots audio-heiß (t=21)](img/PassementerieKnots_C.jpg)
 
 
 ### PastelDustBloom
@@ -10954,6 +11458,24 @@ PEARL CHAIN VORTICES: chains of glowing pearls winding round each other like vor
 PEARLESCENT FLIP FLOP PAINT: pearlescent paint: a paint that flips from blue to violet to gold with the angle of view; the photo sets the angle, and the flipping wanders. A gently bumpy surface (noise) and the photo's brightness give the local angle, from which a thin-film palette takes its colour; the flop goes round once with the music's swell. Audio Reactivity (structure, not only light): audioSwell -> the flip: t…
 
 ![PearlescentFlipFlopPaint ruhig (t=8)](img/PearlescentFlipFlopPaint_A.jpg) ![PearlescentFlipFlopPaint ruhig (t=16)](img/PearlescentFlipFlopPaint_B.jpg) ![PearlescentFlipFlopPaint audio-heiß (t=21)](img/PearlescentFlipFlopPaint_C.jpg)
+
+
+### PearlingSteel
+
+`Scene2D/PearlingSteel.frag` · type=normal · mood=electronic,gallery · complexity=8
+
+A whirl of steel discs without end: brushed in circles and tempered in colours, they rise out of a deep eye, grow from grains of dust to shields as large as half the picture, and lie over one another like coins poured into a funnel. Every disc carries an hourglass of light, and all the hourglasses turn. Why it works: the discs' middles form a hexagonal lattice in the logarithm of the plane. There a zoom and a turn ar…
+
+![PearlingSteel ruhig (t=8)](img/PearlingSteel_A.jpg) ![PearlingSteel ruhig (t=16)](img/PearlingSteel_B.jpg) ![PearlingSteel audio-heiß (t=21)](img/PearlingSteel_C.jpg)
+
+
+### PeelingGlobes
+
+`Scene2D/PeelingGlobes.frag` · type=normal · mood=dreamy,gallery · complexity=6
+
+PEELING GLOBES: globes that are peeled like an orange, each in one long ribbon. The ribbon loosens and stretches into an open helix, so that one looks through between its turns at its other side, at the smaller globe inside and at the globes behind; then it winds itself up again without a gap. Two layers of globes, close together, every one in another state and with its axis another way, sliding past each other. A ra…
+
+![PeelingGlobes ruhig (t=8)](img/PeelingGlobes_A.jpg) ![PeelingGlobes ruhig (t=16)](img/PeelingGlobes_B.jpg) ![PeelingGlobes audio-heiß (t=21)](img/PeelingGlobes_C.jpg)
 
 
 ### PegboardPotentialFlow
@@ -11570,6 +12092,15 @@ PIVOT CHORD MODULATION BRIDGE: a modulation through a pivot chord: two colour re
 ![PivotChordModulationBridge ruhig (t=8)](img/PivotChordModulationBridge_A.jpg) ![PivotChordModulationBridge ruhig (t=16)](img/PivotChordModulationBridge_B.jpg) ![PivotChordModulationBridge audio-heiß (t=21)](img/PivotChordModulationBridge_C.jpg)
 
 
+### PivotFields
+
+`Scene2D/PivotFields.frag` · type=normal · mood=gallery,calm · complexity=5
+
+PIVOT FIELDS: round fields that are watered by turning arms, seen from so high above that only their geometry is left. Circles of many sizes lie packed as closely as circles can (four large ones, then again and again the largest that still fits, on a plane that closes on itself), each with one to three arms that sweep round at their own pace, some this way, some that. An arm cuts what is ripe: behind it lies bare gro…
+
+![PivotFields ruhig (t=8)](img/PivotFields_A.jpg) ![PivotFields ruhig (t=16)](img/PivotFields_B.jpg) ![PivotFields audio-heiß (t=21)](img/PivotFields_C.jpg)
+
+
 ### PixelBinningMosaic
 
 `Scene2D/PixelBinningMosaic.frag` · type=normal · mood=electronic,playful,club · complexity=1
@@ -11685,6 +12216,15 @@ PLASMONIC METAMATERIAL BLACK HOLE: Omnidirectional optical absorber in graded-in
 PLEXI SCRATCH SCATTER: scratched acrylic: thousands of fine scratches scatter the light of the photo's bright places into sheaves of rays at right angles to each scratch; where the scratches run in circles (polishing marks) wreaths of light lie round the bright spots. The scratches' density follows the roughness of the music, the glow its swell. Audio Reactivity (structure, not only light): audioRoughness -> the dens…
 
 ![PlexiScratchScatter ruhig (t=8)](img/PlexiScratchScatter_A.jpg) ![PlexiScratchScatter ruhig (t=16)](img/PlexiScratchScatter_B.jpg) ![PlexiScratchScatter audio-heiß (t=21)](img/PlexiScratchScatter_C.jpg)
+
+
+### PliqueAJour
+
+`Scene2D/PliqueAJour.frag` · type=normal · mood=gallery,dreamy · complexity=7
+
+Window enamel: panes of clear coloured glass hang in a net of gold wire with nothing behind them but light. In the pointed cells three figures take turns, the peacock's eye, the leaf and the shell fan, and in each of them new panes are born at the root and wander out to the wire. The lanes slip past each other, so that knots meet, part and meet again; the eyes widen and narrow, the leaves swell out of their buds; two…
+
+![PliqueAJour ruhig (t=8)](img/PliqueAJour_A.jpg) ![PliqueAJour ruhig (t=16)](img/PliqueAJour_B.jpg) ![PliqueAJour audio-heiß (t=21)](img/PliqueAJour_C.jpg)
 
 
 ### PlumeCapRollups
@@ -11939,6 +12479,15 @@ PRINT GALLERY CONFORMAL LOOP: Escher's print gallery: a picture that contains it
 ![PrintGalleryConformalLoop ruhig (t=8)](img/PrintGalleryConformalLoop_A.jpg) ![PrintGalleryConformalLoop ruhig (t=16)](img/PrintGalleryConformalLoop_B.jpg) ![PrintGalleryConformalLoop audio-heiß (t=21)](img/PrintGalleryConformalLoop_C.jpg)
 
 
+### PrintRollers
+
+`Scene2D/PrintRollers.frag` · type=normal · mood=gallery,playful · complexity=6
+
+PRINT ROLLERS: broad ink rollers cross the plane, side by side in lanes, every second one from the other end, and each prints its own pattern in its own colours over whatever was there. When a set is through, the next one comes from another direction. A roller is a real cylinder: its relief comes over the top twice as fast as the roller goes, and the same figure that dips under it stands on the ground behind it, wet …
+
+![PrintRollers ruhig (t=8)](img/PrintRollers_A.jpg) ![PrintRollers ruhig (t=16)](img/PrintRollers_B.jpg) ![PrintRollers audio-heiß (t=21)](img/PrintRollers_C.jpg)
+
+
 ### PrismaticCrystalChamber
 
 `Scene2D/PrismaticCrystalChamber.frag` · type=normal · mood=bright,psychedelic · complexity=5
@@ -12018,6 +12567,15 @@ PRISMATIC SUPERRADIANCE: Volumetric quantum laser resonance chamber with multi-f
 PRISM BEAM LATTICE: a lattice of thin white beams of light along the three axes; at unseen prisms spaced along every beam it breaks -- a white core runs on, and beside it a narrow fan of coloured seams splays out and fades before the next prism -- and the eye flies through the crossing light. The seams keep to a narrow band of hues round the photo's colour family, so the light stays white with only fine colour at its…
 
 ![PrismBeamLattice ruhig (t=8)](img/PrismBeamLattice_A.jpg) ![PrismBeamLattice ruhig (t=16)](img/PrismBeamLattice_B.jpg) ![PrismBeamLattice audio-heiß (t=21)](img/PrismBeamLattice_C.jpg)
+
+
+### PrismTriangles
+
+`Scene2D/PrismTriangles.frag` · type=normal · mood=playful,gallery,electronic · complexity=6
+
+PRISM TRIANGLES: rows of tall slender triangles without a gap, one row pointing up, the next one down, all rows gliding against each other. Every triangle is a stair of five to seven opaque steps through a spectrum, from light to dark and from warm to cold, and the steps run steadily from its tip to its base; between two of them stands the counter triangle, a darker stair that runs the other way. A row is one zigzag …
+
+![PrismTriangles ruhig (t=8)](img/PrismTriangles_A.jpg) ![PrismTriangles ruhig (t=16)](img/PrismTriangles_B.jpg) ![PrismTriangles audio-heiß (t=21)](img/PrismTriangles_C.jpg)
 
 
 ### ProgressiveLensZones
@@ -12326,6 +12884,15 @@ QUARTER NOTE DELAY SPIRAL: a tempo echo: the photo is repeated at every quarter 
 ![QuarterNoteDelaySpiral ruhig (t=8)](img/QuarterNoteDelaySpiral_A.jpg) ![QuarterNoteDelaySpiral ruhig (t=16)](img/QuarterNoteDelaySpiral_B.jpg) ![QuarterNoteDelaySpiral audio-heiß (t=21)](img/QuarterNoteDelaySpiral_C.jpg)
 
 
+### QuartzBurst
+
+`Scene2D/QuartzBurst.frag` · type=normal · mood=bright,gallery · complexity=8
+
+A druse of coloured quartz grows straight at the viewer: from one point six-sided prisms with pointed ends shoot out to all sides, small as needles in the heart and as large as the picture at its rim, and never stop growing; every moment another one shoots up out of the crowd to nearly twice its length. Why it works: every crystal is a true solid of six sides, six roof planes and a foot; the look goes in through the …
+
+![QuartzBurst ruhig (t=8)](img/QuartzBurst_A.jpg) ![QuartzBurst ruhig (t=16)](img/QuartzBurst_B.jpg) ![QuartzBurst audio-heiß (t=21)](img/QuartzBurst_C.jpg)
+
+
 ### QuasarRelativisticJet
 
 `Scene2D/QuasarRelativisticJet.frag` · type=normal · mood=aggressive,bright,psychedelic · complexity=5
@@ -12459,6 +13026,15 @@ RADIOLARIAN SWARM: a field of radiolarian skeletons drifting in the deep -- glas
 RAIN ON WINDOW CITY: a night city seen through a rain-covered window. Out of focus behind the glass the city is soft colour and bokeh discs; on the glass every raindrop is a small lens that shows the city sharp and upside down, and now and then a drop grows heavy and runs down, leaving a clear trail and a string of tiny beads. The city lights are the music: each bokeh disc belongs to a band and swells with it. Audio …
 
 ![RainOnWindowCity ruhig (t=8)](img/RainOnWindowCity_A.jpg) ![RainOnWindowCity ruhig (t=16)](img/RainOnWindowCity_B.jpg) ![RainOnWindowCity audio-heiß (t=21)](img/RainOnWindowCity_C.jpg)
+
+
+### RakedSand
+
+`Scene2D/RakedSand.frag` · type=normal · mood=calm,dreamy · complexity=6
+
+RAKED SAND: wide rakes draw their combed grooves through coloured sand, bundle beside bundle, bend round the stones that lie in their way and close up again behind them; and before they are through, the next ones come from another side and rake everything over. The way round a stone is that of water round a pillar: a groove is a line on which the stream function of the flow keeps its value, so grooves never cross and…
+
+![RakedSand ruhig (t=8)](img/RakedSand_A.jpg) ![RakedSand ruhig (t=16)](img/RakedSand_B.jpg) ![RakedSand audio-heiß (t=21)](img/RakedSand_C.jpg)
 
 
 ### RangoliPowderMandala
@@ -12650,6 +13226,15 @@ REFRACTIVE SYRUP SWIRL: clear liquids of different densities swirl together in f
 ![RefractiveSyrupSwirl ruhig (t=8)](img/RefractiveSyrupSwirl_A.jpg) ![RefractiveSyrupSwirl ruhig (t=16)](img/RefractiveSyrupSwirl_B.jpg) ![RefractiveSyrupSwirl audio-heiß (t=21)](img/RefractiveSyrupSwirl_C.jpg)
 
 
+### RejoiningLanes
+
+`Scene2D/RejoiningLanes.frag` · type=normal · mood=gallery,playful · complexity=8
+
+Large and small turntables touch each other in one great whirl, from grains round its eye to wheels as large as half the picture, and carry thick twisted cords, bedded in golden troughs, from one to the next; a wave turns them by quarters, one after another, and each time all the cords meet again under golden clasps, joined into new roads. Why it works: the discs sit in a square lattice, large and small by turns, and…
+
+![RejoiningLanes ruhig (t=8)](img/RejoiningLanes_A.jpg) ![RejoiningLanes ruhig (t=16)](img/RejoiningLanes_B.jpg) ![RejoiningLanes audio-heiß (t=21)](img/RejoiningLanes_C.jpg)
+
+
 ### RelativisticKelvinHelmholtzShear
 
 `Scene2D/RelativisticKelvinHelmholtzShear.frag` · type=normal · mood=aggressive,bright,psychedelic · complexity=10
@@ -12684,6 +13269,15 @@ RELATIVISTIC PLASMA Z-PINCH INSTABILITY: Megampere relativistic pulsed-power Z-p
 RELATIVISTIC SYNCHROTRON PULSAR WIND: Pulsar wind nebula (Crab Nebula PWN). Magnetized electron-positron relativistic plasma wind undergoes termination shock, forming equatorial synchrotron torus rings, polar collimated plasma jets, and magnetic wisps. audioAdvance -> accelerates pulsar rotational frequency & relativistic wind outflow audioKick -> flashes central pulsar lighthouse beam & magnetic reconnection flares …
 
 ![RelativisticSynchrotronPulsarWind ruhig (t=8)](img/RelativisticSynchrotronPulsarWind_A.jpg) ![RelativisticSynchrotronPulsarWind ruhig (t=16)](img/RelativisticSynchrotronPulsarWind_B.jpg) ![RelativisticSynchrotronPulsarWind audio-heiß (t=21)](img/RelativisticSynchrotronPulsarWind_C.jpg)
+
+
+### ReschTucks
+
+`Scene2D/ReschTucks.frag` · type=normal · mood=dark,gallery · complexity=6
+
+RESCH TUCKS: the triangular folding of Ron Resch. Rigid triangles hang together by their corners, neighbours turn opposite ways, and as they turn they slide together until they close to a plane without a gap; the paper between them, the other side's colour, folds away under them in six-cornered tucks. Waves of closing and opening run through the sheet. They can only do so because of a theorem: a sheet of such triangl…
+
+![ReschTucks ruhig (t=8)](img/ReschTucks_A.jpg) ![ReschTucks ruhig (t=16)](img/ReschTucks_B.jpg) ![ReschTucks audio-heiß (t=21)](img/ReschTucks_C.jpg)
 
 
 ### ResinGeodePour
@@ -12866,6 +13460,15 @@ RILEY FALL VERTICALS: vertical lines in sine waves whose amplitude grows from th
 ![RileyFallVerticals ruhig (t=8)](img/RileyFallVerticals_A.jpg) ![RileyFallVerticals ruhig (t=16)](img/RileyFallVerticals_B.jpg) ![RileyFallVerticals audio-heiß (t=21)](img/RileyFallVerticals_C.jpg)
 
 
+### RingMail
+
+`Scene2D/RingMail.frag` · type=normal · mood=playful,psychedelic · complexity=8
+
+A mail of soft rubber rings, each threaded through its four neighbours, is drawn from one whirl into the next: where it runs into a whirl, its rings are as small as beads, and above and below the row of whirls they are as large as the picture. Every ring turns in its own bed. Round each whirl's heart lies one closing ring that gathers the smallest under it. Why it works: the rings of one row lean one way, those of th…
+
+![RingMail ruhig (t=8)](img/RingMail_A.jpg) ![RingMail ruhig (t=16)](img/RingMail_B.jpg) ![RingMail audio-heiß (t=21)](img/RingMail_C.jpg)
+
+
 ### RingSpokesAndWakes
 
 `Scene2D/RingSpokesAndWakes.frag` · type=normal · mood=space,calm,bright · complexity=7
@@ -12947,6 +13550,15 @@ ROGUE WANDERER: An icy, dark planet drifting entirely without a star in the cold
 ![RogueWanderer ruhig (t=8)](img/RogueWanderer_A.jpg) ![RogueWanderer ruhig (t=16)](img/RogueWanderer_B.jpg) ![RogueWanderer audio-heiß (t=21)](img/RogueWanderer_C.jpg)
 
 
+### RollingCubes
+
+`Scene2D/RollingCubes.frag` · type=normal · mood=electronic,energetic · complexity=7
+
+ROLLING CUBES: a floor of large cubes seen from above, in which cubes tip over their edges without a pause. A cube can only tip where there is room, so every ring of cubes has a few empty places, and these are what travels: the cube beside one falls into it, shows another of its six faces and leaves its own place empty for the next. The cubes sit in blocks of four by four, an outer ring of twelve places and an inner …
+
+![RollingCubes ruhig (t=8)](img/RollingCubes_A.jpg) ![RollingCubes ruhig (t=16)](img/RollingCubes_B.jpg) ![RollingCubes audio-heiß (t=21)](img/RollingCubes_C.jpg)
+
+
 ### RollingShutterPropeller
 
 `Scene2D/RollingShutterPropeller.frag` · type=normal · mood=dreamy,calm,bright · complexity=3
@@ -12990,6 +13602,15 @@ ROOFTOP RAIN TOKYO: a rainy night over the rooftops of a dense city district -- 
 ROOM MODE GLOW: floating inside standing sound waves: the pressure antinodes of a room's modes fill space as a lattice of glowing spheres without walls, and the pattern is the music's: each pitch class excites its own mode, so the strongest notes decide which lattices of spheres shine. A mode's antinodes are where |cos(n_x pi x / L) cos(n_y pi y / L) cos(n_z pi z / L)| comes close to 1, each mode with its own three n…
 
 ![RoomModeGlow ruhig (t=8)](img/RoomModeGlow_A.jpg) ![RoomModeGlow ruhig (t=16)](img/RoomModeGlow_B.jpg) ![RoomModeGlow audio-heiß (t=21)](img/RoomModeGlow_C.jpg)
+
+
+### RootsRotors
+
+`Scene2D/RootsRotors.frag` · type=normal · mood=psychedelic,electronic · complexity=6
+
+ROOTS ROTORS: the inside of a lobe pump, over the whole plane. Rotors with three lobes stand on a honeycomb, or rotors with four or six on a square lattice; neighbours turn opposite ways and comb their lobes into each other, so closely that nothing gets through between them. The lobes are the curves a circle's point draws when the circle rolls outside and inside the rolling circles, which is what lets them slide alon…
+
+![RootsRotors ruhig (t=8)](img/RootsRotors_A.jpg) ![RootsRotors ruhig (t=16)](img/RootsRotors_B.jpg) ![RootsRotors audio-heiß (t=21)](img/RootsRotors_C.jpg)
 
 
 ### Rorschach
@@ -13145,6 +13766,15 @@ RUBENS TUBE FLAME ROW: the Rubens tube: a row of flames above a tube in which a 
 ![RubensTubeFlameRow ruhig (t=8)](img/RubensTubeFlameRow_A.jpg) ![RubensTubeFlameRow ruhig (t=16)](img/RubensTubeFlameRow_B.jpg) ![RubensTubeFlameRow audio-heiß (t=21)](img/RubensTubeFlameRow_C.jpg)
 
 
+### RuinMarble
+
+`Scene2D/RuinMarble.frag` · type=normal · mood=calm,gallery · complexity=6
+
+RUIN MARBLE: the stone in which one sees towns. Warm bands of mud were laid down, turned to stone, broken along steep faults and healed again; here that never ends. Three generations of faults cut the plane into blocks and blocks within blocks; every block slides along its fault at a rate of its own, steadily, so that bands which ran through stand against others a moment later, like roofs and towers. Beside a fault t…
+
+![RuinMarble ruhig (t=8)](img/RuinMarble_A.jpg) ![RuinMarble ruhig (t=16)](img/RuinMarble_B.jpg) ![RuinMarble audio-heiß (t=21)](img/RuinMarble_C.jpg)
+
+
 ### RuledSurfaceStrings
 
 `Scene2D/RuledSurfaceStrings.frag` · type=normal · mood=electronic,dreamy,psychedelic · complexity=8
@@ -13188,6 +13818,24 @@ RULKOV NEURON MAP BURSTS: the Rulkov neuron model: a simple map for neurons that
 RUN LENGTH STREAKS: run-length coding: equal colour values in a row are gathered into one stripe whose length is the run; the photo turns into horizontal strokes of different length that grow and break up with the threshold of the gathering. Each pixel walks left and right while the brightness stays near its own, and takes the colour of what it passed. Audio Reactivity (structure, not only light): audioSwell -> the t…
 
 ![RunLengthStreaks ruhig (t=8)](img/RunLengthStreaks_A.jpg) ![RunLengthStreaks ruhig (t=16)](img/RunLengthStreaks_B.jpg) ![RunLengthStreaks audio-heiß (t=21)](img/RunLengthStreaks_C.jpg)
+
+
+### RunningMouldings
+
+`Scene2D/RunningMouldings.frag` · type=normal · mood=playful,energetic · complexity=7
+
+The carved mouldings of old cornices as rivers: a rope of laurel, eggs in their shells with darts between, a plait round a row of stones, beads, reels and twisted cords lie side by side, wind through the picture in broad waves and run against each other, and each swells where its neighbours give way. Why it works: all of them share one winding middle line and are measured across and along it, so they bend together an…
+
+![RunningMouldings ruhig (t=8)](img/RunningMouldings_A.jpg) ![RunningMouldings ruhig (t=16)](img/RunningMouldings_B.jpg) ![RunningMouldings audio-heiß (t=21)](img/RunningMouldings_C.jpg)
+
+
+### RunningSpirals
+
+`Scene2D/RunningSpirals.frag` · type=normal · mood=psychedelic,gallery · complexity=8
+
+Rows of running spirals in heavy trimmings: satin rolls, strings of pearls, twisted cords, garlands of leaves and thick ropes lie side by side, coil up round a jewelled knob, coil out again and run on to the next one. Every row turns the other way and runs the other way past its neighbours; the bands between two rows bend, part round a blossom and join again. Why it works: the bands are the lines of equal phase of on…
+
+![RunningSpirals ruhig (t=8)](img/RunningSpirals_A.jpg) ![RunningSpirals ruhig (t=16)](img/RunningSpirals_B.jpg) ![RunningSpirals audio-heiß (t=21)](img/RunningSpirals_C.jpg)
 
 
 ### RunwayApproachLights
@@ -13408,6 +14056,15 @@ KNIFE-EDGE SCHLIEREN OPTICS over the live GPU fluid: the classic wind-tunnel pho
 ![Schlieren ruhig (t=8)](img/Schlieren_A.jpg) ![Schlieren ruhig (t=16)](img/Schlieren_B.jpg) ![Schlieren audio-heiß (t=21)](img/Schlieren_C.jpg)
 
 
+### SchmidtArrangement
+
+`Scene2D/SchmidtArrangement.frag` · type=normal · mood=calm,playful · complexity=6
+
+SCHMIDT ARRANGEMENT: all the circles that the whole numbers of the complex plane (a + bi) make out of the straight line by the maps z -> (az + b) / (cz + d). They stand inside each other and touch, and no two of them ever cross. Every circle is a bowl let into the bowl around it, with a piece of the photo's world of its own on its floor, the bowls in turn of one colour and of the other; the eye sinks into them along …
+
+![SchmidtArrangement ruhig (t=8)](img/SchmidtArrangement_A.jpg) ![SchmidtArrangement ruhig (t=16)](img/SchmidtArrangement_B.jpg) ![SchmidtArrangement audio-heiß (t=21)](img/SchmidtArrangement_C.jpg)
+
+
 ### SchroederPoleLace
 
 `Scene2D/SchroederPoleLace.frag` · type=normal · mood=psychedelic,dreamy · complexity=1
@@ -13487,6 +14144,15 @@ SCREENTONE BANDS: manga screentone: every brightness step gets another pattern -
 SCRIABIN COLOUR ORGAN: Scriabin's colour keyboard as large, soft fields of colour: the sounding key and the chord's notes give the colours after his mapping of keys to colours -- C red, G orange, D yellow, A green, E sky blue, B blue, F sharp violet blue and so on -- one main colour in wide calm fields at any moment, a second sliding in at their edges, the fields pushing into one another as the chords change; the pho…
 
 ![ScriabinColourOrgan ruhig (t=8)](img/ScriabinColourOrgan_A.jpg) ![ScriabinColourOrgan ruhig (t=16)](img/ScriabinColourOrgan_B.jpg) ![ScriabinColourOrgan audio-heiß (t=21)](img/ScriabinColourOrgan_C.jpg)
+
+
+### ScrollPockets
+
+`Scene2D/ScrollPockets.frag` · type=normal · mood=dreamy,gallery · complexity=6
+
+SCROLL POCKETS: the inside of a scroll compressor, over the whole picture. Two spiral walls stand in each other; one stands still, the other goes round in a small circle without ever turning, and where the two touch they shut crescent-shaped pockets between them. With every round each pocket slides one turn further inwards, narrower and narrower, and new ones close outside: a whirl in which nothing rotates. Every poc…
+
+![ScrollPockets ruhig (t=8)](img/ScrollPockets_A.jpg) ![ScrollPockets ruhig (t=16)](img/ScrollPockets_B.jpg) ![ScrollPockets audio-heiß (t=21)](img/ScrollPockets_C.jpg)
 
 
 ### SeaAnemoneMeadow
@@ -13788,6 +14454,15 @@ SHEPARD PITCH HELIX: pitch as a helix -- one turn per octave, the twelve chroma 
 ![ShepardPitchHelix ruhig (t=8)](img/ShepardPitchHelix_A.jpg) ![ShepardPitchHelix ruhig (t=16)](img/ShepardPitchHelix_B.jpg) ![ShepardPitchHelix audio-heiß (t=21)](img/ShepardPitchHelix_C.jpg)
 
 
+### ShiveWaveRods
+
+`Scene2D/ShiveWaveRods.frag` · type=normal · mood=energetic,electronic · complexity=6
+
+SHIVE WAVE RODS: the wave machine of the physics hall, over the whole plane. Broad flat rods sit across long torsion wires, each a little turned against the next; along every wire half twists travel, some to the left and some to the right, and pass through each other unharmed, because on a wire like that turns simply add up. The rods of neighbouring wires reach between each other like fingers: lying flat they close t…
+
+![ShiveWaveRods ruhig (t=8)](img/ShiveWaveRods_A.jpg) ![ShiveWaveRods ruhig (t=16)](img/ShiveWaveRods_B.jpg) ![ShiveWaveRods audio-heiß (t=21)](img/ShiveWaveRods_C.jpg)
+
+
 ### ShutterWavePhase
 
 `Scene2D/ShutterWavePhase.frag` · type=normal · mood=electronic,gallery,calm · complexity=10
@@ -13939,6 +14614,15 @@ SLICED KALEIDO REEL: a rosette cut into rings like the reels of a combination lo
 SLICE SHUFFLE GLIDE: the photo in sixteen vertical slices like a chopped breakbeat: on every bar the slices glide to a new order, in the last beat of the bar, the order a pattern the ear takes for a fill; the glide is always a movement, never a jump, the slices passing one another, and the picture is whole again at the start of every phrase. Audio Reactivity (structure, not only light): audioPhrasePos -> the bar (the…
 
 ![SliceShuffleGlide ruhig (t=8)](img/SliceShuffleGlide_A.jpg) ![SliceShuffleGlide ruhig (t=16)](img/SliceShuffleGlide_B.jpg) ![SliceShuffleGlide audio-heiß (t=21)](img/SliceShuffleGlide_C.jpg)
+
+
+### SlippedRings
+
+`Scene2D/SlippedRings.frag` · type=normal · mood=psychedelic,energetic · complexity=7
+
+SLIPPED RINGS: a disc of rings, cut in two through its middle; the halves glide along the cut. When they have slipped by exactly one row, every ring meets the next one across the cut, and all the closed rings are one pair of spirals; one row further there are more arms, and back again. The rows are belts of tiles that never stop running. The trick is the tiles' length: a quarter of a turn of the innermost ring, pi / …
+
+![SlippedRings ruhig (t=8)](img/SlippedRings_A.jpg) ![SlippedRings ruhig (t=16)](img/SlippedRings_B.jpg) ![SlippedRings audio-heiß (t=21)](img/SlippedRings_C.jpg)
 
 
 ### SlitArrayFringes
@@ -14256,6 +14940,15 @@ SOURCE SINK LATTICE: sources and sinks in a chessboard: the photo streams out of
 ![SourceSinkLattice ruhig (t=8)](img/SourceSinkLattice_A.jpg) ![SourceSinkLattice ruhig (t=16)](img/SourceSinkLattice_B.jpg) ![SourceSinkLattice audio-heiß (t=21)](img/SourceSinkLattice_C.jpg)
 
 
+### SpaceFillingBearing
+
+`Scene2D/SpaceFillingBearing.frag` · type=normal · mood=psychedelic,playful · complexity=7
+
+SPACE FILLING BEARING: a ball bearing without a gap -- round discs of every size fill the plane, each touching its neighbours, and all of them roll on each other without slipping, for ever. That needs a packing in which every closed chain of touching discs has an even number of links, so that neighbours can always turn opposite ways: here the packing that grows out of the eight corners of a cube by mirroring in its s…
+
+![SpaceFillingBearing ruhig (t=8)](img/SpaceFillingBearing_A.jpg) ![SpaceFillingBearing ruhig (t=16)](img/SpaceFillingBearing_B.jpg) ![SpaceFillingBearing audio-heiß (t=21)](img/SpaceFillingBearing_C.jpg)
+
+
 ### SparseConvolutionFoamField
 
 `Scene2D/SparseConvolutionFoamField.frag` · type=normal · mood=dreamy,playful,gallery · complexity=5
@@ -14326,6 +15019,15 @@ Radial spectrum analyzer with 32 frequency bands (mirrored into 64 wedges) radia
 SPECTRUM STALACTITE CAVE: a limestone cave whose stalactites hang one per spectral band across the ceiling, the bass bands the thickest and longest. Each band's energy lights its stalactite from within (calcite glow) and lets it drip: drops form at the tip and fall as round beads on a continuous clock, brighter on onsets. Below, a still pool mirrors it all in the photo's colours. The camera never moves. Audio Reactiv…
 
 ![SpectrumStalactiteCave ruhig (t=8)](img/SpectrumStalactiteCave_A.jpg) ![SpectrumStalactiteCave ruhig (t=16)](img/SpectrumStalactiteCave_B.jpg) ![SpectrumStalactiteCave audio-heiß (t=21)](img/SpectrumStalactiteCave_C.jpg)
+
+
+### SpeedMakesDepth
+
+`Scene2D/SpeedMakesDepth.frag` · type=normal · mood=psychedelic,dreamy · complexity=6
+
+SPEED MAKES DEPTH: a flat pattern on which nothing is drawn but itself -- and yet pillars and balls stand there, turning. Every place of the pattern moves as fast as the surface of the body that would be there: quickly where it bulges toward the eye, not at all where it turns away; and the eye builds the bodies from the speeds alone. Freeze the picture and they are all but gone. So that nothing is stretched for ever,…
+
+![SpeedMakesDepth ruhig (t=8)](img/SpeedMakesDepth_A.jpg) ![SpeedMakesDepth ruhig (t=16)](img/SpeedMakesDepth_B.jpg) ![SpeedMakesDepth audio-heiß (t=21)](img/SpeedMakesDepth_C.jpg)
 
 
 ### SpeleothemFlowstoneDrapes
@@ -14436,6 +15138,15 @@ SPIDERWEB TESSELLATION: a spider web as a tiling -- spokes from a centre and rin
 ![SpiderwebTessellation ruhig (t=8)](img/SpiderwebTessellation_A.jpg) ![SpiderwebTessellation ruhig (t=16)](img/SpiderwebTessellation_B.jpg) ![SpiderwebTessellation audio-heiß (t=21)](img/SpiderwebTessellation_C.jpg)
 
 
+### SpidronSwirl
+
+`Scene2D/SpidronSwirl.frag` · type=normal · mood=psychedelic,gallery · complexity=6
+
+SPIDRON SWIRL: hexagons made of six spidrons each -- arms of alternating equilateral and flat isosceles triangles that wind into the middle, every triangle 1.73 times smaller than the last but one. A hexagon twists down like a whirlpool, comes up again and twists the other way, and its neighbours are always elsewhere in the same dance, so that the whole sheet breathes in relief. One ring of twelve triangles is the wh…
+
+![SpidronSwirl ruhig (t=8)](img/SpidronSwirl_A.jpg) ![SpidronSwirl ruhig (t=16)](img/SpidronSwirl_B.jpg) ![SpidronSwirl audio-heiß (t=21)](img/SpidronSwirl_C.jpg)
+
+
 ### SpinArtPainting
 
 `Scene2D/SpinArtPainting.frag` · type=normal · mood=psychedelic,gallery,dreamy · complexity=7
@@ -14506,6 +15217,15 @@ SPIRAL HALFTONE LINE: a single spiral whose line width follows the photo (spiral
 SPIRAL PHOTO: the photograph drawn with one single spiral line -- a groove winds out from the centre like a record, and its thickness swells where the picture is dark and thins where it is light, so the image appears out of the line itself; the spiral turns and flows slowly outward, the photo drifts beneath, and the line lies as ink on paper, tinted by the photo's colours. Endless, mirrorable. Audio Reactivity (struc…
 
 ![SpiralPhoto ruhig (t=8)](img/SpiralPhoto_A.jpg) ![SpiralPhoto ruhig (t=16)](img/SpiralPhoto_B.jpg) ![SpiralPhoto audio-heiß (t=21)](img/SpiralPhoto_C.jpg)
+
+
+### SpiralPress
+
+`Scene2D/SpiralPress.frag` · type=normal · mood=playful,psychedelic · complexity=8
+
+Thick lacquered spirals wind out of many middles and press against each other until each has taken the shape its neighbours leave it; a thin gold wire holds them apart as in cloisonne. Gadroons, reeds and inlaid lozenges run along the broad coils. They stream through a great lens: a small coil comes in at one side, swells to a giant, winding more and more of itself on, and is squeezed small again at the other side. W…
+
+![SpiralPress ruhig (t=8)](img/SpiralPress_A.jpg) ![SpiralPress ruhig (t=16)](img/SpiralPress_B.jpg) ![SpiralPress audio-heiß (t=21)](img/SpiralPress_C.jpg)
 
 
 ### SpiralStairWell
@@ -14625,6 +15345,15 @@ SQUARED SQUARE COLLAGE: a square cut into twenty-one squares of all different si
 ![SquaredSquareCollage ruhig (t=8)](img/SquaredSquareCollage_A.jpg) ![SquaredSquareCollage ruhig (t=16)](img/SquaredSquareCollage_B.jpg) ![SquaredSquareCollage audio-heiß (t=21)](img/SquaredSquareCollage_C.jpg)
 
 
+### SquareLimitTide
+
+`Scene2D/SquareLimitTide.frag` · type=normal · mood=calm,playful · complexity=6
+
+SQUARE LIMIT TIDE: tiles that grow smaller by halves toward a line, in rows without end, as if the plane were infinitely long there. Here the lines are waves that wander across the picture, one behind the other, and between every two of them the tiles are born in the middle, as a seam that opens; they drift toward the line on their side, and each time they have come half the way they split in two, a crack that opens …
+
+![SquareLimitTide ruhig (t=8)](img/SquareLimitTide_A.jpg) ![SquareLimitTide ruhig (t=16)](img/SquareLimitTide_B.jpg) ![SquareLimitTide audio-heiß (t=21)](img/SquareLimitTide_C.jpg)
+
+
 ### SquareTiledSurfaceFlow
 
 `Scene2D/SquareTiledSurfaceFlow.frag` · type=normal · mood=gallery,electronic,playful · complexity=6
@@ -14632,6 +15361,15 @@ SQUARED SQUARE COLLAGE: a square cut into twenty-one squares of all different si
 SQUARE TILED SURFACE FLOW: a surface of squares with cone points, the L-shaped table: a flow in a direction theta leads the photo past the corners and branches it, every square handing its content on to a different neighbour; the photo flows along straight lines through the squares and at the corners the flow splits. The direction theta turns steadily with the phase of the music, the number of squares follows the key…
 
 ![SquareTiledSurfaceFlow ruhig (t=8)](img/SquareTiledSurfaceFlow_A.jpg) ![SquareTiledSurfaceFlow ruhig (t=16)](img/SquareTiledSurfaceFlow_B.jpg) ![SquareTiledSurfaceFlow audio-heiß (t=21)](img/SquareTiledSurfaceFlow_C.jpg)
+
+
+### SquareWheelRoads
+
+`Scene2D/SquareWheelRoads.frag` · type=normal · mood=playful,bright · complexity=5
+
+SQUARE WHEEL ROADS: wheels with four, five and six corners that roll as smoothly as round ones, because their roads are chains of upturned catenaries, just as long from dip to dip as one side of the wheel. Road lies over road over the whole plane, and every wheel runs between two of them: it rolls on the lower one and carries the upper one, which slides on twice as fast as the axle (that also rolls without slipping: …
+
+![SquareWheelRoads ruhig (t=8)](img/SquareWheelRoads_A.jpg) ![SquareWheelRoads ruhig (t=16)](img/SquareWheelRoads_B.jpg) ![SquareWheelRoads audio-heiß (t=21)](img/SquareWheelRoads_C.jpg)
 
 
 ### StageRigMovingHeads
@@ -14758,6 +15496,15 @@ STARRY NIGHT FLOW: the photo repainted in thick, flowing brush strokes, the way 
 STAR SHATTERING: A massive star is being violently ripped apart by a rogue black hole. Stellar material is violently siphoned off into an accretion disk, causing the star to shatter and explode with the audio. audioAdvance -> speed of the material being sucked into the black hole audioKick -> catastrophic explosions on the star's surface audioSwell -> blinding brightness of the dying star audioChromaHue-> palette off…
 
 ![StarShattering ruhig (t=8)](img/StarShattering_A.jpg) ![StarShattering ruhig (t=16)](img/StarShattering_B.jpg) ![StarShattering audio-heiß (t=21)](img/StarShattering_C.jpg)
+
+
+### StarStraps
+
+`Scene2D/StarStraps.frag` · type=normal · mood=gallery,playful · complexity=8
+
+A cupola of interlaced star straps seen from below, without an end: broad satin straps with a sunken way and lozenges let into it run over and under each other round twelve-, six- and four-pointed stars, small as a thumb at the top and larger than the picture's half at its edge. Every star is closed by a shutter of curved satin blades; one after the other they open and close in waves that go round the cupola, and in …
+
+![StarStraps ruhig (t=8)](img/StarStraps_A.jpg) ![StarStraps ruhig (t=16)](img/StarStraps_B.jpg) ![StarStraps audio-heiß (t=21)](img/StarStraps_C.jpg)
 
 
 ### StarStreakTunnel
@@ -15003,6 +15750,15 @@ STRAIN LIT PARTICLES: a sea of tiny particles that light up where the water shea
 ![StrainLitParticles ruhig (t=8)](img/StrainLitParticles_A.jpg) ![StrainLitParticles ruhig (t=16)](img/StrainLitParticles_B.jpg) ![StrainLitParticles audio-heiß (t=21)](img/StrainLitParticles_C.jpg)
 
 
+### StrataByways
+
+`Scene2D/StrataByways.frag` · type=normal · mood=calm,gallery · complexity=5
+
+STRATA AND BYWAYS: the plane as a country of fields. Upright ways of ever changing width stand side by side, each laid with cross strips, and each field is halved, quartered, cut in eighths -- some of them first in three. A cut comes as a hair and opens, and the two halves take on their own colours while it does; so the counts change everywhere without a jump. The ways lean to and fro in turn like the leaves of a fol…
+
+![StrataByways ruhig (t=8)](img/StrataByways_A.jpg) ![StrataByways ruhig (t=16)](img/StrataByways_B.jpg) ![StrataByways audio-heiß (t=21)](img/StrataByways_C.jpg)
+
+
 ### StrawMarqueteryHerringbone
 
 `Scene2D/StrawMarqueteryHerringbone.frag` · type=normal · mood=calm,dreamy,gallery · complexity=2
@@ -15190,6 +15946,15 @@ SUPERCRITICAL FLUID OPALESCENCE: Thermodynamic critical point in a supercritical
 SUPERFLUID QUANTUM TURBULENCE: Microscopic quantized vortex filament tangle in liquid Helium-4 (Gross-Pitaevskii condensate). Luminous vortex core singularities, dynamic reconnections, phase-slip acoustic waves, and Kelvin wave ripples. Audio Reactivity: audioAdvance -> drives continuous quantized vortex advection & reconnection audioKick -> flashes vortex reconnection singularities & acoustic shockwave burst audioCe…
 
 ![SuperfluidQuantumTurbulence ruhig (t=8)](img/SuperfluidQuantumTurbulence_A.jpg) ![SuperfluidQuantumTurbulence ruhig (t=16)](img/SuperfluidQuantumTurbulence_B.jpg) ![SuperfluidQuantumTurbulence audio-heiß (t=21)](img/SuperfluidQuantumTurbulence_C.jpg)
+
+
+### SupergraphicRoads
+
+`Scene2D/SupergraphicRoads.frag` · type=normal · mood=playful,gallery · complexity=6
+
+SUPERGRAPHIC ROADS: the painted walls of the seventies without an end: broad roads of parallel stripes that run straight, turn in quarter circles and pass over and under each other, one net above another. Every row and every column of the plan has a direction of its own; so in every tile one road comes in lying and one standing, and they either cross or exchange their ways. That keeps all roads whole and gives each o…
+
+![SupergraphicRoads ruhig (t=8)](img/SupergraphicRoads_A.jpg) ![SupergraphicRoads ruhig (t=16)](img/SupergraphicRoads_B.jpg) ![SupergraphicRoads audio-heiß (t=21)](img/SupergraphicRoads_C.jpg)
 
 
 ### SuperheatedCoronalLoop
@@ -17136,6 +17901,15 @@ THREE HAND EXPOSURE: three hands turning at the pace of hours, minutes and secon
 ![ThreeHandExposure ruhig (t=8)](img/ThreeHandExposure_A.jpg) ![ThreeHandExposure ruhig (t=16)](img/ThreeHandExposure_B.jpg) ![ThreeHandExposure audio-heiß (t=21)](img/ThreeHandExposure_C.jpg)
 
 
+### ThreeProngStripes
+
+`Scene2D/ThreeProngStripes.frag` · type=normal · mood=energetic,playful · complexity=5
+
+THREE PRONG STRIPES: broad stripes over the whole plane whose direction field has places where three stripes meet instead of two, and others where a stripe turns round on itself: the zeros and the poles of a quadratic differential, whose leaves (the curves along which it is real) are the stripes' directions. Six such places travel slowly; the stripes have to follow, they bend, are cut off, grow on into gaps, join at …
+
+![ThreeProngStripes ruhig (t=8)](img/ThreeProngStripes_A.jpg) ![ThreeProngStripes ruhig (t=16)](img/ThreeProngStripes_B.jpg) ![ThreeProngStripes audio-heiß (t=21)](img/ThreeProngStripes_C.jpg)
+
+
 ### ThreeTorusFlight
 
 `Scene2D/ThreeTorusFlight.frag` · type=normal · mood=energetic · complexity=6
@@ -17215,6 +17989,15 @@ TIE-DYE FOLD: the photo folded radially like a shirt tied for dyeing -- the plan
 TIFFANY OPAL GLASS FLOW: a window of opalescent art glass lit from behind: pieces of streaky glass held in dark lead lines, each with milky swirls and colour streaks that flow slowly through it, the streaks of every piece running their own way and turning when the chords change. The pieces are the cells of a jittered Voronoi pattern with the lead along their borders; in each piece the streaks are noise stretched alon…
 
 ![TiffanyOpalGlassFlow ruhig (t=8)](img/TiffanyOpalGlassFlow_A.jpg) ![TiffanyOpalGlassFlow ruhig (t=16)](img/TiffanyOpalGlassFlow_B.jpg) ![TiffanyOpalGlassFlow audio-heiß (t=21)](img/TiffanyOpalGlassFlow_C.jpg)
+
+
+### TileAmphitheatre
+
+`Scene2D/TileAmphitheatre.frag` · type=normal · mood=calm,gallery · complexity=7
+
+Three stairs of glazed tiles, tread and riser, wind side by side down into each of three wells, one of them twice as steep as the others; where the wells meet, the steps of the one become those of the other. The steps themselves are on their way: they come up as broad as the picture, part at the saddles and go down on all sides. Why it works: the logarithms of the distances to all wells, added, are the depth, and the…
+
+![TileAmphitheatre ruhig (t=8)](img/TileAmphitheatre_A.jpg) ![TileAmphitheatre ruhig (t=16)](img/TileAmphitheatre_B.jpg) ![TileAmphitheatre audio-heiß (t=21)](img/TileAmphitheatre_C.jpg)
 
 
 ### TilingSubstitutionAutomaton
@@ -17399,6 +18182,15 @@ TREFOIL KNOT CORRIDOR: torus knots of neon hanging in a cubic lattice, each in i
 ![TrefoilKnotCorridor ruhig (t=8)](img/TrefoilKnotCorridor_A.jpg) ![TrefoilKnotCorridor ruhig (t=16)](img/TrefoilKnotCorridor_B.jpg) ![TrefoilKnotCorridor audio-heiß (t=21)](img/TrefoilKnotCorridor_C.jpg)
 
 
+### TrencadisWaves
+
+`Scene2D/TrencadisWaves.frag` · type=normal · mood=playful,gallery · complexity=6
+
+TRENCADIS WAVES: long bending benches, one behind the other, clad with broken tiles. Waves run along the benches, and the shards ride with them: large ones in the belly of a bench, small ones along its edges, every row at its own length. Each shard is a piece of a plate with a pattern of its own and lies a little askew in its bed, so it takes the light at another moment than its neighbours while the wave lifts and tu…
+
+![TrencadisWaves ruhig (t=8)](img/TrencadisWaves_A.jpg) ![TrencadisWaves ruhig (t=16)](img/TrencadisWaves_B.jpg) ![TrencadisWaves audio-heiß (t=21)](img/TrencadisWaves_C.jpg)
+
+
 ### TresilloStripes
 
 `Scene2D/TresilloStripes.frag` · type=normal · mood=electronic,club,playful · complexity=9
@@ -17552,6 +18344,15 @@ TULIP FIELDS AERIAL: the Dutch bulb fields in April seen from a drone high above
 ![TulipFieldsAerial ruhig (t=8)](img/TulipFieldsAerial_A.jpg) ![TulipFieldsAerial ruhig (t=16)](img/TulipFieldsAerial_B.jpg) ![TulipFieldsAerial audio-heiß (t=21)](img/TulipFieldsAerial_C.jpg)
 
 
+### TumblingCupolas
+
+`Scene2D/TumblingCupolas.frag` · type=normal · mood=playful,gallery · complexity=8
+
+Nests of thick half globes, one inside the other, tumble about slanting axes round a glowing core: a closed dome turns into a crescent, the crescent into a bowl, and in the bowl the next dome turns already. The domes are melons, turbans of two colours, coffered vaults and pierced lanterns, whose windows throw their light into the bowls; between the great nests one looks down on a second layer of them that lies in the…
+
+![TumblingCupolas ruhig (t=8)](img/TumblingCupolas_A.jpg) ![TumblingCupolas ruhig (t=16)](img/TumblingCupolas_B.jpg) ![TumblingCupolas audio-heiß (t=21)](img/TumblingCupolas_C.jpg)
+
+
 ### TuningForkBeatMoire
 
 `Scene2D/TuningForkBeatMoire.frag` · type=normal · mood=electronic,psychedelic,club · complexity=9
@@ -17606,6 +18407,15 @@ TURING-HOPF BLINKERS: the Brusselator reaction-diffusion system tuned to the poi
 ![TuringHopfBlinkers ruhig (t=8)](img/TuringHopfBlinkers_A.jpg) ![TuringHopfBlinkers ruhig (t=16)](img/TuringHopfBlinkers_B.jpg) ![TuringHopfBlinkers audio-heiß (t=21)](img/TuringHopfBlinkers_C.jpg)
 
 
+### TurkeyTailTiers
+
+`Scene2D/TurkeyTailTiers.frag` · type=normal · mood=dreamy,psychedelic · complexity=8
+
+Down a hollow trunk without an end: tier under tier of waved shelves, zoned like the turkey tail on a log, stand from the wall toward the middle; one sinks past shelves as large as the picture to others as small as a fingernail, and on every one the zones of velvet and satin wander from the foot to the bright lip. Why it works: a tier is a ring of six or seven shelves round a free middle, and every tier is the one ab…
+
+![TurkeyTailTiers ruhig (t=8)](img/TurkeyTailTiers_A.jpg) ![TurkeyTailTiers ruhig (t=16)](img/TurkeyTailTiers_B.jpg) ![TurkeyTailTiers audio-heiß (t=21)](img/TurkeyTailTiers_C.jpg)
+
+
 ### TurnerVortex
 
 `Scene2D/TurnerVortex.frag` · type=normal · mood=dreamy,calm · complexity=2
@@ -17615,13 +18425,31 @@ TURNER VORTEX: a painted maelstrom of light and weather in the manner of J. M. W
 ![TurnerVortex ruhig (t=8)](img/TurnerVortex_A.jpg) ![TurnerVortex ruhig (t=16)](img/TurnerVortex_B.jpg) ![TurnerVortex audio-heiß (t=21)](img/TurnerVortex_C.jpg)
 
 
+### TurntableNest
+
+`Scene2D/TurntableNest.frag` · type=normal · mood=playful,gallery · complexity=5
+
+TURNTABLE NEST: turntables on turntables on turntables. The plane is cut along circles and every disc turns with all that lies on it: large tables stand packed like honeycomb, small ones fill the gaps between them; on each table a ring of smaller tables turns the other way about one in the middle, and on each of those another ring. One picture of broad stripes lay over the whole plane before the cuts were made; every…
+
+![TurntableNest ruhig (t=8)](img/TurntableNest_A.jpg) ![TurntableNest ruhig (t=16)](img/TurntableNest_B.jpg) ![TurntableNest audio-heiß (t=21)](img/TurntableNest_C.jpg)
+
+
 ### TurrellGanzfeld
 
 `Scene2D/TurrellGanzfeld.frag` · type=normal · mood=ambient,calm,dreamy · complexity=1
 
-TURRELL GANZFELD: a room without edges, only coloured light: two colours breathe into each other across the whole field, the boundary between them so soft that it cannot be found, moving as the music swells, the colours deepening with the bass. The field is a very slow, very soft mix of two tones -- a broad gradient whose middle wanders with the swell, with a faint glow where the eye rests -- and a fine dither keeps …
+TURRELL GANZFELD: a room of coloured light: soft rings of light one inside the other, like looking up a tall shaft whose storeys glow, each storey in the colour of its place in the picture, breathing and wandering inwards; every edge is so soft that it cannot be found. Until 28.12.2026 it was a single field of two tones -- one colour edge to edge. The storeys run inwards for ever (each fades in outside and out in the…
 
 ![TurrellGanzfeld ruhig (t=8)](img/TurrellGanzfeld_A.jpg) ![TurrellGanzfeld ruhig (t=16)](img/TurrellGanzfeld_B.jpg) ![TurrellGanzfeld audio-heiß (t=21)](img/TurrellGanzfeld_C.jpg)
+
+
+### TusiCouples
+
+`Scene2D/TusiCouples.frag` · type=normal · mood=playful,gallery · complexity=6
+
+TUSI COUPLES: when a circle rolls inside one twice its size, every point of its rim runs to and fro on a straight line. In every large wheel of the plane two wheels of half its size roll side by side, set with broad studs, and each stud keeps to its own slot of a star of straight slots, although nothing here turns but wheels in wheels. In each of the two lies a smaller plate that turns against it. Neighbouring large …
+
+![TusiCouples ruhig (t=8)](img/TusiCouples_A.jpg) ![TusiCouples ruhig (t=16)](img/TusiCouples_B.jpg) ![TusiCouples audio-heiß (t=21)](img/TusiCouples_C.jpg)
 
 
 ### TwelveToneMatrixTiles
@@ -17667,6 +18495,15 @@ TWIN HELIX TUNNEL: flying down a tunnel wound from two bands of the photograph -
 TWIN PHOTO LAB: two photos -- the one on show and the one before it -- woven by a vocabulary of connections: a mask cut from one's brightness, one refracted through the other's gradient, each pushing the other by its brightness, a checkerboard, a morph that slides pixels toward the other, stripes whose width the other sets, a hybrid (the coarse masses of one, the fine grain of the other), a swap of luma and colour, a…
 
 ![TwinPhotoLab ruhig (t=8)](img/TwinPhotoLab_A.jpg) ![TwinPhotoLab ruhig (t=16)](img/TwinPhotoLab_B.jpg) ![TwinPhotoLab audio-heiß (t=21)](img/TwinPhotoLab_C.jpg)
+
+
+### TwinRamps
+
+`Scene2D/TwinRamps.frag` · type=normal · mood=gallery,psychedelic · complexity=8
+
+Two stairs wind up round every tower, over its shoulder, across the square and down into the next shaft, and there they part and each runs on to another tower: a country of screw towers and wells without an end, seen at a slant in long shadows. The ramps wander out of the towers and down into the wells, a light runs up from arch to arch, and a slow wave goes over the country that turns it inside out: towers sink thro…
+
+![TwinRamps ruhig (t=8)](img/TwinRamps_A.jpg) ![TwinRamps ruhig (t=16)](img/TwinRamps_B.jpg) ![TwinRamps audio-heiß (t=21)](img/TwinRamps_C.jpg)
 
 
 ### TwistedBilayerPhoto
@@ -17883,6 +18720,15 @@ VENUS Y SHAPED CLOUD BANDS: the cloud bands of Venus in ultraviolet: a Y-shaped 
 VFD PHOSPHOR SEGMENTS: a vacuum fluorescent display: the photo is mapped onto a few segments per cell, glowing in cold green-blue with an afterglow; each cell draws a stroke along the edge that runs through it, so the picture becomes a field of small strokes and its edges stand as lines of strokes. The cell size glides. Audio Reactivity (structure, not only light): audioRolloff -> the afterglow's length audioAdvance …
 
 ![VfdPhosphorSegments ruhig (t=8)](img/VfdPhosphorSegments_A.jpg) ![VfdPhosphorSegments ruhig (t=16)](img/VfdPhosphorSegments_B.jpg) ![VfdPhosphorSegments audio-heiß (t=21)](img/VfdPhosphorSegments_C.jpg)
+
+
+### VicinalSteps
+
+`Scene2D/VicinalSteps.frag` · type=normal · mood=gallery,dreamy · complexity=7
+
+VICINAL STEPS: a crystal that grows, seen from above. Its face is a little tilted against the lattice, so it is a stair of terraces, each one block high; the blocks join at the edges of the steps, and so the edges flow across the whole plane, bunch up, part, run round hollows, and here and there an island opens on a terrace, spreads and meets the edge. Nothing is laid on: every column's height is the whole part of a …
+
+![VicinalSteps ruhig (t=8)](img/VicinalSteps_A.jpg) ![VicinalSteps ruhig (t=16)](img/VicinalSteps_B.jpg) ![VicinalSteps audio-heiß (t=21)](img/VicinalSteps_C.jpg)
 
 
 ### ViewMasterReelCarousel
@@ -18128,6 +18974,15 @@ WALKING DROPLET PILOT WAVES: walking droplets: an oil drop that bounces on a vib
 ![WalkingDropletPilotWaves ruhig (t=8)](img/WalkingDropletPilotWaves_A.jpg) ![WalkingDropletPilotWaves ruhig (t=16)](img/WalkingDropletPilotWaves_B.jpg) ![WalkingDropletPilotWaves audio-heiß (t=21)](img/WalkingDropletPilotWaves_C.jpg)
 
 
+### WallArcs
+
+`Scene2D/WallArcs.frag` · type=normal · mood=psychedelic,gallery · complexity=6
+
+WALL ARCS: a wall of large squares, and in every square bands of arcs about two of its corners. The corners of the wall take turns: from every second one the bands run outwards, into the others they run back. On the side between two corners both say the same -- a band that has left the one by so much is as much short of the other -- so whatever corners a square draws about, its bands meet its neighbours' band to band…
+
+![WallArcs ruhig (t=8)](img/WallArcs_A.jpg) ![WallArcs ruhig (t=16)](img/WallArcs_B.jpg) ![WallArcs audio-heiß (t=21)](img/WallArcs_C.jpg)
+
+
 ### WallpaperGroupCycle
 
 `Scene2D/WallpaperGroupCycle.frag` · type=normal · mood=psychedelic,bright · complexity=4
@@ -18153,6 +19008,24 @@ WALLPAPER GROUP MORPH: the photo as a wallpaper -- a cut of it is the fundamenta
 WALL STREAK COMBS: the streaks of a turbulent boundary layer near a wall: the photo drawn into long, parallel strands that meander in waves and branch. The photo is the dye in the flow: every pixel gathers the photo along its own streamline (a line-integral convolution, the smear's length breathing with the swell), so the flow is seen as silk, flags and marbling of the photo's own colours over the whole picture. Audi…
 
 ![WallStreakCombs ruhig (t=8)](img/WallStreakCombs_A.jpg) ![WallStreakCombs ruhig (t=16)](img/WallStreakCombs_B.jpg) ![WallStreakCombs audio-heiß (t=21)](img/WallStreakCombs_C.jpg)
+
+
+### WalshCarpet
+
+`Scene2D/WalshCarpet.frag` · type=normal · mood=electronic,gallery · complexity=5
+
+WALSH CARPET: the square brothers of the sine waves. A Walsh function is plus or minus one and nothing between; the first changes its sign once, the second twice, and so on, the changes at halves, quarters and eighths. Here three sheets lie over each other, each cut out where the product of one such function across and one down is minus (the topmost where either of them is), and each walks from one function to the ne…
+
+![WalshCarpet ruhig (t=8)](img/WalshCarpet_A.jpg) ![WalshCarpet ruhig (t=16)](img/WalshCarpet_B.jpg) ![WalshCarpet audio-heiß (t=21)](img/WalshCarpet_C.jpg)
+
+
+### WanderingCoffers
+
+`Scene2D/WanderingCoffers.frag` · type=normal · mood=dreamy,gallery · complexity=8
+
+A hall without an end, whose ceiling flows down into slender columns and up again: two families of ribs woven over and under each other, and in every coffer a shutter cut like a diamond, which draws back from its point and lets the coloured window behind it shine. The net wanders, coffer after coffer out of one column, up over the vault and down into the next one, the opening runs through it in rings, and we glide be…
+
+![WanderingCoffers ruhig (t=8)](img/WanderingCoffers_A.jpg) ![WanderingCoffers ruhig (t=16)](img/WanderingCoffers_B.jpg) ![WanderingCoffers audio-heiß (t=21)](img/WanderingCoffers_C.jpg)
 
 
 ### WangTileStochasticFloor
@@ -18371,6 +19244,15 @@ WEAVE DRAFT MORPH: woven cloth seen up close, its threads glowing: plain weave, 
 ![WeaveDraftMorph ruhig (t=8)](img/WeaveDraftMorph_A.jpg) ![WeaveDraftMorph ruhig (t=16)](img/WeaveDraftMorph_B.jpg) ![WeaveDraftMorph audio-heiß (t=21)](img/WeaveDraftMorph_C.jpg)
 
 
+### WhiplashVines
+
+`Scene2D/WhiplashVines.frag` · type=normal · mood=playful,gallery · complexity=8
+
+Whip lines grown into garlands: broad limbs of lacquer, hemmed with gold and laid out with leaves, shoot out of one curl, swing round in long bows, let go, find another limb and grow together with it round a leaf as large as a hand. Below them flutes of satin, strings of pearls and twisted cords stream into curls of their own. Why it works: the lines are the lines of equal phase of an elliptic function whose zeros an…
+
+![WhiplashVines ruhig (t=8)](img/WhiplashVines_A.jpg) ![WhiplashVines ruhig (t=16)](img/WhiplashVines_B.jpg) ![WhiplashVines audio-heiß (t=21)](img/WhiplashVines_C.jpg)
+
+
 ### WhipPanSmear
 
 `Scene2D/WhipPanSmear.frag` · type=normal · mood=dreamy,calm,bright · complexity=2
@@ -18425,6 +19307,15 @@ WHITNEY ARABESQUE: after John Whitney's "Arabesque": hundreds of points on harmo
 ![WhitneyArabesque ruhig (t=8)](img/WhitneyArabesque_A.jpg) ![WhitneyArabesque ruhig (t=16)](img/WhitneyArabesque_B.jpg) ![WhitneyArabesque audio-heiß (t=21)](img/WhitneyArabesque_C.jpg)
 
 
+### WignerCats
+
+`Scene2D/WignerCats.frag` · type=normal · mood=psychedelic,dreamy · complexity=7
+
+WIGNER CATS: the phase space of a quantum particle that is in many places at once. Every place is a round hill; and between any two hills, exactly in the middle, there lies a field of ripples that no hill has made alone, heights and hollows below zero, their crests along the line between the two, the finer the further the hills are apart (Schroedinger's cat, drawn by Wigner's function). The hills circle, each at its …
+
+![WignerCats ruhig (t=8)](img/WignerCats_A.jpg) ![WignerCats ruhig (t=16)](img/WignerCats_B.jpg) ![WignerCats audio-heiß (t=21)](img/WignerCats_C.jpg)
+
+
 ### WilliamsDomainsElectroconvection
 
 `Scene2D/WilliamsDomainsElectroconvection.frag` · type=normal · mood=psychedelic,bright · complexity=4
@@ -18432,6 +19323,24 @@ WHITNEY ARABESQUE: after John Whitney's "Arabesque": hundreds of points on harmo
 WILLIAMS DOMAINS: electroconvection in a nematic liquid crystal -- rolls aligned by the director, an anisotropic Swift-Hohenberg pattern. The director turns slowly, so the rolls must follow: they buckle into zigzags, split into domains of two tilts and heal again. Seen as through crossed polarisers: the rolls' birefringence paints interference colours over the photo, banded like an oil film. Audio Reactivity (structu…
 
 ![WilliamsDomainsElectroconvection ruhig (t=8)](img/WilliamsDomainsElectroconvection_A.jpg) ![WilliamsDomainsElectroconvection ruhig (t=16)](img/WilliamsDomainsElectroconvection_B.jpg) ![WilliamsDomainsElectroconvection audio-heiß (t=21)](img/WilliamsDomainsElectroconvection_C.jpg)
+
+
+### WindingRings
+
+`Scene2D/WindingRings.frag` · type=normal · mood=electronic,playful · complexity=6
+
+WINDING RINGS: a sheet of rings, each joined to its six neighbours by straight bands that touch both rings and cross from one side to the other. All rings turn the same way: turning one way each winds its six bands up on itself and pulls its neighbours close, turning back it lets them out. A band keeps its length -- what the straight piece loses lies on the two rings -- so the turn follows from the distance alone. Wa…
+
+![WindingRings ruhig (t=8)](img/WindingRings_A.jpg) ![WindingRings ruhig (t=16)](img/WindingRings_B.jpg) ![WindingRings audio-heiß (t=21)](img/WindingRings_C.jpg)
+
+
+### WindingTerraces
+
+`Scene2D/WindingTerraces.frag` · type=normal · mood=dreamy,gallery · complexity=8
+
+Terraces with arcades wind down into bottomless wells, and up out of the next ones as towers without a top: one and the same ramp, lit from inside its arches; its floor is a stair of broad slabs, and the light of the rooms lies on them in clear arches. What sinks into one eye comes out of the next. In every arch hangs a pair of doors, and a wave of opening runs along the ramp: the leaves swing, the light falls out on…
+
+![WindingTerraces ruhig (t=8)](img/WindingTerraces_A.jpg) ![WindingTerraces ruhig (t=16)](img/WindingTerraces_B.jpg) ![WindingTerraces audio-heiß (t=21)](img/WindingTerraces_C.jpg)
 
 
 ### WindMapStreamlines
@@ -18450,6 +19359,15 @@ WIND MAP STREAMLINES: a living wind map -- thousands of fine glowing streamlines
 WINDOW GRILLE GLIDE: the shadow of a window grille with rosettes glides over the photo: a lattice of bars with a rosette -- a ring of petals with an open heart -- at every crossing, so that at the crossings points of light remain in the shade; the shadow glides in a direction that turns slowly with the phase of the music, over the photo as the sun moves over the floor. Light warm, shade cool, the edges softening as t…
 
 ![WindowGrilleGlide ruhig (t=8)](img/WindowGrilleGlide_A.jpg) ![WindowGrilleGlide ruhig (t=16)](img/WindowGrilleGlide_B.jpg) ![WindowGrilleGlide audio-heiß (t=21)](img/WindowGrilleGlide_C.jpg)
+
+
+### WiperFields
+
+`Scene2D/WiperFields.frag` · type=normal · mood=gallery,psychedelic · complexity=6
+
+WIPER FIELDS: a plane full of windscreen wipers, set so closely that their fields overlap everywhere. Every arm swings to and fro at its own moment, and with every sweep it wipes a new picture over its field: a piece of the photo's world that at first still goes along with the arm and then comes to rest. Whoever wiped a place last is seen there. When that was is known exactly: an arm at the angle A sin(t) passes a pl…
+
+![WiperFields ruhig (t=8)](img/WiperFields_A.jpg) ![WiperFields ruhig (t=16)](img/WiperFields_B.jpg) ![WiperFields audio-heiß (t=21)](img/WiperFields_C.jpg)
 
 
 ### WireframeRidgeScan
@@ -18623,6 +19541,15 @@ ZERO GRAVITY DROPLET MERGE: coloured droplets float weightless in the dark, wobb
 ![ZeroGravityDropletMerge ruhig (t=8)](img/ZeroGravityDropletMerge_A.jpg) ![ZeroGravityDropletMerge ruhig (t=16)](img/ZeroGravityDropletMerge_B.jpg) ![ZeroGravityDropletMerge audio-heiß (t=21)](img/ZeroGravityDropletMerge_C.jpg)
 
 
+### ZipperSeams
+
+`Scene2D/ZipperSeams.frag` · type=normal · mood=playful,bright · complexity=6
+
+ZIPPER SEAMS: the plane is sewn together with curved zippers. On every seam sliders travel in pairs: the front one opens the teeth, the one behind it closes them again, so that between the two an opening runs along the seam; its banks bend apart, and the world below comes up. Each tooth is a rigid piece of metal that sits on its bank and turns with it; the two sides' teeth stand half a step apart, and where the banks…
+
+![ZipperSeams ruhig (t=8)](img/ZipperSeams_A.jpg) ![ZipperSeams ruhig (t=16)](img/ZipperSeams_B.jpg) ![ZipperSeams audio-heiß (t=21)](img/ZipperSeams_C.jpg)
+
+
 ### ZodiacalLightBandGlow
 
 `Scene2D/ZodiacalLightBandGlow.frag` · type=normal · mood=calm,dreamy,cinematic · complexity=1
@@ -18700,6 +19627,15 @@ ZOOMING GRID OF SELVES: a grid of copies of the photo that themselves contain a 
 ## 3D-Szenen (Scene3D/)
 
 
+### AbacusTown
+
+`Scene3D/AbacusTown.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+ABACUS TOWN: a frame two kilometres wide, twelve wires in it, and on the wires fifty-six houses that move together and apart. Whoever wants quiet pushes away, whoever wants company comes over. At the end of the month the clerk reads off from the street how the wires stand, and that is the rent. It has never been wrong, and nobody knows how it is meant. sceneTime -> the houses sliding, every wire at its own even swing…
+
+![AbacusTown ruhig (t=8)](img/AbacusTown_A.jpg) ![AbacusTown ruhig (t=16)](img/AbacusTown_B.jpg) ![AbacusTown audio-heiß (t=21)](img/AbacusTown_C.jpg)
+
+
 ### AbandonedStarGate
 
 `Scene3D/AbandonedStarGate.frag` · type=scene3d · geom=mesh · mood=dark,calm,space · complexity=8
@@ -18734,6 +19670,15 @@ ACCRETION DISK TOROID VORTEX: a glowing accretion torus seen from ABOVE, the cam
 Lit voxel cubes levitated in an acoustic standing-wave grid, each face a blend of a per-vertex colour and the current slideshow photo with a fixed-direction diffuse/specular highlight. This fragment shader carries no audio uniforms of its own -- reactivity (how the cubes jump, cluster and resonate with the beat) lives entirely in the companion vertex shader; here only the incoming vCol (already audio-modulated per ve…
 
 ![AcousticLevitationMatrix ruhig (t=8)](img/AcousticLevitationMatrix_A.jpg) ![AcousticLevitationMatrix ruhig (t=16)](img/AcousticLevitationMatrix_B.jpg) ![AcousticLevitationMatrix audio-heiß (t=21)](img/AcousticLevitationMatrix_C.jpg)
+
+
+### AirSphere
+
+`Scene3D/AirSphere.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+AIR SPHERE: a ball of air as large as a sun's whole realm, no ground in it anywhere, and living giants that go through it. They are two and a half kilometres long and older than writing. Woods grow on their backs, and in the woods live some who asked politely. Once in twenty seconds the fins go down and up again; the clouds make way. sceneTime -> the herd's way, the beat of its fins, the riders, the camera's way audi…
+
+![AirSphere ruhig (t=8)](img/AirSphere_A.jpg) ![AirSphere ruhig (t=16)](img/AirSphere_B.jpg) ![AirSphere audio-heiß (t=21)](img/AirSphere_C.jpg)
 
 
 ### AlienPlanetOrbit
@@ -18842,6 +19787,33 @@ Shades one strip of a translucent aurora curtain: a bright glowing hem where vSi
 BACTERIOPHAGE ICOSAHEDRAL CAPSID INJECTION: T4 Bacteriophage viral injection nanomachine. Icosahedral protein capsid, contractile tail sheath, baseplate spikes, and high-pressure viral DNA genome injection pulse into a host bacterium with cryo-EM photo texturing. A whole SWARM of phages descending through the host cell's cytoplasm (see the .vert). audioAdvance -> navigates viral tail sheath contraction & DNA transloc…
 
 ![BacteriophageIcosahedralCapsidInjection ruhig (t=8)](img/BacteriophageIcosahedralCapsidInjection_A.jpg) ![BacteriophageIcosahedralCapsidInjection ruhig (t=16)](img/BacteriophageIcosahedralCapsidInjection_B.jpg) ![BacteriophageIcosahedralCapsidInjection audio-heiß (t=21)](img/BacteriophageIcosahedralCapsidInjection_C.jpg)
+
+
+### BalloonTown
+
+`Scene3D/BalloonTown.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+BALLOON TOWN: twenty patched balloons over a planet without a ground, and under them on ropes three storeys of town. Every family brought a balloon, and the town is as large as they can carry. Weddings are welcome, for that means one more. Down below it gets dark and hot, and then nobody knows; things that fall are not talked about. sceneTime -> the town drifting over the clouds, its floors swinging slowly, the shutt…
+
+![BalloonTown ruhig (t=8)](img/BalloonTown_A.jpg) ![BalloonTown ruhig (t=16)](img/BalloonTown_B.jpg) ![BalloonTown audio-heiß (t=21)](img/BalloonTown_C.jpg)
+
+
+### BandedCourier
+
+`Scene3D/BandedCourier.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=8
+
+BANDED COURIER: a needle outruns the light, and the sky is drawn together ahead of her into bands of colour. The stars crowd towards the bow, blue there, white abeam, red and few astern, each one pulled out into a stroke; round the way ahead stand rings, one inside the other, that open and pass over her to the stern. Each ring is one part of the music's spectrum. sceneTime -> the rings' way from bow to stern, the sta…
+
+![BandedCourier ruhig (t=8)](img/BandedCourier_A.jpg) ![BandedCourier ruhig (t=16)](img/BandedCourier_B.jpg) ![BandedCourier audio-heiß (t=21)](img/BandedCourier_C.jpg)
+
+
+### BeadsOfWeather
+
+`Scene3D/BeadsOfWeather.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+BEADS OF WEATHER: a ship like a string of beads, and in every bead another weather. A sea with islands, a wood, a town, a dry country, one single mountain, a stair of fields, a tree, still water with lanterns. Whoever is tired of the rain walks two beads on. The string winds as it goes, like something that swims. sceneTime -> the string's way and the wave that runs along it, the camera's way audioSpectrum -> the bead…
+
+![BeadsOfWeather ruhig (t=8)](img/BeadsOfWeather_A.jpg) ![BeadsOfWeather ruhig (t=16)](img/BeadsOfWeather_B.jpg) ![BeadsOfWeather audio-heiß (t=21)](img/BeadsOfWeather_C.jpg)
 
 
 ### BerthParting
@@ -18961,6 +19933,15 @@ BLACK HOLE SURVEY: a survey ship at her station, and the disc whose far side sta
 ![BlackHoleSurvey ruhig (t=8)](img/BlackHoleSurvey_A.jpg) ![BlackHoleSurvey ruhig (t=16)](img/BlackHoleSurvey_B.jpg) ![BlackHoleSurvey audio-heiß (t=21)](img/BlackHoleSurvey_C.jpg)
 
 
+### BlackTangle
+
+`Scene3D/BlackTangle.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=8
+
+BLACK TANGLE: a ship of threads. They run side by side, wind round each other, part again; nobody has seen a hull. Those who fly it breathe something else and speak in chords. They trade, they keep their word, and nobody who has dealt with them can say what they wanted. Beside it a merchanter keeps her distance, politely. sceneTime -> its way, its slow turning, the threads stirring audioSpectrum -> the lights in the …
+
+![BlackTangle ruhig (t=8)](img/BlackTangle_A.jpg) ![BlackTangle ruhig (t=16)](img/BlackTangle_B.jpg) ![BlackTangle audio-heiß (t=21)](img/BlackTangle_C.jpg)
+
+
 ### BloomSculpt
 
 `Scene3D/BloomSculpt.frag` · type=scene3d · geom=patches · mood=dreamy · complexity=9
@@ -18970,6 +19951,15 @@ _(Vorschau eingeschränkt: Sim-Textur/Mehrpass — Bilder unterschätzen die ech
 Lights a tessellated, lobed sculptural bloom shape with restrained shading built to read its silhouette: a shadow-mapped key light, a cooler fill light, an equirect environment-mirror reflection of the slideshow photo, a rim light, and a hue derived from surface radius (via the photo-arc imgPalette()). audioChromaHue drives imgPalette()'s rotating photo-arc sample point and a small hue-cycle offset over the surface r…
 
 ![BloomSculpt ruhig (t=8)](img/BloomSculpt_A.jpg) ![BloomSculpt ruhig (t=16)](img/BloomSculpt_B.jpg) ![BloomSculpt audio-heiß (t=21)](img/BloomSculpt_C.jpg)
+
+
+### BoneHarbour
+
+`Scene3D/BoneHarbour.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=8
+
+BONE HARBOUR: three kilometres of something that died before there were people, and a harbour between its ribs. It drifted in from nowhere, clean as a comb. They hung decks where its lungs had been and put a watch in each eye. Children learn to count on the ribs; two are broken, and everybody has another story why. sceneTime -> the merchanter passing, the camera's way, the skeleton rolling very slowly audioSpectrum -…
+
+![BoneHarbour ruhig (t=8)](img/BoneHarbour_A.jpg) ![BoneHarbour ruhig (t=16)](img/BoneHarbour_B.jpg) ![BoneHarbour audio-heiß (t=21)](img/BoneHarbour_C.jpg)
 
 
 ### BorromeanRingsOrbit
@@ -18999,6 +19989,24 @@ BOY SURFACE CROSS-CAP IMMERSION: 3D non-orientable immersion of the real project
 ![BoySurfaceCrossCapImmersion ruhig (t=8)](img/BoySurfaceCrossCapImmersion_A.jpg) ![BoySurfaceCrossCapImmersion ruhig (t=16)](img/BoySurfaceCrossCapImmersion_B.jpg) ![BoySurfaceCrossCapImmersion audio-heiß (t=21)](img/BoySurfaceCrossCapImmersion_C.jpg)
 
 
+### BrakingBurn
+
+`Scene3D/BrakingBurn.frag` · type=scene3d · geom=mesh · mood=dark,space,energetic · complexity=7
+
+BRAKING BURN: a convoy comes in stern first, every ship standing on a kilometre of light. A ship that has been falling towards a world for weeks has to turn round and push against her own way for days. Four of them do it together, bows to the stars they came from, their flames ahead of them; the hulls are dark but for what the flames throw back at them. sceneTime -> the convoy's way, the crew rings audioSpectrum -> e…
+
+![BrakingBurn ruhig (t=8)](img/BrakingBurn_A.jpg) ![BrakingBurn ruhig (t=16)](img/BrakingBurn_B.jpg) ![BrakingBurn audio-heiß (t=21)](img/BrakingBurn_C.jpg)
+
+
+### BrakingLoop
+
+`Scene3D/BrakingLoop.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+BRAKING LOOP: a ship that has burnt no fuel for ninety years comes in and lets the wind of the star stop her. She has let out a wire, one kilometre and a half across, and a current runs in it that will not cease. The star's wind has to go round it; where it cannot, it glows. Eight ropes hold the ship to her loop. It takes four years. sceneTime -> the wind along the bubble, the crew's drum, our way audioSpectrum -> th…
+
+![BrakingLoop ruhig (t=8)](img/BrakingLoop_A.jpg) ![BrakingLoop ruhig (t=16)](img/BrakingLoop_B.jpg) ![BrakingLoop audio-heiß (t=21)](img/BrakingLoop_C.jpg)
+
+
 ### BrassHeavens
 
 `Scene3D/BrassHeavens.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=4
@@ -19008,6 +20016,33 @@ BRASS HEAVENS: an orrery as large as a hall; eight geared wheels carry eight pla
 ![BrassHeavens ruhig (t=8)](img/BrassHeavens_A.jpg) ![BrassHeavens ruhig (t=16)](img/BrassHeavens_B.jpg) ![BrassHeavens audio-heiß (t=21)](img/BrassHeavens_C.jpg)
 
 
+### BreathingBags
+
+`Scene3D/BreathingBags.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+BREATHING BAGS: sacks full of an air we could not live in, in nets on a stem, and all of them breathe. They fill and sink one after the other, a breath takes most of a minute, and what one lets go another takes in. Down at the collars there are locks for our kind, metal, square, a little embarrassed. Nobody has been asked in. sceneTime -> the breath that runs up the stem, the camera's way audioSwell -> how deep they …
+
+![BreathingBags ruhig (t=8)](img/BreathingBags_A.jpg) ![BreathingBags ruhig (t=16)](img/BreathingBags_B.jpg) ![BreathingBags audio-heiß (t=21)](img/BreathingBags_C.jpg)
+
+
+### BrimstonePass
+
+`Scene3D/BrimstonePass.frag` · type=scene3d · geom=mesh · mood=dark,space,energetic · complexity=9
+
+BRIMSTONE PASS: two freighters fly low over a moon that its giant keeps kneading, past lakes of lava and under the umbrellas of its volcanoes. The ground is sulphur, yellow and orange and white, black where it is young. What the volcanoes throw up rises for hundreds of kilometres, spreads, and comes down again in a ring; seen against the dark it is a pale blue umbrella with a red foot. sceneTime -> the flight over th…
+
+![BrimstonePass ruhig (t=8)](img/BrimstonePass_A.jpg) ![BrimstonePass ruhig (t=16)](img/BrimstonePass_B.jpg) ![BrimstonePass audio-heiß (t=21)](img/BrimstonePass_C.jpg)
+
+
+### BrokenMoon
+
+`Scene3D/BrokenMoon.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=8
+
+BROKEN MOON: something went through it, ages ago, and it never quite fell together again. Twenty-seven pieces still stand nearly where they stood, a hand's breadth apart as moons go, and what was its heart glows between them. A works has moored in one of the clefts and takes out metal nobody has to dig for. sceneTime -> the pieces turning, the camera's way through the gaps audioSpectrum -> the works' decks (light onl…
+
+![BrokenMoon ruhig (t=8)](img/BrokenMoon_A.jpg) ![BrokenMoon ruhig (t=16)](img/BrokenMoon_B.jpg) ![BrokenMoon audio-heiß (t=21)](img/BrokenMoon_C.jpg)
+
+
 ### BrokenWheel
 
 `Scene3D/BrokenWheel.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=5
@@ -19015,6 +20050,24 @@ BRASS HEAVENS: an orrery as large as a hall; eight geared wheels carry eight pla
 BROKEN WHEEL: a station with a piece torn out of it, and the ships that have nowhere else to go. A fifth of the wheel is gone. Where it ends the decks lie open like a cut cake, and what air is left comes out as frost. Half of the rest is dark but for red lamps; in the other half they have light, and there the ships crowd, thirty of them, old ones, nose to the wheel, waiting for a berth. sceneTime -> the camera's way,…
 
 ![BrokenWheel ruhig (t=8)](img/BrokenWheel_A.jpg) ![BrokenWheel ruhig (t=16)](img/BrokenWheel_B.jpg) ![BrokenWheel audio-heiß (t=21)](img/BrokenWheel_C.jpg)
+
+
+### BubbleBoats
+
+`Scene3D/BubbleBoats.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+BUBBLE BOATS: a dozen boats made of nothing but force go out on a lake of methane, under an orange sky. It is a hundred and eighty degrees below frost; the lake is as still as oil, and through the haze stands a giant with its rings. In every boat sit two of the machine folk. The boats' skins shimmer, each to a part of the music, and lie in the lake a second time. sceneTime -> the boats' way, the machines' turning, th…
+
+![BubbleBoats ruhig (t=8)](img/BubbleBoats_A.jpg) ![BubbleBoats ruhig (t=16)](img/BubbleBoats_B.jpg) ![BubbleBoats audio-heiß (t=21)](img/BubbleBoats_C.jpg)
+
+
+### BucketWheel
+
+`Scene3D/BucketWheel.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+BUCKET WHEEL: a kilometre of wheel, twenty buckets, and a rock that gets smaller from one year to the next. It takes a bite, carries it over the top and lets it fall on the belt, and has done nothing else since it was built. The town hangs on its tower because that is where the noise is least. They say you wake up when it stops. sceneTime -> the wheel turning, the lumps riding down the belt, both at one even pace, th…
+
+![BucketWheel ruhig (t=8)](img/BucketWheel_A.jpg) ![BucketWheel ruhig (t=16)](img/BucketWheel_B.jpg) ![BucketWheel audio-heiß (t=21)](img/BucketWheel_C.jpg)
 
 
 ### CalabiYauSixDimensionalManifoldCrossSection
@@ -19064,6 +20117,15 @@ Two-pass shader for the CathedralGlass.comp rose window: an opaque pass shades t
 ![CathedralGlass ruhig (t=8)](img/CathedralGlass_A.jpg) ![CathedralGlass ruhig (t=16)](img/CathedralGlass_B.jpg) ![CathedralGlass audio-heiß (t=21)](img/CathedralGlass_C.jpg)
 
 
+### ChainCarousel
+
+`Scene3D/ChainCarousel.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+CHAIN CAROUSEL: thirty-six ships and cabins on chains round one mast, flying out as at a fair, and people live in them. Weight costs nothing here: hang your house on a chain and let the whole thing turn. The first owner had a sense of humour and a lot of chain. Whoever is late for supper has to jump, and there is a song about that. sceneTime -> the carousel turning, always at the same pace, a slow wave through the ch…
+
+![ChainCarousel ruhig (t=8)](img/ChainCarousel_A.jpg) ![ChainCarousel ruhig (t=16)](img/ChainCarousel_B.jpg) ![ChainCarousel audio-heiß (t=21)](img/ChainCarousel_C.jpg)
+
+
 ### ChartRoom
 
 `Scene3D/ChartRoom.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,psychedelic,space · complexity=5
@@ -19080,6 +20142,15 @@ CHART ROOM: where the lanes between the stars are charted, all of them in one ba
 Shades a single point-sprite particle in a Cherenkov air-shower cascade as a soft circular glow, blending its per-vertex colour with the slideshow photo, then applying a soft-knee tone-map so hot audio compresses instead of clipping to white. This fragment stage carries no audio uniforms of its own -- vCol (the per-particle colour and alpha, already audio-modulated per vertex, e.g. by cascade energy or beat timing) i…
 
 ![CherenkovCascadeShower ruhig (t=8)](img/CherenkovCascadeShower_A.jpg) ![CherenkovCascadeShower ruhig (t=16)](img/CherenkovCascadeShower_B.jpg) ![CherenkovCascadeShower audio-heiß (t=21)](img/CherenkovCascadeShower_C.jpg)
+
+
+### ChimeYard
+
+`Scene3D/ChimeYard.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+CHIME YARD: twenty-one hulls on lines under an arch of two kilometres, like the pipes of a chime, where there is no wind. They hang there until somebody wants them. Every tug that casts off sets them swinging, one after the other, and it goes on for days. You hear it if you lay your ear to the arch. The yard foreman says he can tell by it who has gone. sceneTime -> the swing that runs along the arch, always at the sa…
+
+![ChimeYard ruhig (t=8)](img/ChimeYard_A.jpg) ![ChimeYard ruhig (t=16)](img/ChimeYard_B.jpg) ![ChimeYard audio-heiß (t=21)](img/ChimeYard_C.jpg)
 
 
 ### ChiralLiquidCrystalCholesteric
@@ -19127,6 +20198,24 @@ The model as polished metal: it shows almost nothing of itself and almost everyt
 ![ChromeForm ruhig (t=8)](img/ChromeForm_A.jpg) ![ChromeForm ruhig (t=16)](img/ChromeForm_B.jpg) ![ChromeForm audio-heiß (t=21)](img/ChromeForm_C.jpg)
 
 
+### CityHullPassing
+
+`Scene3D/CityHullPassing.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+CITY HULL PASSING: a ship that is a city goes by, and it takes minutes. Twelve kilometres of open galleries, terraces with gardens, lakes and towers, some tens of millions of people, and not one gun or engine to be seen: she is drawn along by force. Modules go to and fro along her side like swallows. sceneTime -> our way along her, the modules audioSpectrum -> her terraces, each stretch of the hull one band (light on…
+
+![CityHullPassing ruhig (t=8)](img/CityHullPassing_A.jpg) ![CityHullPassing ruhig (t=16)](img/CityHullPassing_B.jpg) ![CityHullPassing audio-heiß (t=21)](img/CityHullPassing_C.jpg)
+
+
+### ClaimMarker
+
+`Scene3D/ClaimMarker.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+CLAIM MARKER: somebody was here first. A mast with one lamp hangs over a world without a sun, and says whose it is. Nobody has come by for eleven years. Now a small trader draws near with her lamps low, to read the plate; the beam goes round, over the ground, over her hull, and out again. sceneTime -> the beam's turning (even, once in twenty seconds), the trader's way, the ground's audioSpectrum -> the fires in the g…
+
+![ClaimMarker ruhig (t=8)](img/ClaimMarker_A.jpg) ![ClaimMarker ruhig (t=16)](img/ClaimMarker_B.jpg) ![ClaimMarker audio-heiß (t=21)](img/ClaimMarker_C.jpg)
+
+
 ### CliffordTorusVillarceauLinks
 
 `Scene3D/CliffordTorusVillarceauLinks.frag` · type=scene3d · geom=cubes · mood=bright,psychedelic · complexity=10
@@ -19163,6 +20252,15 @@ COLLISION CATHEDRAL: a particle detector stands open at the end of a cavern, lik
 ![CollisionCathedral ruhig (t=8)](img/CollisionCathedral_A.jpg) ![CollisionCathedral ruhig (t=16)](img/CollisionCathedral_B.jpg) ![CollisionCathedral audio-heiß (t=21)](img/CollisionCathedral_C.jpg)
 
 
+### CombNest
+
+`Scene3D/CombNest.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+COMB NEST: seven combs of paper and wax under a rock, the cells open downwards, somebody in every other one. It was not built, it was chewed. The mantle round it is torn on one side; in there it is warm, amber, and never quite silent. Their boats come and go in loops, never on a straight line, and hold no lane anybody could teach. sceneTime -> the nest turning, the boats in their loops, the camera's way audioSpectrum…
+
+![CombNest ruhig (t=8)](img/CombNest_A.jpg) ![CombNest ruhig (t=16)](img/CombNest_B.jpg) ![CombNest audio-heiß (t=21)](img/CombNest_C.jpg)
+
+
 ### CometHarvest
 
 `Scene3D/CometHarvest.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,dark,space · complexity=5
@@ -19170,6 +20268,15 @@ COLLISION CATHEDRAL: a particle detector stands open at the end of a cavern, lik
 COMET HARVEST: rigs on a comet's back, a carrier taking on water, and the ice going up in fans of light. Three kilometres of dirty ice near its sun. Where the light falls it boils off in jets that lean the way the nucleus turns; the tail streams away behind. On the dark side the rigs work under their lamps, and a carrier lies over them. sceneTime -> the nucleus' turning, the jets' drift, the camera's slow way past au…
 
 ![CometHarvest ruhig (t=8)](img/CometHarvest_A.jpg) ![CometHarvest ruhig (t=16)](img/CometHarvest_B.jpg) ![CometHarvest audio-heiß (t=21)](img/CometHarvest_C.jpg)
+
+
+### CometPalace
+
+`Scene3D/CometPalace.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+COMET PALACE: somebody has cut halls into a comet, and a field keeps it from melting away. Stairs of terraces with pillars of ice, towers, a dome; under them hangs what has thawed and frozen again. The sun shines through the thin ice, and what the comet loses in spite of all streams away from it as a tail. sceneTime -> the comet's turning, the stream of the tail, the guests' rounds audioSpectrum -> the lights in the …
+
+![CometPalace ruhig (t=8)](img/CometPalace_A.jpg) ![CometPalace ruhig (t=16)](img/CometPalace_B.jpg) ![CometPalace audio-heiß (t=21)](img/CometPalace_C.jpg)
 
 
 ### CometRide
@@ -19190,6 +20297,15 @@ COMET TREE: a tree that has taken root on a comet. It drinks the ice and has not
 ![CometTree ruhig (t=8)](img/CometTree_A.jpg) ![CometTree ruhig (t=16)](img/CometTree_B.jpg) ![CometTree audio-heiß (t=21)](img/CometTree_C.jpg)
 
 
+### ComingDown
+
+`Scene3D/ComingDown.frag` · type=scene3d · geom=mesh · mood=space · complexity=8
+
+COMING DOWN: a ship goes down through the upper air of a world in a coat of fire. She is not hot herself: the field holds the air off, a hand's breadth before the hull, and it is the air that burns, white where it is pressed hardest, then gold, then violet in the long train behind. Below lie the clouds, and the edge of the world is a thin blue line. sceneTime -> the world below going by, the streaming of the fire aud…
+
+![ComingDown ruhig (t=8)](img/ComingDown_A.jpg) ![ComingDown ruhig (t=16)](img/ComingDown_B.jpg) ![ComingDown audio-heiß (t=21)](img/ComingDown_C.jpg)
+
+
 ### Condensation
 
 `Scene3D/Condensation.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=4
@@ -19197,6 +20313,24 @@ COMET TREE: a tree that has taken root on a comet. It drinks the ice and has not
 Gas resolving into an object. For most of the scene there is only a slowly stirring volume; then a shape starts to be implied by where the fog is thicker, and by the end the thing is simply there. The migration itself is in the geometry stage. Density without blending: the mesh path draws opaque, so a real volume cannot be accumulated by alpha. Instead each puff DISCARDS most of its fragments on an ordered threshold,…
 
 ![Condensation ruhig (t=8)](img/Condensation_A.jpg) ![Condensation ruhig (t=16)](img/Condensation_B.jpg) ![Condensation audio-heiß (t=21)](img/Condensation_C.jpg)
+
+
+### CoralHull
+
+`Scene3D/CoralHull.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+CORAL HULL: a ship nobody built. It was planted, and it grew, always a little faster at the bow. Where a branch is thick enough people have moved on to it: shelves with gardens, houses, lamps along the rims. At the tips sit the lights by which she feels her way, and a slow warmth runs from the stem out into the branches. sceneTime -> our flight, the modules, the warmth that runs through the branches audioSpectrum -> …
+
+![CoralHull ruhig (t=8)](img/CoralHull_A.jpg) ![CoralHull ruhig (t=16)](img/CoralHull_B.jpg) ![CoralHull audio-heiß (t=21)](img/CoralHull_C.jpg)
+
+
+### CoreShaft
+
+`Scene3D/CoreShaft.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+CORE SHAFT: a well through the whole of a city hull, five kilometres of terraces with gardens, one ring over the other. A thread of light runs down its middle and is its sun. The gardens hang over the edges, slim bridges cross from side to side, and between them people go up and down in their modules. sceneTime -> our way up or down, the modules audioSpectrum -> the thread of light: each stretch of it one band, slowe…
+
+![CoreShaft ruhig (t=8)](img/CoreShaft_A.jpg) ![CoreShaft ruhig (t=16)](img/CoreShaft_B.jpg) ![CoreShaft audio-heiß (t=21)](img/CoreShaft_C.jpg)
 
 
 ### CosmicBoidsVortex
@@ -19251,6 +20385,15 @@ Fragment shader for the cosmic-string web ribbons: blends the per-vertex colour 
 COSMIC WEB FILAMENT ANISOTROPY: 60,000-particle large-scale dark matter structure spanning the whole frustum. Intersecting cosmic web filaments connect massive galaxy cluster nodes with soft halo glow, over a far-field void glow that carries the empty corners, gravitational lens distortions, and photo-derived cosmological spectra. audioAdvance -> drives cosmic expansion & large-scale structure flow, and the drift of …
 
 ![CosmicWebFilamentAnisotropy ruhig (t=8)](img/CosmicWebFilamentAnisotropy_A.jpg) ![CosmicWebFilamentAnisotropy ruhig (t=16)](img/CosmicWebFilamentAnisotropy_B.jpg) ![CosmicWebFilamentAnisotropy audio-heiß (t=21)](img/CosmicWebFilamentAnisotropy_C.jpg)
+
+
+### Counterweights
+
+`Scene3D/Counterweights.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+COUNTERWEIGHTS: two wheels on one axis, one turning left, one turning right, so that the whole of it stands still. Between them there is a street of empty space ninety metres high, and for whoever hangs in the middle of it the city overhead goes one way and the city underfoot the other. sceneTime -> the two wheels, the camera audioSpectrum -> the decks, each section a part of the spectrum (light only) audioKick -> th…
+
+![Counterweights ruhig (t=8)](img/Counterweights_A.jpg) ![Counterweights ruhig (t=16)](img/Counterweights_B.jpg) ![Counterweights audio-heiß (t=21)](img/Counterweights_C.jpg)
 
 
 ### CraterTown
@@ -19451,6 +20594,15 @@ DEEP SPACE ARMADA: a merchant convoy under way, dozens of freighters strung out 
 ![DeepSpaceArmada ruhig (t=8)](img/DeepSpaceArmada_A.jpg) ![DeepSpaceArmada ruhig (t=16)](img/DeepSpaceArmada_B.jpg) ![DeepSpaceArmada audio-heiß (t=21)](img/DeepSpaceArmada_C.jpg)
 
 
+### DeepWell
+
+`Scene3D/DeepWell.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=8
+
+DEEP WELL: a shaft from one side of an asteroid to the other, three kilometres, and somebody has dug it. Ledge under ledge, on each a ring of lamps, galleries that go off into the rock, pipes, rails; on the rails cages and buckets of ore, some up, some down, all day. The rock has the marks of the drills on it; the dust hangs in the light. sceneTime -> our way down or up, the lifts audioSpectrum -> the ledges' lamps: …
+
+![DeepWell ruhig (t=8)](img/DeepWell_A.jpg) ![DeepWell ruhig (t=16)](img/DeepWell_B.jpg) ![DeepWell audio-heiß (t=21)](img/DeepWell_C.jpg)
+
+
 ### DendriticSnowCrystal
 
 `Scene3D/DendriticSnowCrystal.frag` · type=scene3d · geom=indirect · mood=dark,calm,dreamy · complexity=9
@@ -19505,6 +20657,15 @@ Lighting for a diatom's circular silica shell (valve): discards outside the disc
 DIELECTRIC RESONATOR METAGRATING: 2D array of resonant high-refractive-index silicon dielectric nanopillars. High-Q electric and magnetic Mie dipole resonances, polarimetric phase retardation, diffraction beam splitting, and photo-derived optical texturing. audioAdvance -> navigates dielectric polarimetric phase wavefront translation audioKick -> flashes high-Q Mie dipole resonance optical transmission bursts audioSw…
 
 ![DielectricResonatorMetagrating ruhig (t=8)](img/DielectricResonatorMetagrating_A.jpg) ![DielectricResonatorMetagrating ruhig (t=16)](img/DielectricResonatorMetagrating_B.jpg) ![DielectricResonatorMetagrating audio-heiß (t=21)](img/DielectricResonatorMetagrating_C.jpg)
+
+
+### DigSite
+
+`Scene3D/DigSite.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+DIG SITE: something smooth, black and very old sticks in a rock, nearly two kilometres long, and round it stand scaffolds. It has no door and no seam. Five rings float round it and nobody has found out on what. There are nine theories and one canteen. Now and then the lines in it light up, from one end to the other, and then nobody says anything for a while. sceneTime -> the rock turning at an even pace, the light th…
+
+![DigSite ruhig (t=8)](img/DigSite_A.jpg) ![DigSite ruhig (t=16)](img/DigSite_B.jpg) ![DigSite audio-heiß (t=21)](img/DigSite_C.jpg)
 
 
 ### Dissolve
@@ -19588,6 +20749,24 @@ Lighting for the whipping comet-ribbon trails: a wide soft glow band across the 
 ![EchoSpiral ruhig (t=8)](img/EchoSpiral_A.jpg) ![EchoSpiral ruhig (t=16)](img/EchoSpiral_B.jpg) ![EchoSpiral audio-heiß (t=21)](img/EchoSpiral_C.jpg)
 
 
+### EclipsedGiant
+
+`Scene3D/EclipsedGiant.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+ECLIPSED GIANT: a ringed giant stands before its own sun, and a station lies in the shadow with all its windows lit. The sun is behind the globe, so everything that is thin glows: the air along the limb, a hair of light all the way round, and the rings, which let the light through. Station and ships are black shapes with lamps until the sun creeps out from behind the limb and touches them. sceneTime -> the sun's way …
+
+![EclipsedGiant ruhig (t=8)](img/EclipsedGiant_A.jpg) ![EclipsedGiant ruhig (t=16)](img/EclipsedGiant_B.jpg) ![EclipsedGiant audio-heiß (t=21)](img/EclipsedGiant_C.jpg)
+
+
+### ElbowRoomStreet
+
+`Scene3D/ElbowRoomStreet.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=9
+
+ELBOW ROOM STREET: a gorge between two walls of decks, sheds and old hulls, and boats up and down in it. It has no ground and no sky, only over there and further on. There are eleven kinds of soup. Whoever comes for the first time holds on to something; whoever was born here has never seen a thing further away than the other side. sceneTime -> the flight along the street, even as a tram's, the traffic both ways audio…
+
+![ElbowRoomStreet ruhig (t=8)](img/ElbowRoomStreet_A.jpg) ![ElbowRoomStreet ruhig (t=16)](img/ElbowRoomStreet_B.jpg) ![ElbowRoomStreet audio-heiß (t=21)](img/ElbowRoomStreet_C.jpg)
+
+
 ### EmberFlotilla
 
 `Scene3D/EmberFlotilla.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=2
@@ -19651,6 +20830,15 @@ Fragment stage for FadeOutDissolution: each particle shows its patch of the phot
 ![FadeOutDissolution ruhig (t=8)](img/FadeOutDissolution_A.jpg) ![FadeOutDissolution ruhig (t=16)](img/FadeOutDissolution_B.jpg) ![FadeOutDissolution audio-heiß (t=21)](img/FadeOutDissolution_C.jpg)
 
 
+### FamilyQuarrel
+
+`Scene3D/FamilyQuarrel.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+FAMILY QUARREL: two merchants on one course, side by side for an hour, and they do not use the com. They talk with lamps, the old way, so that nobody listens: the one says the low notes, the other answers with the high ones. Each word stands for a moment on the other's hull. sceneTime -> the ships' slow drawing past each other, our way, their rings audioSpectrum -> the lamps: the first ship's row holds the lower half…
+
+![FamilyQuarrel ruhig (t=8)](img/FamilyQuarrel_A.jpg) ![FamilyQuarrel ruhig (t=16)](img/FamilyQuarrel_B.jpg) ![FamilyQuarrel audio-heiß (t=21)](img/FamilyQuarrel_C.jpg)
+
+
 ### FarmRing
 
 `Scene3D/FarmRing.frag` · type=scene3d · geom=mesh · mood=bright,calm,space · complexity=9
@@ -19676,6 +20864,24 @@ Cuts a single feather's silhouette out of its quad and shades it as a backlit, b
 Shades a woven bundle of fiber-optic strands: each strand's cross-section (vSide) blends its per-vertex color with a slideshow photo that scrolls lengthwise along the strand (vLength, animated by time), and a bright rim picks out the strand's outer edge. This fragment stage declares no audio uniforms itself; any audio-driven brightness arrives already baked into the per-vertex vCol supplied by the companion vertex sh…
 
 ![FiberopticLightLoom ruhig (t=8)](img/FiberopticLightLoom_A.jpg) ![FiberopticLightLoom ruhig (t=16)](img/FiberopticLightLoom_B.jpg) ![FiberopticLightLoom audio-heiß (t=21)](img/FiberopticLightLoom_C.jpg)
+
+
+### FieldSkins
+
+`Scene3D/FieldSkins.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+FIELD SKINS: a ship of the smooth kind inside the four shells of force she travels in. She has no drive that burns and nothing on her that stands out; what moves her is wrapped round her like the coats of an onion. Each shell has a colour of its own and listens to a quarter of the music: its light runs in slow bands from bow to stern, closer together where that quarter is loud, and the shell itself swells a little wi…
+
+![FieldSkins ruhig (t=8)](img/FieldSkins_A.jpg) ![FieldSkins ruhig (t=16)](img/FieldSkins_B.jpg) ![FieldSkins audio-heiß (t=21)](img/FieldSkins_C.jpg)
+
+
+### FiftyDoors
+
+`Scene3D/FiftyDoors.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+FIFTY DOORS: a round house with more than fifty jetties in all directions; ships hang on them like fish on a line. There is no front door. Every family that had a quarrel with the harbour built its own jetty, and now the pilots call it the burr, and fly in with a finger on the chart and their mouths shut. sceneTime -> the burr rolling over, the boats, the camera's way audioSpectrum -> the lamps along the jetties, fro…
+
+![FiftyDoors ruhig (t=8)](img/FiftyDoors_A.jpg) ![FiftyDoors ruhig (t=16)](img/FiftyDoors_B.jpg) ![FiftyDoors audio-heiß (t=21)](img/FiftyDoors_C.jpg)
 
 
 ### FireflyField
@@ -19705,6 +20911,15 @@ Shades one firework spark as a soft radial glow point (additive blending), a tig
 ![Fireworks ruhig (t=8)](img/Fireworks_A.jpg) ![Fireworks ruhig (t=16)](img/Fireworks_B.jpg) ![Fireworks audio-heiß (t=21)](img/Fireworks_C.jpg)
 
 
+### FirstLight
+
+`Scene3D/FirstLight.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=7
+
+FIRST LIGHT: sunrise over a station. The edge of the world's shadow goes down over it, deck by deck. From orbit the night ends upside down: the highest points of the station catch the sun first, red through the whole depth of the air, and then the light comes down over spokes and docks and turns to gold and to white. Below, on the night side, the towns still burn. sceneTime -> the sun's height, the shadow's edge on t…
+
+![FirstLight ruhig (t=8)](img/FirstLight_A.jpg) ![FirstLight ruhig (t=16)](img/FirstLight_B.jpg) ![FirstLight audio-heiß (t=21)](img/FirstLight_C.jpg)
+
+
 ### FlapCanyon
 
 `Scene3D/FlapCanyon.frag` · type=scene3d · geom=mesh · mood=dark,electronic,cinematic · complexity=6
@@ -19732,6 +20947,15 @@ Fragment stage for FleetJump: hulls from their own material, drives spooling up 
 ![FleetJump ruhig (t=8)](img/FleetJump_A.jpg) ![FleetJump ruhig (t=16)](img/FleetJump_B.jpg) ![FleetJump audio-heiß (t=21)](img/FleetJump_C.jpg)
 
 
+### FlowerShip
+
+`Scene3D/FlowerShip.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+FLOWER SHIP: a ship that opens to a star. She has slept on the way with her leaves shut. Now there is light again, and twelve outer leaves and eight inner ones go back, as slowly as a flower's; on the inside of each lies a garden. Seen from behind, the star shines through them and shows the veins. sceneTime -> her turning, our way, the courier sceneProgress -> the opening audioSpectrum -> the veins: every leaf one ba…
+
+![FlowerShip ruhig (t=8)](img/FlowerShip_A.jpg) ![FlowerShip ruhig (t=16)](img/FlowerShip_B.jpg) ![FlowerShip audio-heiß (t=21)](img/FlowerShip_C.jpg)
+
+
 ### FlowRibbons
 
 `Scene3D/FlowRibbons.frag` · type=scene3d · geom=indirect · mood=dreamy · complexity=10
@@ -19748,6 +20972,15 @@ Shades a twisting flow ribbon as a thin, two-sided, iridescent surface -- lit fr
 FOG HARP: a suspension bridge without an end over a sea of fog, by night; its hangers are the strings of a harp. Towers of riveted steel stand half a kilometre apart, floodlit from their feet; between them the cables hang in their curves with a lamp at every hanger. The long strings beside the towers are the bass, the short ones in the middle of a span the treble: each shines from the roadway up as far as its band is…
 
 ![FogHarp ruhig (t=8)](img/FogHarp_A.jpg) ![FogHarp ruhig (t=16)](img/FogHarp_B.jpg) ![FogHarp audio-heiß (t=21)](img/FogHarp_C.jpg)
+
+
+### FoldedAway
+
+`Scene3D/FoldedAway.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+FOLDED AWAY: those who left. A city that has seen enough of space folds itself up and is gone. First its towers sink into the drawing of the city, until it is a leaf with streets of light on it. Then half is laid over half, along and across, five times, each fold slowly and to the end. What is left at last is no larger than a window, then a point, and the stars stand where it stood. sceneProgress -> the sinking and t…
+
+![FoldedAway ruhig (t=8)](img/FoldedAway_A.jpg) ![FoldedAway ruhig (t=16)](img/FoldedAway_B.jpg) ![FoldedAway audio-heiß (t=21)](img/FoldedAway_C.jpg)
 
 
 ### FoldingRings
@@ -19775,6 +21008,15 @@ GEOM="MESH" STATION FAMILY: armored/military hulls (bastions, citadels, border p
 FULLERENE C60 BUCKYBALL CRYSTAL LATTICE: Buckminsterfullerene C60 crystal lattice (fullerite). Truncated icosahedral carbon cages arranged in a 3D FCC crystal structure. Pentagonal/hexagonal ring vibrations, metallic carbon luster, and fullerene photo texturing. audioAdvance -> rotates fullerite crystal orientation & intramolecular cage tumbling audioKick -> flashes C60 intramolecular vibrational mode resonance burst…
 
 ![FullereneC60BuckyballCrystalLattice ruhig (t=8)](img/FullereneC60BuckyballCrystalLattice_A.jpg) ![FullereneC60BuckyballCrystalLattice ruhig (t=16)](img/FullereneC60BuckyballCrystalLattice_B.jpg) ![FullereneC60BuckyballCrystalLattice audio-heiß (t=21)](img/FullereneC60BuckyballCrystalLattice_C.jpg)
+
+
+### FungusShelves
+
+`Scene3D/FungusShelves.frag` · type=scene3d · geom=mesh · mood=dark,dreamy,space · complexity=8
+
+FUNGUS SHELVES: a dead hull stood on end, and out of it, shelf over shelf, something that likes old iron. There are villages on the caps, for the ground is soft and warm and rises by a hand's breadth a year. The gills below shine by themselves. Nobody planted it. It is thought to be fond of music, but people here think that of everything. sceneTime -> the hull turning at an even pace, the shuttles, the camera's way a…
+
+![FungusShelves ruhig (t=8)](img/FungusShelves_A.jpg) ![FungusShelves ruhig (t=16)](img/FungusShelves_B.jpg) ![FungusShelves audio-heiß (t=21)](img/FungusShelves_C.jpg)
 
 
 ### GalaxyMergerNBody
@@ -19822,6 +21064,42 @@ GEOTHERMAL FUMAROLE MINERAL SPIRES: Deep-sea hydrothermal vent chimneys and volc
 ![GeothermalFumaroleMineralSpires ruhig (t=8)](img/GeothermalFumaroleMineralSpires_A.jpg) ![GeothermalFumaroleMineralSpires ruhig (t=16)](img/GeothermalFumaroleMineralSpires_B.jpg) ![GeothermalFumaroleMineralSpires audio-heiß (t=21)](img/GeothermalFumaroleMineralSpires_C.jpg)
 
 
+### GeyserGate
+
+`Scene3D/GeyserGate.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=9
+
+GEYSER GATE: two ships fly low over an ice moon, between fountains that rise from its cracks straight into space. The moon is small, its air is nothing, and under the ice there is warm water: along the cracks it shoots up for kilometres, freezes on the way, and hangs against the low sun like curtains of glass dust. It falls back as snow, or does not fall back at all and becomes the ring that its giant wears. sceneTim…
+
+![GeyserGate ruhig (t=8)](img/GeyserGate_A.jpg) ![GeyserGate ruhig (t=16)](img/GeyserGate_B.jpg) ![GeyserGate audio-heiß (t=21)](img/GeyserGate_C.jpg)
+
+
+### GiantsFlank
+
+`Scene3D/GiantsFlank.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+GIANT'S FLANK: close by one of the living giants of the air sphere, past its fins, over the woods on its back. From here it is a country. There are paths in the wood and roofs in the glades; the hide below is a cliff with lights that grew there; a fin the size of a harbour goes down, waits, and comes up again. sceneTime -> our way along it, the beat of its fins, the riders audioSpectrum -> the lights along its flank:…
+
+![GiantsFlank ruhig (t=8)](img/GiantsFlank_A.jpg) ![GiantsFlank ruhig (t=16)](img/GiantsFlank_B.jpg) ![GiantsFlank audio-heiß (t=21)](img/GiantsFlank_C.jpg)
+
+
+### GlassDesert
+
+`Scene3D/GlassDesert.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+GLASS DESERT: a plain that was once sand and is glass now, from edge to edge of the world, with a ship over it. Nobody remembers what melted it. It is black and smooth and cracked into plates as large as fields; in the plates lies the whole sky a second time, and in the cracks a light goes that comes from below. A giant with its rings stands over the edge of the world. sceneTime -> the ship's way, ours, the light in …
+
+![GlassDesert ruhig (t=8)](img/GlassDesert_A.jpg) ![GlassDesert ruhig (t=16)](img/GlassDesert_B.jpg) ![GlassDesert audio-heiß (t=21)](img/GlassDesert_C.jpg)
+
+
+### GlassHouses
+
+`Scene3D/GlassHouses.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=8
+
+GLASS HOUSES: seven farms under domes on a moon without air, and round them nothing but craters. Under each dome it is always the hour its plants like best. At night, that lasts two weeks here, one sees them from a hundred kilometres off: seven warm drops of light on the grey ground. sceneTime -> the camera's circle round the town audioSpectrum -> the light under the domes, one part of the spectrum each (light only) …
+
+![GlassHouses ruhig (t=8)](img/GlassHouses_A.jpg) ![GlassHouses ruhig (t=16)](img/GlassHouses_B.jpg) ![GlassHouses audio-heiß (t=21)](img/GlassHouses_C.jpg)
+
+
 ### GlassNaveFlight
 
 `Scene3D/GlassNaveFlight.frag` · type=scene3d · geom=indirect · mood=bright,dreamy,calm · complexity=4
@@ -19858,6 +21136,24 @@ Shades a field of grass with three materials picked by vKind: a photo-tinted sky
 ![GrassField ruhig (t=8)](img/GrassField_A.jpg) ![GrassField ruhig (t=16)](img/GrassField_B.jpg) ![GrassField audio-heiß (t=21)](img/GrassField_C.jpg)
 
 
+### GreatMeeting
+
+`Scene3D/GreatMeeting.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+GREAT MEETING: fifty-four of the great hulls have come together in empty space, and no two are alike. Once in a long while they meet, because there is something to be talked over. They lie on three rounds, one inside the other, and go slowly about the empty middle. One speaks after the other: its lights go up, and the answer runs round the ring from hull to hull. sceneTime -> the three rounds, whose turn it is to spe…
+
+![GreatMeeting ruhig (t=8)](img/GreatMeeting_A.jpg) ![GreatMeeting ruhig (t=16)](img/GreatMeeting_B.jpg) ![GreatMeeting audio-heiß (t=21)](img/GreatMeeting_C.jpg)
+
+
+### GreatPassing
+
+`Scene3D/GreatPassing.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+GREAT PASSING: a city hull twelve kilometres long goes by behind a station where four thousand people live, and somebody waves. It takes several minutes. First the stars go out on one side; then come the lights, terrace over terrace, gardens, a lake with boats on it; then it is dark again, and on the station they talk about it for a year. sceneTime -> the city gliding by at an even pace, the station turning, the came…
+
+![GreatPassing ruhig (t=8)](img/GreatPassing_A.jpg) ![GreatPassing ruhig (t=16)](img/GreatPassing_B.jpg) ![GreatPassing audio-heiß (t=21)](img/GreatPassing_C.jpg)
+
+
 ### GyroRings
 
 `Scene3D/GyroRings.frag` · type=scene3d · geom=cubes · mood=dark,calm · complexity=8
@@ -19874,6 +21170,15 @@ Shades a gyroscopic ring segment as a dark face with luminous, machined edges: d
 Shades a curtain of hair strands with Kajiya-Kay anisotropic shading: two materials picked by vKind, a soft photo-tinted backdrop behind the curtain, and individual strands lit by a ring-integral diffuse term plus a primary root-shifted highlight and a secondary, pigment-tinted, glinting highlight shifted the other way. audioAmbient tints the backdrop and lifts the strand diffuse floor, audioHigh brightens the primar…
 
 ![HairCurtain ruhig (t=8)](img/HairCurtain_A.jpg) ![HairCurtain ruhig (t=16)](img/HairCurtain_B.jpg) ![HairCurtain audio-heiß (t=21)](img/HairCurtain_C.jpg)
+
+
+### HangarOfShips
+
+`Scene3D/HangarOfShips.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+HANGAR OF SHIPS: seven kilometres of hangar in the belly of a city hull, the ships in ranks on either side. They touch nothing; the field holds them in their places. Along the walls run five storeys of quays, under the ceiling the strips of light, and at the far end stands the open sky. One ship goes out, one comes home. sceneTime -> our way, the two that are under way audioSpectrum -> the ships' bands of light and t…
+
+![HangarOfShips ruhig (t=8)](img/HangarOfShips_A.jpg) ![HangarOfShips ruhig (t=16)](img/HangarOfShips_B.jpg) ![HangarOfShips audio-heiß (t=21)](img/HangarOfShips_C.jpg)
 
 
 ### HarmonicStrings
@@ -19912,6 +21217,15 @@ Shades one point of the helix tower as a soft radial glow sprite (additive blend
 ![HelixTower ruhig (t=8)](img/HelixTower_A.jpg) ![HelixTower ruhig (t=16)](img/HelixTower_B.jpg) ![HelixTower audio-heiß (t=21)](img/HelixTower_C.jpg)
 
 
+### HoldingPattern
+
+`Scene3D/HoldingPattern.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+HOLDING PATTERN: more than a hundred freighters wait for a berth, one long row wound round the station. There was a strike, or a quarantine, or simply a holiday: whatever it was, every ship that comes in is told to take a number and to follow the one ahead. The row goes round the station five times, riding lights on, everybody at the same slow pace. sceneTime -> the ships' way round, the station's turning audioSpectr…
+
+![HoldingPattern ruhig (t=8)](img/HoldingPattern_A.jpg) ![HoldingPattern ruhig (t=16)](img/HoldingPattern_B.jpg) ![HoldingPattern audio-heiß (t=21)](img/HoldingPattern_C.jpg)
+
+
 ### Hologram
 
 `Scene3D/Hologram.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=5
@@ -19937,6 +21251,51 @@ Shades a holographic diffraction-grating surface: a sine-wave interference grati
 Shades a hexagonal holographic memory-crystal wafer: a hard hex-boundary cutout, a rim glow at its edge, the current slideshow photo as its stored imagery with scanning optical data-track lines, an iridescent per-tier photo-arc tint (imgPalette), and a cyan laser pulse that reads across it. audioKick boosts the laser read pulse (vReadLaser) by up to 4x, and audioSwell brightens the blend of stored photo and iridescen…
 
 ![HolographicMemoryCore ruhig (t=8)](img/HolographicMemoryCore_A.jpg) ![HolographicMemoryCore ruhig (t=16)](img/HolographicMemoryCore_B.jpg) ![HolographicMemoryCore audio-heiß (t=21)](img/HolographicMemoryCore_C.jpg)
+
+
+### HoopEclipse
+
+`Scene3D/HoopEclipse.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+HOOP ECLIPSE: seen from outside, a ring land's sun goes down behind the wall that holds its air. The near side of the ring lies across the picture like a dark bank, its bare floor with a few lights turned to us. The sun sinks towards its edge; the air along the wall catches fire, first a point, then a line from one side of the picture to the other, and when the sun is gone the line goes on glowing. Far behind lies th…
+
+![HoopEclipse ruhig (t=8)](img/HoopEclipse_A.jpg) ![HoopEclipse ruhig (t=16)](img/HoopEclipse_B.jpg) ![HoopEclipse audio-heiß (t=21)](img/HoopEclipse_C.jpg)
+
+
+### HoopFromOutside
+
+`Scene3D/HoopFromOutside.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+HOOP FROM OUTSIDE: a land bent into a ring round its own small sun, turning, with days and nights upon it. A band some thousand kilometres round, seas, mountains and cloud on its inside, walls along its edges that hold the air. Five shades run round between the sun and the land and make the nights; where it is night, the towns are lit. The near side turns its bare floor to us. Before it a ship of the people who built…
+
+![HoopFromOutside ruhig (t=8)](img/HoopFromOutside_A.jpg) ![HoopFromOutside ruhig (t=16)](img/HoopFromOutside_B.jpg) ![HoopFromOutside audio-heiß (t=21)](img/HoopFromOutside_C.jpg)
+
+
+### HoopJoining
+
+`Scene3D/HoopJoining.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+HOOP JOINING: the last plate of a ring land is set, and the ring is whole. Many years they have built from both sides. Now eight tugs push the last piece into its place from below, ten metres a minute, then one; when it sits, light runs along both seams from rim to rim. The land on the old plates is green already, on the young ones bare; behind the gap one sees stars, for the last time. sceneProgress -> the plate's w…
+
+![HoopJoining ruhig (t=8)](img/HoopJoining_A.jpg) ![HoopJoining ruhig (t=16)](img/HoopJoining_B.jpg) ![HoopJoining audio-heiß (t=21)](img/HoopJoining_C.jpg)
+
+
+### HoopRimFalls
+
+`Scene3D/HoopRimFalls.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+HOOP RIM FALLS: where the wall of a ring land has a gap, a sea runs over the edge and falls into space. Nothing holds the water back out here, so it flies out in a bow, tears into threads, and freezes to a glittering haze; in the haze stands a bow of colours. Behind the wall the sea lies still, climbs, and turns to land far off; the wall climbs with it. A ship has come to look, and is small before it. sceneTime -> th…
+
+![HoopRimFalls ruhig (t=8)](img/HoopRimFalls_A.jpg) ![HoopRimFalls ruhig (t=16)](img/HoopRimFalls_B.jpg) ![HoopRimFalls audio-heiß (t=21)](img/HoopRimFalls_C.jpg)
+
+
+### HoopSky
+
+`Scene3D/HoopSky.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+HOOP SKY: on the water of a ring land. There is no horizon: the sea climbs, turns to land and cloud, and goes up as an arch that closes behind the sun. Where one stands it is evening or morning, and the shades that make the nights are seen running round the sun; when the sun is covered the whole arch stands there in the stars, half in daylight, half with the lamps of its towns. One of the great ships goes along the s…
+
+![HoopSky ruhig (t=8)](img/HoopSky_A.jpg) ![HoopSky ruhig (t=16)](img/HoopSky_B.jpg) ![HoopSky audio-heiß (t=21)](img/HoopSky_C.jpg)
 
 
 ### HopfFibrationToruses
@@ -19975,6 +21334,33 @@ HULL FLIGHT: low over the back of a star freighter, from the drives to the bow o
 ![HullFlight ruhig (t=8)](img/HullFlight_A.jpg) ![HullFlight ruhig (t=16)](img/HullFlight_B.jpg) ![HullFlight audio-heiß (t=21)](img/HullFlight_C.jpg)
 
 
+### HullWalkers
+
+`Scene3D/HullWalkers.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+HULL WALKERS: twenty-four people work on the skin of a ship in dock, each in the light of one's own lamp. A patch of her hull is open; one looks past the ribs and the lagged pipes into lit rooms. Some walk along the rails, some repaint her name, some hang on their lines over the patch, where the arm holds the next plate. sceneTime -> the walkers' way, our own audioSpectrum -> the lamps on their helmets, each its own …
+
+![HullWalkers ruhig (t=8)](img/HullWalkers_A.jpg) ![HullWalkers ruhig (t=16)](img/HullWalkers_B.jpg) ![HullWalkers audio-heiß (t=21)](img/HullWalkers_C.jpg)
+
+
+### HundredHulls
+
+`Scene3D/HundredHulls.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+HUNDRED HULLS: ships that came once and never left, lashed into a knot; streets run along their backs. The first two had collided and it was cheaper to stay. Nobody has counted lately. There are families who live in a hold and have never seen the hull their neighbours live in, though it is the wall behind the stove. sceneTime -> the knot turning over, the newcomer closing in, the camera's way audioSpectrum -> the win…
+
+![HundredHulls ruhig (t=8)](img/HundredHulls_A.jpg) ![HundredHulls ruhig (t=16)](img/HundredHulls_B.jpg) ![HundredHulls audio-heiß (t=21)](img/HundredHulls_C.jpg)
+
+
+### HundredMasts
+
+`Scene3D/HundredMasts.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+HUNDRED MASTS: a sailing ship as long as a street of houses, with gardens on her deck, on the sea of a ring land. Nobody needs her; she was built because sailing is beautiful. Behind her the sea climbs, turns to land and goes up as an arch over the masts. The light comes through her sails, and in the evening the lamps along her rail are lit. sceneTime -> her course, her rolling, the waves audioSpectrum -> the houses'…
+
+![HundredMasts ruhig (t=8)](img/HundredMasts_A.jpg) ![HundredMasts ruhig (t=16)](img/HundredMasts_B.jpg) ![HundredMasts audio-heiß (t=21)](img/HundredMasts_C.jpg)
+
+
 ### HyperbolicHelicoidCatenaMinimalSheet
 
 `Scene3D/HyperbolicHelicoidCatenaMinimalSheet.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=5
@@ -20009,6 +21395,15 @@ Shades a lattice of tesseract/hypercube pillar monoliths: a dark photo-textured 
 HYPERLANE JUNCTION: where the star lanes cross -- a lit crossroads in the dark and the traffic of a dozen worlds. Four lanes bend past an old relay station, each marked by a line of buoys and a pale thread of light. Freighters come out of jump at one end, drawn long for a moment, follow their lane round the station and go into jump at the other. sceneTime -> the ships on their lanes, the pulses that run along the thr…
 
 ![HyperlaneJunction ruhig (t=8)](img/HyperlaneJunction_A.jpg) ![HyperlaneJunction ruhig (t=16)](img/HyperlaneJunction_B.jpg) ![HyperlaneJunction audio-heiß (t=21)](img/HyperlaneJunction_C.jpg)
+
+
+### IceRoad
+
+`Scene3D/IceRoad.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+ICE ROAD: sixteen sledges as long as streets on their way over a frozen sea, one behind the other, their lamps ahead. There are no wheels where it is this cold and no rails where the ground moves. So everything goes on runners, in file, always in the track of the one before, for nine days. sceneTime -> the sledges' run, the camera beside them audioSpectrum -> the headlamps, each sledge one part of the spectrum (light…
+
+![IceRoad ruhig (t=8)](img/IceRoad_A.jpg) ![IceRoad ruhig (t=16)](img/IceRoad_B.jpg) ![IceRoad audio-heiß (t=21)](img/IceRoad_C.jpg)
 
 
 ### IndustrialStation
@@ -20110,6 +21505,15 @@ KELP SANCTUM: under water in a forest of giant kelp; three shoals of silver fish
 ![KelpSanctum ruhig (t=8)](img/KelpSanctum_A.jpg) ![KelpSanctum ruhig (t=16)](img/KelpSanctum_B.jpg) ![KelpSanctum audio-heiß (t=21)](img/KelpSanctum_C.jpg)
 
 
+### KelpTown
+
+`Scene3D/KelpTown.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+KELP TOWN: sixteen stalks two kilometres high on one rock, houses in their bladders, and all of it sways, without a sea. There is dust here, thin and bright, and it drifts past like a tide. The stalks feel it; so do the people in the bladders, who are never seasick and cannot stand still when they visit elsewhere. sceneTime -> the swell that climbs the stalks, the shuttles, the camera's way audioSwell -> how far they…
+
+![KelpTown ruhig (t=8)](img/KelpTown_A.jpg) ![KelpTown ruhig (t=16)](img/KelpTown_B.jpg) ![KelpTown audio-heiß (t=21)](img/KelpTown_C.jpg)
+
+
 ### KelvinWakeShipWavePattern
 
 `Scene3D/KelvinWakeShipWavePattern.frag` · type=scene3d · geom=grid · mood=calm,bright,dreamy · complexity=5
@@ -20137,6 +21541,15 @@ Shades one facet of the Miura-ori origami sheet folded by KineticTesseractOrigam
 ![KineticTesseractOrigami ruhig (t=8)](img/KineticTesseractOrigami_A.jpg) ![KineticTesseractOrigami ruhig (t=16)](img/KineticTesseractOrigami_B.jpg) ![KineticTesseractOrigami audio-heiß (t=21)](img/KineticTesseractOrigami_C.jpg)
 
 
+### LaneMarkers
+
+`Scene3D/LaneMarkers.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=7
+
+LANE MARKERS: a lane through the dust, a tall lamp every three kilometres, and one freighter that follows them. Off the lane there are rocks nobody has ever counted. On it there is only this: a light ahead, a light abeam, a light astern, and each one hums a different note. sceneTime -> the flight along the lane audioSpectrum -> the markers' lamps, each one part of the spectrum (light only) audioSwell -> the dust's ow…
+
+![LaneMarkers ruhig (t=8)](img/LaneMarkers_A.jpg) ![LaneMarkers ruhig (t=16)](img/LaneMarkers_B.jpg) ![LaneMarkers audio-heiß (t=21)](img/LaneMarkers_C.jpg)
+
+
 ### LanternFestival
 
 `Scene3D/LanternFestival.frag` · type=scene3d · geom=mesh · mood=bright,calm,dreamy,space · complexity=10
@@ -20144,6 +21557,24 @@ Shades one facet of the Miura-ori origami sheet folded by KineticTesseractOrigam
 LANTERN FESTIVAL: once a year a station lets its lanterns go, one for everybody who is out there. Paper on frames of wood: globes and drums, stars, fishes, lotus flowers, little boats, little ships, the station itself in paper. They rise past the camera out of the dark over the world's night side, turning and swinging, more and more of them until they are points. Behind them the station, every window lit. sceneTime -…
 
 ![LanternFestival ruhig (t=8)](img/LanternFestival_A.jpg) ![LanternFestival ruhig (t=16)](img/LanternFestival_B.jpg) ![LanternFestival audio-heiß (t=21)](img/LanternFestival_C.jpg)
+
+
+### LanternFolk
+
+`Scene3D/LanternFolk.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=8
+
+LANTERN FOLK: a people that travels in paper, seven hundred hulls with a lamp in each, rising out of the night of a giant. Their ships weigh next to nothing: a paper skin on hoops, a boat of wood under it, a light inside. Once in a long life all of them go up together. Each lamp burns to a part of the music, so chords go through the crowd like wind. sceneTime -> their rising, leaning and turning, the camera's slow wa…
+
+![LanternFolk ruhig (t=8)](img/LanternFolk_A.jpg) ![LanternFolk ruhig (t=16)](img/LanternFolk_B.jpg) ![LanternFolk audio-heiß (t=21)](img/LanternFolk_C.jpg)
+
+
+### LanternOfLand
+
+`Scene3D/LanternOfLand.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+LANTERN OF LAND: eight long lands round a small sun of their own, and between them its light falls out into the dark. Morning goes from one to the next, for between them it is night, and it is only a short way across. From outside one sees a ship like a lantern. Moths would come, somebody said when she was launched, and that is what we have been called since. sceneTime -> the lands turning round their sun at an even …
+
+![LanternOfLand ruhig (t=8)](img/LanternOfLand_A.jpg) ![LanternOfLand ruhig (t=16)](img/LanternOfLand_B.jpg) ![LanternOfLand audio-heiß (t=21)](img/LanternOfLand_C.jpg)
 
 
 ### LanternWheels
@@ -20182,6 +21613,24 @@ Shades the crystalline laser-spire array extruded by LaserSpireArray.geom: lit h
 ![LaserSpireArray ruhig (t=8)](img/LaserSpireArray_A.jpg) ![LaserSpireArray ruhig (t=16)](img/LaserSpireArray_B.jpg) ![LaserSpireArray audio-heiß (t=21)](img/LaserSpireArray_C.jpg)
 
 
+### LastPort
+
+`Scene3D/LastPort.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=8
+
+LAST PORT: a cage a kilometre long, and in it a ship in five pieces, the cuts still hot. They take her apart in the order in which she was put together, backwards. The names are unscrewed first and hung up in the canteen. Outside the next one waits, her lamps on: they let the crews burn them down. sceneTime -> the camera's way, the old ship drifting in audioSpectrum -> the lamps of the cage from end to end (light onl…
+
+![LastPort ruhig (t=8)](img/LastPort_A.jpg) ![LastPort ruhig (t=16)](img/LastPort_B.jpg) ![LastPort audio-heiß (t=21)](img/LastPort_C.jpg)
+
+
+### LibraryMoon
+
+`Scene3D/LibraryMoon.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+LIBRARY MOON: a small moon, cut open like a cake, and inside it, from the south pole to the north, shelves. Twenty-three storeys, each forty metres high; what stands on the boards is not paper any more, but it stands there spine by spine. Bridges lead from wall to wall, a lit stair stands in the middle, boats bring readers. Where somebody reads, the spines shine. sceneTime -> the moon's turning, the boats, our way au…
+
+![LibraryMoon ruhig (t=8)](img/LibraryMoon_A.jpg) ![LibraryMoon ruhig (t=16)](img/LibraryMoon_B.jpg) ![LibraryMoon audio-heiß (t=21)](img/LibraryMoon_C.jpg)
+
+
 ### LidarSweepPointCloud
 
 `Scene3D/LidarSweepPointCloud.frag` · type=scene3d · geom=indirect · mood=dark,calm,psychedelic · complexity=8
@@ -20216,6 +21665,24 @@ LONG SHADOW: a hull four kilometres long goes by overhead and takes the stars wi
 LONG TOW: four harbour tugs draw a laden freighter out of the lanes. She weighs what a mountain weighs and her own drive stays cold so near the station. The tugs lie far ahead of her on long lines, one at each corner; light runs along the lines so that nobody flies into them. Behind them comes the ship, bow first, her ring turning, forty-eight drums of cargo round her spine, her vanes still folded. sceneTime -> the t…
 
 ![LongTow ruhig (t=8)](img/LongTow_A.jpg) ![LongTow ruhig (t=16)](img/LongTow_B.jpg) ![LongTow audio-heiß (t=21)](img/LongTow_C.jpg)
+
+
+### LongTrain
+
+`Scene3D/LongTrain.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+LONG TRAIN: nine kilometres of wagons, no two of one kind, and not one that was built to be a wagon. An engine every eight, for every quarter bought its own. Ore, water, a village, half a hull, a greenhouse, scrap. It does not stop, that would take a month. Whoever wants to get on runs alongside for a while and jumps. sceneTime -> the train on its way at an even pace, the camera's slower one audioSpectrum -> the lamp…
+
+![LongTrain ruhig (t=8)](img/LongTrain_A.jpg) ![LongTrain ruhig (t=16)](img/LongTrain_B.jpg) ![LongTrain audio-heiß (t=21)](img/LongTrain_C.jpg)
+
+
+### LooseHull
+
+`Scene3D/LooseHull.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+LOOSE HULL: a ship nine kilometres long that is not made fast anywhere. Twenty-seven blocks, each with its park, its town, its lake or its wood, are held by force and nothing else. On a quiet stretch of the way they are let out a little, for the light and the view: they drift apart, lean, and close up again, and the modules go on running through the lanes between them as if nothing were the matter. sceneTime -> the b…
+
+![LooseHull ruhig (t=8)](img/LooseHull_A.jpg) ![LooseHull ruhig (t=16)](img/LooseHull_B.jpg) ![LooseHull audio-heiß (t=21)](img/LooseHull_C.jpg)
 
 
 ### LorenzAttractorTurbulence
@@ -20380,6 +21847,15 @@ MESH HELIOSTAT FIELD: a real receiver tower (model=) in a field of real heliosta
 ![MeshHeliostatField ruhig (t=8)](img/MeshHeliostatField_A.jpg) ![MeshHeliostatField ruhig (t=16)](img/MeshHeliostatField_B.jpg) ![MeshHeliostatField audio-heiß (t=21)](img/MeshHeliostatField_C.jpg)
 
 
+### MeshingWheels
+
+`Scene3D/MeshingWheels.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+MESHING WHEELS: four stations that are one gear: every tooth is a hall, and where two wheels meet its doors meet too. Whoever wants to move from the big wheel to a small one waits for his tooth, takes his hat and walks over; it takes eleven seconds, and then the doors have gone by. It has worked for ninety years. Nobody dares to oil it. sceneTime -> the wheels, each at the pace its teeth give it, the camera's way aud…
+
+![MeshingWheels ruhig (t=8)](img/MeshingWheels_A.jpg) ![MeshingWheels ruhig (t=16)](img/MeshingWheels_B.jpg) ![MeshingWheels audio-heiß (t=21)](img/MeshingWheels_C.jpg)
+
+
 ### MeshKaleidoscope
 
 `Scene3D/MeshKaleidoscope.frag` · type=scene3d · geom=mesh · mood=psychedelic,dark,dreamy · complexity=8
@@ -20535,6 +22011,24 @@ Additive point-sprite shader for the meteor shower / static star dome, rendering
 ![MeteorStorm ruhig (t=8)](img/MeteorStorm_A.jpg) ![MeteorStorm ruhig (t=16)](img/MeteorStorm_B.jpg) ![MeteorStorm audio-heiß (t=21)](img/MeteorStorm_C.jpg)
 
 
+### MethaneSide
+
+`Scene3D/MethaneSide.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=9
+
+METHANE SIDE: the other half of a station, behind the wall, where the air is not air and nobody has built a floor. Those who live here drift, each a folded leaf with ribbons behind it. Their nests hang on cords and shine through; the fog is thick and has a colour. Traders come as far as the pane. sceneTime -> their drifting and breathing, the wave along the ribbons, our way audioSpectrum -> the nests' light: along th…
+
+![MethaneSide ruhig (t=8)](img/MethaneSide_A.jpg) ![MethaneSide ruhig (t=16)](img/MethaneSide_B.jpg) ![MethaneSide audio-heiß (t=21)](img/MethaneSide_C.jpg)
+
+
+### MinderDance
+
+`Scene3D/MinderDance.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=8
+
+MINDER DANCE: seventy-two of the machine folk hold a dance over a lake at night, under the arch of a ring land. They are no longer than an arm, each made after its own taste, and each wears its mood as an aura. Four rounds go one over the other, every one against the next, never faster and never slower; what the music changes is how far the auras reach. The lake shows them a second time. sceneTime -> the four rounds,…
+
+![MinderDance ruhig (t=8)](img/MinderDance_A.jpg) ![MinderDance ruhig (t=16)](img/MinderDance_B.jpg) ![MinderDance audio-heiß (t=21)](img/MinderDance_C.jpg)
+
+
 ### MinerCabin
 
 `Scene3D/MinerCabin.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=4
@@ -20542,6 +22036,15 @@ Additive point-sprite shader for the meteor shower / static star dome, rendering
 MINER'S CABIN: three metres by four, for eight months, and outside the black stones. Somebody has a claim out here. Two seats and a bag in one of them, a bunk, nets full of things, a string of small lamps, a plant in a tin. Before the window the floodlights feel over stones as black as the sky; one of them carries a marker, and belongs to somebody else. sceneTime -> the stones' drifting by, the floodlights' way scene…
 
 ![MinerCabin ruhig (t=8)](img/MinerCabin_A.jpg) ![MinerCabin ruhig (t=16)](img/MinerCabin_B.jpg) ![MinerCabin audio-heiß (t=21)](img/MinerCabin_C.jpg)
+
+
+### MirrorFleet
+
+`Scene3D/MirrorFleet.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+MIRROR FLEET: seven ships polished until one no longer sees them, only what stands round them. They go in open order through a bright cloud, and each carries on its side the cloud, the sun and its six neighbours, drawn out long and bent; as they pass one another the pictures run over the hulls from bow to stern. sceneTime -> our way past them, their slow shifting in the formation, the cloud audioSpectrum -> the bands…
+
+![MirrorFleet ruhig (t=8)](img/MirrorFleet_A.jpg) ![MirrorFleet ruhig (t=16)](img/MirrorFleet_B.jpg) ![MirrorFleet audio-heiß (t=21)](img/MirrorFleet_C.jpg)
 
 
 ### MirrorShardKaleidoscope
@@ -20569,6 +22072,15 @@ Shades one triangular mirror shard from MirrorShatterExplosion.geom: a lit glint
 A real object rung by the music: four spectral bands drive four spatial standing waves across its surface (the displacement itself is in the vertex stage). This stage paints where the surface is moving -- crests hot, nodes dark -- so the vibration pattern is visible even when the displacement is too small to see as motion. The nodal lines are what carry it. On a struck plate the still lines between moving regions are…
 
 ![ModalVibration ruhig (t=8)](img/ModalVibration_A.jpg) ![ModalVibration ruhig (t=16)](img/ModalVibration_B.jpg) ![ModalVibration audio-heiß (t=21)](img/ModalVibration_C.jpg)
+
+
+### ModuleSwarm
+
+`Scene3D/ModuleSwarm.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+MODULE SWARM: seven hundred modules on their way home in the evening, like starlings before a town. They need not fly together, but they like to. The flock runs in one long closed stream that turns over itself, now thin as a thread, now thick as a cloud; behind it lies the great hull they belong to, with her terraces lit. sceneTime -> the stream's course, the hull's way audioSpectrum -> how thick the flock is, each p…
+
+![ModuleSwarm ruhig (t=8)](img/ModuleSwarm_A.jpg) ![ModuleSwarm ruhig (t=16)](img/ModuleSwarm_B.jpg) ![ModuleSwarm audio-heiß (t=21)](img/ModuleSwarm_C.jpg)
 
 
 ### MoireHyperInterference
@@ -20605,6 +22117,15 @@ Shades one tile of a mosaic wall built from photo tiles that flip between front 
 MOTHBALLED STATION: a small trader finds a station shut down for decades, and wakes it. Nothing is lit but one beacon. The ship comes in with its searchlight on the rim, puts in at the dock -- and there the first windows light; from that berth the light runs round the wheel both ways, section by section, until the whole station is awake and begins to turn again. sceneProgress -> the whole story: approach, docking, th…
 
 ![MothballedStation ruhig (t=8)](img/MothballedStation_A.jpg) ![MothballedStation ruhig (t=16)](img/MothballedStation_B.jpg) ![MothballedStation audio-heiß (t=21)](img/MothballedStation_C.jpg)
+
+
+### MudSpires
+
+`Scene3D/MudSpires.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+MUD SPIRES: a rock with towers of mud on all sides, up to eight hundred metres high, built by something small. They have no plan and no master, and nobody has ever seen one of them hesitate. We live on ledges they left over and bring them wet clay; they let us. In the evenings there is light in ten thousand holes, and it is warm to the hand. sceneTime -> the rock turning at an even pace, the builders in their loops, …
+
+![MudSpires ruhig (t=8)](img/MudSpires_A.jpg) ![MudSpires ruhig (t=16)](img/MudSpires_B.jpg) ![MudSpires audio-heiß (t=21)](img/MudSpires_C.jpg)
 
 
 ### MyceliumNeuralPulse
@@ -20652,6 +22173,15 @@ NEBULA TRAWLERS: boats that fish for light in a cloud between the stars. Each dr
 ![NebulaTrawlers ruhig (t=8)](img/NebulaTrawlers_A.jpg) ![NebulaTrawlers ruhig (t=16)](img/NebulaTrawlers_B.jpg) ![NebulaTrawlers audio-heiß (t=21)](img/NebulaTrawlers_C.jpg)
 
 
+### NestingHulls
+
+`Scene3D/NestingHulls.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+NESTING HULLS: out of a ship twelve kilometres long glides another, and out of that one a third, and in it lies a fourth. It is said that the smallest is the oldest and that each built the next round itself when it grew cold. Once in a hundred years they all go out and look at each other. It takes a day until the last lamp has left the last berth. sceneTime -> each hull gliding out of the one before at an even pace, …
+
+![NestingHulls ruhig (t=8)](img/NestingHulls_A.jpg) ![NestingHulls ruhig (t=16)](img/NestingHulls_B.jpg) ![NestingHulls audio-heiß (t=21)](img/NestingHulls_C.jpg)
+
+
 ### NeuralAxonSynapseCloud
 
 `Scene3D/NeuralAxonSynapseCloud.frag` · type=scene3d · geom=points · mood=aggressive,dark · complexity=10
@@ -20677,6 +22207,24 @@ Fragment stage for NeuralConnectomeGlow: deep tissue dark with the photo faint, 
 Renders one particle of the 60,000-node neural-connectome point cloud as a tight-cored, short-tailed glow sprite. Reads no audio uniforms directly: per-particle position, the electrical action-potential flashes and colour are all computed in the paired NeuroSynapseNetwork.vert (which itself reacts to audioKick, audioBass, audioHigh, audioSwell and the spectrum bins) and arrive here as vCol and vLife. vLife brightens …
 
 ![NeuroSynapseNetwork ruhig (t=8)](img/NeuroSynapseNetwork_A.jpg) ![NeuroSynapseNetwork ruhig (t=16)](img/NeuroSynapseNetwork_B.jpg) ![NeuroSynapseNetwork audio-heiß (t=21)](img/NeuroSynapseNetwork_C.jpg)
+
+
+### NightWatch
+
+`Scene3D/NightWatch.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+NIGHT WATCH: a station has no night, so it makes one. Deck by deck the lights go out round the wheel, and on again. The dark goes round slowly, against the wheel's turning, and behind it follows the morning: first the kitchens, then the docks, then all of it. Whoever keeps watch sees it from outside: one third of the ring asleep. sceneTime -> the wheel's turning, the night's way round it audioSpectrum -> the lit deck…
+
+![NightWatch ruhig (t=8)](img/NightWatch_A.jpg) ![NightWatch ruhig (t=16)](img/NightWatch_B.jpg) ![NightWatch audio-heiß (t=21)](img/NightWatch_C.jpg)
+
+
+### NineFalls
+
+`Scene3D/NineFalls.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+NINE FALLS: a ship like a stair, nine lakes one above the other, and the water goes down from the uppermost to the last. It takes nine days, if one lets oneself drift. At every fall there is an inn, and in every inn they say that the next one is the most beautiful. How the water gets back up is written on a small board in the lowest hall, and nobody reads it. sceneTime -> the ship turning at an even pace, the water f…
+
+![NineFalls ruhig (t=8)](img/NineFalls_A.jpg) ![NineFalls ruhig (t=16)](img/NineFalls_B.jpg) ![NineFalls audio-heiß (t=21)](img/NineFalls_C.jpg)
 
 
 ### NonEuclideanDodecahedronLoom
@@ -20710,7 +22258,7 @@ NONLINEAR LASER PLASMA WAKEFIELD ACCELERATOR: Laser plasma wakefield acceleratio
 
 `Scene3D/ObservationLounge.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=4
 
-OBSERVATION LOUNGE: a room with one wall of glass in a turning station, and the whole sky going round. Sofas, trees in tubs, lamps on long cords; people sit, stand at the rail, talk. The room rides in a wheel, so what lies outside turns: the stars, a world with its limb of air, the ship lying off the hub, once round in somewhat over a minute. sceneTime -> the sky's turning, the camera's stroll sceneProgress -> the st…
+OBSERVATION LOUNGE: a room with one wall of glass in a station that glides round a world. Sofas, trees in tubs, lamps on long cords; people sit, stand at the rail, talk. Outside nothing turns: the stars stand, a world with its limb of air passes slowly, a ship goes by bow first. (Until 27.12.2026 the room rode in a wheel and the whole sky went round in 74 s: "clearly too fast" (user).) sceneTime -> the world and the …
 
 ![ObservationLounge ruhig (t=8)](img/ObservationLounge_A.jpg) ![ObservationLounge ruhig (t=16)](img/ObservationLounge_B.jpg) ![ObservationLounge audio-heiß (t=21)](img/ObservationLounge_C.jpg)
 
@@ -20731,6 +22279,33 @@ OCEAN ABYSSAL BRINE POOL: a deep-sea brine basin seen from above, the camera slo
 Shades a night ocean: deep blue water, a moon-glitter lane running to the horizon, and foam sparkle on the crests. audioDrop flashes the whole surface brighter, audioCentroid warms or cools the overall tint, and audioChromaHue turns the deep-water base colour through a hue rotation. Colour is further pulled toward the house imgPalette (a rotating sample arc over the current slideshow photo, tex0/tex1 crossfaded by in…
 
 ![OceanNight ruhig (t=8)](img/OceanNight_A.jpg) ![OceanNight ruhig (t=16)](img/OceanNight_B.jpg) ![OceanNight audio-heiß (t=21)](img/OceanNight_C.jpg)
+
+
+### OneSidedLand
+
+`Scene3D/OneSidedLand.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+ONE-SIDED LAND: a band of parks closed to a loop with three half turns in it; it has one side, and that is everywhere. Whoever goes for a walk along the wall comes back after three weeks to where they set out, and has been on both sides of the lawn without once climbing over. The ship has no bow. It goes where most of it looks. sceneTime -> the band turning about itself, the camera's way audioSpectrum -> the towns al…
+
+![OneSidedLand ruhig (t=8)](img/OneSidedLand_A.jpg) ![OneSidedLand ruhig (t=16)](img/OneSidedLand_B.jpg) ![OneSidedLand audio-heiß (t=21)](img/OneSidedLand_C.jpg)
+
+
+### OpenDrum
+
+`Scene3D/OpenDrum.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+OPEN DRUM: two kilometres of old cylinder, half its shell gone, and inside the streets go on as if nothing had happened. They had a sky once, painted. Now they have the real one, coming round every two minutes, and nobody wants the other back. Children are told to stay away from the edge. The tube of light along the axis is new. sceneTime -> the drum turning at an even pace, the shuttles, the camera's way audioSwell …
+
+![OpenDrum ruhig (t=8)](img/OpenDrum_A.jpg) ![OpenDrum ruhig (t=16)](img/OpenDrum_B.jpg) ![OpenDrum audio-heiß (t=21)](img/OpenDrum_C.jpg)
+
+
+### OpenHouse
+
+`Scene3D/OpenHouse.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+OPEN HOUSE: a door in the side of a great ship, six hundred metres across, and somebody is expected. Twelve leaves, bent like petals, draw back into the hull; first there is a line of light between them, then a star, then a round of light. Inside lies a hall with quays and warm lamps; outside a planet, and two rows of lamps that show the way in. sceneProgress -> the door's opening sceneTime -> our way, the light that…
+
+![OpenHouse ruhig (t=8)](img/OpenHouse_A.jpg) ![OpenHouse ruhig (t=16)](img/OpenHouse_B.jpg) ![OpenHouse audio-heiß (t=21)](img/OpenHouse_C.jpg)
 
 
 ### OpticalLatticeAtoms
@@ -20816,6 +22391,24 @@ OVERGROWN HALL: a dock nobody has used for two hundred years, and what has moved
 ![OvergrownHall ruhig (t=8)](img/OvergrownHall_A.jpg) ![OvergrownHall ruhig (t=16)](img/OvergrownHall_B.jpg) ![OvergrownHall audio-heiß (t=21)](img/OvergrownHall_C.jpg)
 
 
+### OvergrownWheel
+
+`Scene3D/OvergrownWheel.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+OVERGROWN WHEEL: something got out of the greenhouse of an old station, and has had sixty years. It came through one weld and went both ways round the rim. It holds the spokes together now, better than the welds ever did, and pays its rent in air. In the third year it flowered for the first time, and they stopped cutting it back. sceneTime -> the wheel turning at an even pace, the leaves stirring, the shuttles, the c…
+
+![OvergrownWheel ruhig (t=8)](img/OvergrownWheel_A.jpg) ![OvergrownWheel ruhig (t=16)](img/OvergrownWheel_B.jpg) ![OvergrownWheel audio-heiß (t=21)](img/OvergrownWheel_C.jpg)
+
+
+### ParkOnHerBack
+
+`Scene3D/ParkOnHerBack.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+PARK ON HER BACK: low over the land that a great ship carries on her back, woods, lakes and towers, and space above it. There is no roof; a skin of force holds the air, and one sees it only where one looks along it. Beyond it stand the stars and a planet, and when evening comes on board the terraces light up while the sky is still blue at its foot. sceneTime -> our flight, the modules, the evening audioSpectrum -> th…
+
+![ParkOnHerBack ruhig (t=8)](img/ParkOnHerBack_A.jpg) ![ParkOnHerBack ruhig (t=16)](img/ParkOnHerBack_B.jpg) ![ParkOnHerBack audio-heiß (t=21)](img/ParkOnHerBack_C.jpg)
+
+
 ### ParticleGalaxy
 
 `Scene3D/ParticleGalaxy.frag` · type=scene3d · geom=points · mood=calm,space · complexity=3
@@ -20841,6 +22434,15 @@ Renders one particle of the mirror-kaleidoscope tunnel-flight point cloud as a t
 PATCH HALL: a modular synthesiser as large as a cathedral. Racks of eight modules, 24 m wide, stand as the walls of a hall that lean together overhead, or lie as the floor of a valley over which one flies, the knobs like towers. Cables as thick as an arm hang from jack to jack, across the hall too, and light runs through them. The photo is on the faceplates, over all racks, and on the screens. audioBarPhase -> the li…
 
 ![PatchHall ruhig (t=8)](img/PatchHall_A.jpg) ![PatchHall ruhig (t=16)](img/PatchHall_B.jpg) ![PatchHall audio-heiß (t=21)](img/PatchHall_C.jpg)
+
+
+### PatchworkRaft
+
+`Scene3D/PatchworkRaft.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+PATCHWORK RAFT: nearly three kilometres of old plates that hang together somehow, a town on both sides of them. Nothing in it is straight, and nothing is fixed: a long slow swell runs through the whole sheet, and the chimneys lean over, one after the other, and come back. The upper town looks at the stars. The lower one looks at the storm. sceneTime -> the swell, the camera's way, the boats audioSwell -> how high the…
+
+![PatchworkRaft ruhig (t=8)](img/PatchworkRaft_A.jpg) ![PatchworkRaft ruhig (t=16)](img/PatchworkRaft_B.jpg) ![PatchworkRaft audio-heiß (t=21)](img/PatchworkRaft_C.jpg)
 
 
 ### PhotoCarousel
@@ -20935,6 +22537,15 @@ Shades the shadow-mapped pillar hall: a warm sun-and-sky lit tiled floor and flu
 ![PillarHall ruhig (t=8)](img/PillarHall_A.jpg) ![PillarHall ruhig (t=16)](img/PillarHall_B.jpg) ![PillarHall audio-heiß (t=21)](img/PillarHall_C.jpg)
 
 
+### PilotFish
+
+`Scene3D/PilotFish.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+PILOT FISH: three small pilot boats before the bow of a hull three kilometres long, their floodlights on her plates. She cannot see where she ends. So they go ahead of her through the dust, slowly, and look at every seam of her on the way in, and what they light is all there is of her. sceneTime -> the boats' slow rounds, the dust going by audioSpectrum -> the floodlights, each boat a part of its own (light only) aud…
+
+![PilotFish ruhig (t=8)](img/PilotFish_A.jpg) ![PilotFish ruhig (t=16)](img/PilotFish_B.jpg) ![PilotFish audio-heiß (t=21)](img/PilotFish_C.jpg)
+
+
 ### PinnedMelody
 
 `Scene3D/PinnedMelody.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=5
@@ -20942,6 +22553,15 @@ Shades the shadow-mapped pillar hall: a warm sun-and-sky lit tiled floor and flu
 PINNED MELODY: the inside of a music box, large as a hall; the barrel turns, its pins lift the comb's steel teeth. The pins are a tune: broken chords, a bass, a melody. A tooth is bent up by the pin that comes along, slips off it and trembles; in that moment it lights up. A lamp hangs over brass, blued screws and walnut, a tall window stands behind them; in the dark hang other lamps, out of focus. audioSpectrum -> th…
 
 ![PinnedMelody ruhig (t=8)](img/PinnedMelody_A.jpg) ![PinnedMelody ruhig (t=16)](img/PinnedMelody_B.jpg) ![PinnedMelody audio-heiß (t=21)](img/PinnedMelody_C.jpg)
+
+
+### PipeHouse
+
+`Scene3D/PipeHouse.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+PIPE HOUSE: some seventy pipes side by side, each of them a house, a fire in every mouth. They were a ship's tanks once. When the wind of the sun blows hard the whole bundle hums, very low, and the children down in the rings of decks hum along without knowing it. sceneTime -> the bundle turning, the boats, the camera's way audioSpectrum -> each pipe has a tone of its own: how high the light stands in its slits, how b…
+
+![PipeHouse ruhig (t=8)](img/PipeHouse_A.jpg) ![PipeHouse ruhig (t=16)](img/PipeHouse_B.jpg) ![PipeHouse audio-heiß (t=21)](img/PipeHouse_C.jpg)
 
 
 ### Planet4D
@@ -20989,6 +22609,15 @@ PLASMA VORTEX GRID: a glowing funnel grid swirled by a TRAVELING SPIRAL WAVE (ri
 ![PlasmaVortexGrid ruhig (t=8)](img/PlasmaVortexGrid_A.jpg) ![PlasmaVortexGrid ruhig (t=16)](img/PlasmaVortexGrid_B.jpg) ![PlasmaVortexGrid audio-heiß (t=21)](img/PlasmaVortexGrid_C.jpg)
 
 
+### PocketMoon
+
+`Scene3D/PocketMoon.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+POCKET MOON: a ship sixteen kilometres long, and in the opening amidships a moon that is all sea. Its sun was going out, and there were singers in that water. So a ship was built round it. It keeps its tides, three hoops of light hold it, and on the beaches of the park along the opening people sit in the evening and listen. sceneTime -> the moon turning, its clouds, the camera gliding along the ship audioSwell -> the…
+
+![PocketMoon ruhig (t=8)](img/PocketMoon_A.jpg) ![PocketMoon ruhig (t=16)](img/PocketMoon_B.jpg) ![PocketMoon audio-heiß (t=21)](img/PocketMoon_C.jpg)
+
+
 ### PolaritonCondensateVortexLattice
 
 `Scene3D/PolaritonCondensateVortexLattice.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=5
@@ -21032,6 +22661,15 @@ Renders the exploding shell of glass-prism shards built by PrismExplode.comp, re
 Fragment stage for ProteinFoldingChain: the cytoplasm behind (the photo soft and warm), residues as round shaded beads -- side chains coloured by chroma class (index mod 12), the hydrophobic ones glowing from within with the bass as the core forms -- bonds as pale tubes, the kick a flash on the newest contacts, the treble a sparkle of water. Audio Reactivity: audioChroma[12] -> bead colour by class; audioBass -> hydr…
 
 ![ProteinFoldingChain ruhig (t=8)](img/ProteinFoldingChain_A.jpg) ![ProteinFoldingChain ruhig (t=16)](img/ProteinFoldingChain_B.jpg) ![ProteinFoldingChain audio-heiß (t=21)](img/ProteinFoldingChain_C.jpg)
+
+
+### PulsarLight
+
+`Scene3D/PulsarLight.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+PULSAR LIGHT: a dead star turns, and its two beams go round over a station like those of a lighthouse. What is left of the star is no wider than a city. Its beams show only where they meet the dust that its death has left behind, and every half minute one of them comes over the station: the hull goes from black to white and back, as slowly as a tide. Round the star lie the rings that its wind has blown. sceneTime -> …
+
+![PulsarLight ruhig (t=8)](img/PulsarLight_A.jpg) ![PulsarLight ruhig (t=16)](img/PulsarLight_B.jpg) ![PulsarLight audio-heiß (t=21)](img/PulsarLight_C.jpg)
 
 
 ### QuantumHallEdgeChiralRibbon
@@ -21097,6 +22735,15 @@ QUASICRYSTAL PENROSE RHOMB 3D: 3D icosahedral Penrose quasicrystal (Ammann-Krame
 ![QuasicrystalPenroseRhomb3D ruhig (t=8)](img/QuasicrystalPenroseRhomb3D_A.jpg) ![QuasicrystalPenroseRhomb3D ruhig (t=16)](img/QuasicrystalPenroseRhomb3D_B.jpg) ![QuasicrystalPenroseRhomb3D audio-heiß (t=21)](img/QuasicrystalPenroseRhomb3D_C.jpg)
 
 
+### QuietHarbour
+
+`Scene3D/QuietHarbour.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+QUIET HARBOUR: great hulls asleep round a sun that never quite caught fire. Some of them have been here for four hundred years. The people aboard are long gone or asleep themselves; the ships think slowly, and when one of them has a thought, her terraces glow for a while. Behind them stands the dark sun, no hotter than an oven, with slow bands and storms like embers under ash. sceneTime -> the hulls' way, the camera'…
+
+![QuietHarbour ruhig (t=8)](img/QuietHarbour_A.jpg) ![QuietHarbour ruhig (t=16)](img/QuietHarbour_B.jpg) ![QuietHarbour audio-heiß (t=21)](img/QuietHarbour_C.jpg)
+
+
 ### RadiolarianMicrotubuleExoskeleton
 
 `Scene3D/RadiolarianMicrotubuleExoskeleton.frag` · type=scene3d · geom=indirect · mood=dark,calm,dreamy · complexity=6
@@ -21113,6 +22760,33 @@ RADIOLARIAN MICROTUBULE EXOSKELETON: Intricate geometric silica micro-exoskeleto
 RADIOLARIAN SILICA LATTICE: concentric glass micro-skeleton shells rotating against each other, seen from a safe distance (no camera collisions); silica cards tinted by the photo palette, star sparkles on the kick. audioKick -> shell burst audioSwell -> lattice breathing latticeP -> shell spacing
 
 ![RadiolarianSilicaLattice ruhig (t=8)](img/RadiolarianSilicaLattice_A.jpg) ![RadiolarianSilicaLattice ruhig (t=16)](img/RadiolarianSilicaLattice_B.jpg) ![RadiolarianSilicaLattice audio-heiß (t=21)](img/RadiolarianSilicaLattice_C.jpg)
+
+
+### RadioNet
+
+`Scene3D/RadioNet.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+RADIO NET: an ear four kilometres wide. Twenty-four ribs, nets between them, and in the middle a cabin that listens. It was built where it is quiet, far from every lane, and it turns so slowly that nobody aboard has ever felt it. What it hears one can see: each rib's lamps burn to a part of the music, so the bowl is a spectrum laid in a circle. sceneTime -> the dish turning on its axis, the camera's way audioSpectrum…
+
+![RadioNet ruhig (t=8)](img/RadioNet_A.jpg) ![RadioNet ruhig (t=16)](img/RadioNet_B.jpg) ![RadioNet audio-heiß (t=21)](img/RadioNet_C.jpg)
+
+
+### RaftUp
+
+`Scene3D/RaftUp.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+RAFT UP: merchant families have met at a dead star and moored their ships bow to bow round lit halls. There is no station here and nobody to ask, and that is why they came: eighteen ships in three rafts, tubes from hatch to hatch, the halls bright all through the watch. The star beside them never caught fire; it glows like an ember. sceneTime -> the rafts' slow turning, the camera audioSpectrum -> the ships, each a b…
+
+![RaftUp ruhig (t=8)](img/RaftUp_A.jpg) ![RaftUp ruhig (t=16)](img/RaftUp_B.jpg) ![RaftUp audio-heiß (t=21)](img/RaftUp_C.jpg)
+
+
+### RagSails
+
+`Scene3D/RagSails.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+RAG SAILS: seven storeys of sails sewn from whatever there was, and they pull, slowly, for the light has a weight. Curtains, tents, a wedding dress, the sunshade of a dead telescope. A patch costs a day's food and is put on with a long pole. She has never arrived early anywhere, but she has never bought fuel either. sceneTime -> her way past the world, her slow roll, the swell in the sails, the camera's way audioSwel…
+
+![RagSails ruhig (t=8)](img/RagSails_A.jpg) ![RagSails ruhig (t=16)](img/RagSails_B.jpg) ![RagSails audio-heiß (t=21)](img/RagSails_C.jpg)
 
 
 ### RainOnWater
@@ -21160,6 +22834,15 @@ Shades the 20 twisting ribbons of the real-3D ribbon tunnel as a soft-edged addi
 ![RibbonTunnel ruhig (t=8)](img/RibbonTunnel_A.jpg) ![RibbonTunnel ruhig (t=16)](img/RibbonTunnel_B.jpg) ![RibbonTunnel audio-heiß (t=21)](img/RibbonTunnel_C.jpg)
 
 
+### RimPassing
+
+`Scene3D/RimPassing.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+RIM PASSING: we hang still beside a great station, and its rim goes by, a kilometre of docks after the other. Nothing shows how large such a wheel is as well as to stay where one is while it turns: berth after berth comes up over the curve of the belt, with the ships that lie nose-in, the cranes between them, the lit terraces on the flank, a tram in its tube. One turn takes five minutes. sceneTime -> the wheel's turn…
+
+![RimPassing ruhig (t=8)](img/RimPassing_A.jpg) ![RimPassing ruhig (t=16)](img/RimPassing_B.jpg) ![RimPassing audio-heiß (t=21)](img/RimPassing_C.jpg)
+
+
 ### RingCorridor
 
 `Scene3D/RingCorridor.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
@@ -21167,6 +22850,24 @@ Shades the 20 twisting ribbons of the real-3D ribbon tunnel as a soft-edged addi
 RING CORRIDOR: a walk round the freighter's crew ring, on a floor that climbs before and behind. The passage is as wide as two people and as long as the ring, so nobody has ever seen more than forty metres of it. Cabin doors with their numbers, lockers, somebody's crate, somebody's plants; every sixteen metres a port, and in it the stars go round. Late on the lamps turn to amber, one after the other: the jump has bee…
 
 ![RingCorridor ruhig (t=8)](img/RingCorridor_A.jpg) ![RingCorridor ruhig (t=16)](img/RingCorridor_B.jpg) ![RingCorridor audio-heiß (t=21)](img/RingCorridor_C.jpg)
+
+
+### RingHarvest
+
+`Scene3D/RingHarvest.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=9
+
+RING HARVEST: a harvester ploughs through a giant's rings, her maw full of ice. Water is what stations drink and what ships burn, and nowhere is it as easy to have as here. She goes against the stream of the lumps, floodlights on; the ribs of her maw gather them in, two arms pick at what is too large, and the melt goes into the round tanks behind. sceneTime -> the ice coming in, the arms audioSpectrum -> the lamps al…
+
+![RingHarvest ruhig (t=8)](img/RingHarvest_A.jpg) ![RingHarvest ruhig (t=16)](img/RingHarvest_B.jpg) ![RingHarvest audio-heiß (t=21)](img/RingHarvest_C.jpg)
+
+
+### RingOfGates
+
+`Scene3D/RingOfGates.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=8
+
+RING OF GATES: a dozen gates in a row, and behind each of them another sky. Through a gate one sees the place it leads to, with the next gate standing in it, and through that one the next. The ship goes through, and we after her: the new sky comes up in the ring, grows, and is all round us. sceneTime -> our even flight from gate to gate audioSpectrum -> the rims: the spectrum lies round each gate, from the lows below…
+
+![RingOfGates ruhig (t=8)](img/RingOfGates_A.jpg) ![RingOfGates ruhig (t=16)](img/RingOfGates_B.jpg) ![RingOfGates audio-heiß (t=21)](img/RingOfGates_C.jpg)
 
 
 ### RingPlaneCrossing
@@ -21232,6 +22933,15 @@ RYDBERG ATOM QUANTUM SIMULATOR ARRAY: 59,319 neutral alkali atoms trapped in a 3
 ![RydbergAtomQuantumSimulatorArray ruhig (t=8)](img/RydbergAtomQuantumSimulatorArray_A.jpg) ![RydbergAtomQuantumSimulatorArray ruhig (t=16)](img/RydbergAtomQuantumSimulatorArray_B.jpg) ![RydbergAtomQuantumSimulatorArray audio-heiß (t=21)](img/RydbergAtomQuantumSimulatorArray_C.jpg)
 
 
+### SaltCrust
+
+`Scene3D/SaltCrust.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+SALT CRUST: an old crossing of three ways, a leak nobody ever found, and cubes of salt grown over it, as large as houses. Some of them are houses. One cuts a door, scrapes out a room, hangs up a lamp; the walls glow, rose and pale green, and must not get wet. The leak is still there. They know by now where it is and do not tell. sceneTime -> the crossing turning over at an even pace, the shuttles, the camera's way au…
+
+![SaltCrust ruhig (t=8)](img/SaltCrust_A.jpg) ![SaltCrust ruhig (t=16)](img/SaltCrust_B.jpg) ![SaltCrust audio-heiß (t=21)](img/SaltCrust_C.jpg)
+
+
 ### SandDuneBarchanMigration
 
 `Scene3D/SandDuneBarchanMigration.frag` · type=scene3d · geom=grid · mood=calm,dreamy,bright · complexity=5
@@ -21241,6 +22951,24 @@ SAND DUNE BARCHAN MIGRATION: golden barchan dunes seen from above in late light 
 ![SandDuneBarchanMigration ruhig (t=8)](img/SandDuneBarchanMigration_A.jpg) ![SandDuneBarchanMigration ruhig (t=16)](img/SandDuneBarchanMigration_B.jpg) ![SandDuneBarchanMigration audio-heiß (t=21)](img/SandDuneBarchanMigration_C.jpg)
 
 
+### ScrewTown
+
+`Scene3D/ScrewTown.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+SCREW TOWN: one street that winds round a mast twelve times, and everybody's address is a number. It turns, and we sink along it, so that the street seems to run up out of the depth without end: shops, lamps, washing, signs of a script that is nobody's any more. Those who live high up say that the noise rises. Those below say it falls. sceneTime -> the town turning at an even pace, the camera sinking, the shuttles au…
+
+![ScrewTown ruhig (t=8)](img/ScrewTown_A.jpg) ![ScrewTown ruhig (t=16)](img/ScrewTown_B.jpg) ![ScrewTown audio-heiß (t=21)](img/ScrewTown_C.jpg)
+
+
+### SeaBetween
+
+`Scene3D/SeaBetween.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+SEA BETWEEN: two hulls thirteen kilometres long, side by side, and between them a sea with nothing at its ends to hold it. They wanted a harbour, and a harbour needs a sea. The water stops where the ships stop, clean as a cut, and one can stand there in a bubble and look at the fish and past the fish at the stars. The fish look back. sceneTime -> the ships under sail, the waves, the camera's way audioSwell -> how hig…
+
+![SeaBetween ruhig (t=8)](img/SeaBetween_A.jpg) ![SeaBetween ruhig (t=16)](img/SeaBetween_B.jpg) ![SeaBetween audio-heiß (t=21)](img/SeaBetween_C.jpg)
+
+
 ### SealedSection
 
 `Scene3D/SealedSection.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=6
@@ -21248,6 +22976,15 @@ SAND DUNE BARCHAN MIGRATION: golden barchan dunes seen from above in late light 
 SEALED SECTION: they have shut the doors, and everybody who was on the dock is still on it. Crews, families from the berths, people who only wanted to buy something. They sit round the heaters on what they had with them; blankets hang over ropes; there is a queue at the water, and one wall is covered with notes to those one has lost. Over the great door the sign has said the same for days. sceneTime -> the camera's w…
 
 ![SealedSection ruhig (t=8)](img/SealedSection_A.jpg) ![SealedSection ruhig (t=16)](img/SealedSection_B.jpg) ![SealedSection audio-heiß (t=21)](img/SealedSection_C.jpg)
+
+
+### SeedShips
+
+`Scene3D/SeedShips.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+SEED SHIPS: a world at its end sends out its seeds, each with a crown of down that catches the light of its sun. There is no people aboard and no machine: what lived there has learned to do this by itself. In every seed sleeps a wood. Most will find nothing; there are very many of them. sceneTime -> the seeds' way, their turning audioSpectrum -> the down: each seed one part of the spectrum, its own faint light (light…
+
+![SeedShips ruhig (t=8)](img/SeedShips_A.jpg) ![SeedShips ruhig (t=16)](img/SeedShips_B.jpg) ![SeedShips audio-heiß (t=21)](img/SeedShips_C.jpg)
 
 
 ### SensorStation
@@ -21277,6 +23014,24 @@ GEOM="MESH" FAMILY: a museum piece (marble bust, gargoyle, bronze dancer, terrac
 ![ShatterSculpture ruhig (t=8)](img/ShatterSculpture_A.jpg) ![ShatterSculpture ruhig (t=16)](img/ShatterSculpture_B.jpg) ![ShatterSculpture audio-heiß (t=21)](img/ShatterSculpture_C.jpg)
 
 
+### ShellTowers
+
+`Scene3D/ShellTowers.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=9
+
+SHELL TOWERS: one storey of a world made of shells, a land under a sky that is the floor of the next one. Towers a kilometre and a half high carry it, wide at the foot and wide again where they meet the sky, with gardens and small towns on their branches. Suns roll along on tracks under the ceiling, and every tower has its day as they go by. sceneTime -> our flight, the suns' rolling, the city hull between the towers…
+
+![ShellTowers ruhig (t=8)](img/ShellTowers_A.jpg) ![ShellTowers ruhig (t=16)](img/ShellTowers_B.jpg) ![ShellTowers audio-heiß (t=21)](img/ShellTowers_C.jpg)
+
+
+### ShiftChange
+
+`Scene3D/ShiftChange.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+SHIFT CHANGE: the hour when half a station goes home and the other half comes to work, in a hundred and seventy shuttles. The lanes leave the hub like the ribs of a fan, up and down, outbound on the one side and inbound on the other, and bend away to the yards, the farms, the ships that lie off. Nobody ever touches anybody. sceneTime -> the shuttles along their lanes, the wheel turning, the camera audioSpectrum -> th…
+
+![ShiftChange ruhig (t=8)](img/ShiftChange_A.jpg) ![ShiftChange ruhig (t=16)](img/ShiftChange_B.jpg) ![ShiftChange audio-heiß (t=21)](img/ShiftChange_C.jpg)
+
+
 ### ShipBridge
 
 `Scene3D/ShipBridge.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=5
@@ -21304,6 +23059,15 @@ GEOM="MESH" FAMILY: a capital ship makes one slow, majestic pass across the fram
 ![ShipFlyby ruhig (t=8)](img/ShipFlyby_A.jpg) ![ShipFlyby ruhig (t=16)](img/ShipFlyby_B.jpg) ![ShipFlyby audio-heiß (t=21)](img/ShipFlyby_C.jpg)
 
 
+### ShipOfGlass
+
+`Scene3D/ShipOfGlass.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+SHIP OF GLASS: three kilometres of panes and ribs with a wood inside, and the sun behind her. She carries gardens from one people to the next. Where the sun stands behind her, the light comes through leaves and panes and she glows green and gold from within; the modules that look after her go up and down along her sides. sceneTime -> our way past her, the modules audioSpectrum -> the lamps in the gardens, each length…
+
+![ShipOfGlass ruhig (t=8)](img/ShipOfGlass_A.jpg) ![ShipOfGlass ruhig (t=16)](img/ShipOfGlass_B.jpg) ![ShipOfGlass audio-heiß (t=21)](img/ShipOfGlass_C.jpg)
+
+
 ### ShipShadowPlay
 
 `Scene3D/ShipShadowPlay.frag` · type=scene3d · geom=mesh · mood=dark,calm,dreamy · complexity=5
@@ -21311,6 +23075,15 @@ GEOM="MESH" FAMILY: a capital ship makes one slow, majestic pass across the fram
 Fragment stage for ShipShadowPlay: the wall (sky shell's back face) is lit by the two coloured lamps; the ship itself is a dim silhouette; the two projected copies are flat shadows in the complementary colour of the lamp that casts them (where a red lamp's shadow falls, only the blue lamp lights the wall), overlapping to dark. Audio Reactivity: audioKick brightens lamp A, audioSnare lamp B (light); audioSwell warms b…
 
 ![ShipShadowPlay ruhig (t=8)](img/ShipShadowPlay_A.jpg) ![ShipShadowPlay ruhig (t=16)](img/ShipShadowPlay_B.jpg) ![ShipShadowPlay audio-heiß (t=21)](img/ShipShadowPlay_C.jpg)
+
+
+### ShuttleRain
+
+`Scene3D/ShuttleRain.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=7
+
+SHUTTLE RAIN: the evening shift goes home. From the wheel to the world and back run fourteen shuttles. Where they come into the air they draw light behind them, going down gold, coming up blue, and each track stands for a minute before it fades. sceneTime -> the shuttles, the wheel, the world's turning audioSpectrum -> the tracks, each its own band: a loud one is long and bright audioSwell -> the glow where they meet…
+
+![ShuttleRain ruhig (t=8)](img/ShuttleRain_A.jpg) ![ShuttleRain ruhig (t=16)](img/ShuttleRain_B.jpg) ![ShuttleRain audio-heiß (t=21)](img/ShuttleRain_C.jpg)
 
 
 ### SilkPhoto
@@ -21349,6 +23122,15 @@ Shades the firework spark trails built by Skyburst.comp as pure emissive light (
 ![Skyburst ruhig (t=8)](img/Skyburst_A.jpg) ![Skyburst ruhig (t=16)](img/Skyburst_B.jpg) ![Skyburst audio-heiß (t=21)](img/Skyburst_C.jpg)
 
 
+### SlagFall
+
+`Scene3D/SlagFall.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=8
+
+SLAG FALL: a smelter over the night side of a moon tips its slag, and it falls for minutes. White where it leaves the lip, yellow, red, at last only a glow; on the plain it has made a lake with a skin that breaks and closes again. By its light one sees the works from below, and the plain as far as the next ridge. sceneTime -> the falling, the turning of the works, the hauler audioSpectrum -> the stream: the spectrum …
+
+![SlagFall ruhig (t=8)](img/SlagFall_A.jpg) ![SlagFall ruhig (t=16)](img/SlagFall_B.jpg) ![SlagFall audio-heiß (t=21)](img/SlagFall_C.jpg)
+
+
 ### SleeperHold
 
 `Scene3D/SleeperHold.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=10
@@ -21356,6 +23138,15 @@ Shades the firework spark trails built by Skyburst.comp as pure emissive light (
 SLEEPER HOLD: six hundred people asleep in the cold, for the whole of the way. Cans of glass in four storeys on both sides of an aisle, in every one somebody behind rime. A light at the foot of each says that all is well. Mist lies on the floor. One has the watch, with a trolley and a lamp, and will be old when they wake. sceneTime -> the camera's way (a residual drift), the mist sceneProgress -> the camera's way alo…
 
 ![SleeperHold ruhig (t=8)](img/SleeperHold_A.jpg) ![SleeperHold ruhig (t=16)](img/SleeperHold_B.jpg) ![SleeperHold audio-heiß (t=21)](img/SleeperHold_C.jpg)
+
+
+### SlowFreight
+
+`Scene3D/SlowFreight.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=7
+
+SLOW FREIGHT: fourteen ore carriers coupled bow to stern, a train nine kilometres long that bends round a world. Nothing in it is in a hurry. It has been under way for three years, and every fifteen minutes it goes through a night. sceneTime -> the train along its orbit, the camera beside it audioSpectrum -> the lamps, each carrier one part of the spectrum, from the last to the first (light only) audioSwell -> the wo…
+
+![SlowFreight ruhig (t=8)](img/SlowFreight_A.jpg) ![SlowFreight ruhig (t=16)](img/SlowFreight_B.jpg) ![SlowFreight audio-heiß (t=21)](img/SlowFreight_C.jpg)
 
 
 ### SmokeRingChorus
@@ -21367,6 +23158,15 @@ SMOKE RING CHORUS: two-pass shader. Opaque pass: the dark room behind, the photo
 ![SmokeRingChorus ruhig (t=8)](img/SmokeRingChorus_A.jpg) ![SmokeRingChorus ruhig (t=16)](img/SmokeRingChorus_B.jpg) ![SmokeRingChorus audio-heiß (t=21)](img/SmokeRingChorus_C.jpg)
 
 
+### SnailTown
+
+`Scene3D/SnailTown.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+SNAIL TOWN: a mile of snail on an endless beam, a town on her shell, and she is on her way, and nobody knows where to. She eats what grows on the iron. The town came aboard in her grandmother's time. They scrub her once a year, all of them, with brooms, and when she draws in her feelers they turn the music down for a while. sceneTime -> her way along the beam, the ripple in her foot, her feelers, the camera's way aud…
+
+![SnailTown ruhig (t=8)](img/SnailTown_A.jpg) ![SnailTown ruhig (t=16)](img/SnailTown_B.jpg) ![SnailTown audio-heiß (t=21)](img/SnailTown_C.jpg)
+
+
 ### SnowDrift
 
 `Scene3D/SnowDrift.frag` · type=scene3d · geom=points · mood=calm · complexity=10
@@ -21374,6 +23174,15 @@ SMOKE RING CHORUS: two-pass shader. Opaque pass: the dark room behind, the photo
 Shades falling snowflakes as soft additive point sprites — a simple Gaussian falloff from the sprite centre times the per-vertex colour vCol. This fragment stage reads no audio uniforms directly; every mapping is computed per-vertex in SnowDrift.vert and arrives here baked into vCol, kept deliberately gentle so the music only leans on the snowfall rather than shaking it. Audio Reactivity (all applied in SnowDrift.ver…
 
 ![SnowDrift ruhig (t=8)](img/SnowDrift_A.jpg) ![SnowDrift ruhig (t=16)](img/SnowDrift_B.jpg) ![SnowDrift audio-heiß (t=21)](img/SnowDrift_C.jpg)
+
+
+### SnowOnDeck
+
+`Scene3D/SnowOnDeck.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=8
+
+SNOW ON DECK: winter on a great ship, because the people on board voted for it. White roofs, white terraces, black water where the lakes have not frozen, all windows lit. The snow comes down out of a sky with stars in it and a planet; beyond the skin of force lies space. sceneTime -> our way, the falling of the snow audioSpectrum -> the windows, each stretch of the land one band (light only) audioSwell -> the wind: h…
+
+![SnowOnDeck ruhig (t=8)](img/SnowOnDeck_A.jpg) ![SnowOnDeck ruhig (t=16)](img/SnowOnDeck_B.jpg) ![SnowOnDeck audio-heiß (t=21)](img/SnowOnDeck_C.jpg)
 
 
 ### SoapFilmMembrane
@@ -21558,6 +23367,15 @@ Additive glow-sprite shader for the DNA-double-helix particle scene: renders eac
 ![SpiralArray ruhig (t=8)](img/SpiralArray_A.jpg) ![SpiralArray ruhig (t=16)](img/SpiralArray_B.jpg) ![SpiralArray audio-heiß (t=21)](img/SpiralArray_C.jpg)
 
 
+### StackYard
+
+`Scene3D/StackYard.frag` · type=scene3d · geom=mesh · mood=dark,space,energetic · complexity=7
+
+STACK YARD: racks of cargo cans like the blocks of a city, lamps along the lanes, gantries at work. Between two ships a can may wait here for a year. The racks stand in rows and levels, each with its number and its stairs; gantries walk along their tops, lighters go up the lanes on the one side and down on the other. sceneTime -> the flight along the lanes, gantries, trolleys, lighters audioSpectrum -> the lamps, eac…
+
+![StackYard ruhig (t=8)](img/StackYard_A.jpg) ![StackYard ruhig (t=16)](img/StackYard_B.jpg) ![StackYard audio-heiß (t=21)](img/StackYard_C.jpg)
+
+
 ### StainedGlassRosette
 
 `Scene3D/StainedGlassRosette.frag` · type=scene3d · geom=grid · mood=bright · complexity=5
@@ -21603,6 +23421,15 @@ STARSHIP PLANETARY ORBIT: a ship in low orbit, flying round from the night side 
 ![StarshipPlanetaryOrbit ruhig (t=8)](img/StarshipPlanetaryOrbit_A.jpg) ![StarshipPlanetaryOrbit ruhig (t=16)](img/StarshipPlanetaryOrbit_B.jpg) ![StarshipPlanetaryOrbit audio-heiß (t=21)](img/StarshipPlanetaryOrbit_C.jpg)
 
 
+### StarWeavers
+
+`Scene3D/StarWeavers.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+STAR WEAVERS: six ships stand round a small sun and spin threads out of it. The sun is no larger than a town and was made for this. From six places on it a thread is drawn, winds itself once about the round as it goes, and comes to the bow of the ship that spins it; what they make of it, nobody but they can say. The threads carry the light outwards in slow knots. sceneTime -> the ships' round, the knots of light on t…
+
+![StarWeavers ruhig (t=8)](img/StarWeavers_A.jpg) ![StarWeavers ruhig (t=16)](img/StarWeavers_B.jpg) ![StarWeavers audio-heiß (t=21)](img/StarWeavers_C.jpg)
+
+
 ### StationDock
 
 `Scene3D/StationDock.frag` · type=scene3d · geom=mesh · mood=calm,bright,space · complexity=9
@@ -21619,6 +23446,15 @@ STATION DOCK: a glide along the dock inside a star station's wheel, where the sh
 Draws the 60k-point protostellar system built in StellarNurseryCollapse.vert (accretion disk, spherical halo, and bipolar jets around a collapsing stellar nursery) as soft blackbody-coloured point sprites. Point colour comes from a black -> red -> yellow -> blue-white blackbody ramp driven by vTemp (cooler in the outer disk, hotter toward the core and in the jets), tinted by a photo-derived dust colour sampled from t…
 
 ![StellarNurseryCollapse ruhig (t=8)](img/StellarNurseryCollapse_A.jpg) ![StellarNurseryCollapse ruhig (t=16)](img/StellarNurseryCollapse_B.jpg) ![StellarNurseryCollapse audio-heiß (t=21)](img/StellarNurseryCollapse_C.jpg)
+
+
+### StillSphere
+
+`Scene3D/StillSphere.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+STILL SPHERE: something hangs in space, older than the stars about it, perfectly round and perfectly black, and a ring of great ships keeps watch over it. It takes no light and gives none, but it mirrors; and what it shows is not what stands round it. In it there are other stars, close together, and clouds of a colour that this sky does not have, and they move. Nobody has ever got nearer. sceneTime -> the ships' two …
+
+![StillSphere ruhig (t=8)](img/StillSphere_A.jpg) ![StillSphere ruhig (t=16)](img/StillSphere_B.jpg) ![StillSphere audio-heiß (t=21)](img/StillSphere_C.jpg)
 
 
 ### StormPassage
@@ -21639,6 +23475,15 @@ Additive glow-sprite shader for the chaotic-attractor particle trails (Lorenz, T
 ![StrangeAttractor ruhig (t=8)](img/StrangeAttractor_A.jpg) ![StrangeAttractor ruhig (t=16)](img/StrangeAttractor_B.jpg) ![StrangeAttractor audio-heiß (t=21)](img/StrangeAttractor_C.jpg)
 
 
+### StringTown
+
+`Scene3D/StringTown.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+STRING TOWN: cabins at the ends of long gangways, three storeys of them, every storey turning the other way. There was a hub, and somebody hung a house on a string from it, because a thing that swings round has a floor. Then the neighbours did. A pagoda, a bell, half a ship, a greenhouse: thirty-two of them now, and what is up for one is down for the next. sceneTime -> the storeys turning, each at its own even pace, …
+
+![StringTown ruhig (t=8)](img/StringTown_A.jpg) ![StringTown ruhig (t=16)](img/StringTown_B.jpg) ![StringTown audio-heiß (t=21)](img/StringTown_C.jpg)
+
+
 ### SubglacialVolcanicPillowLava
 
 `Scene3D/SubglacialVolcanicPillowLava.frag` · type=scene3d · geom=grid · mood=dark,calm · complexity=9
@@ -21646,6 +23491,15 @@ Additive glow-sprite shader for the chaotic-attractor particle trails (Lorenz, T
 SUBGLACIAL VOLCANIC PILLOW LAVA: 220x120 heightfield grid of basaltic pillow lava extruding under glacial ice sheets. Glassy quenching basalt crust, incandescent magma fissure glows, hydrothermal steam cavitation, and photo texturing. audioAdvance -> drives subglacial lava lobe extrusion & spreading audioKick -> fractures glassy basalt crust with molten magma flashes audioSwell -> widens incandescent fissure thicknes…
 
 ![SubglacialVolcanicPillowLava ruhig (t=8)](img/SubglacialVolcanicPillowLava_A.jpg) ![SubglacialVolcanicPillowLava ruhig (t=16)](img/SubglacialVolcanicPillowLava_B.jpg) ![SubglacialVolcanicPillowLava audio-heiß (t=21)](img/SubglacialVolcanicPillowLava_C.jpg)
+
+
+### SunDiver
+
+`Scene3D/SunDiver.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=8
+
+SUN DIVER: a ship goes low over a small red sun, through the arches of fire that stand on it. The ground below her boils: bright cells with dark seams, thousands of kilometres of it. From dark spots to either side of her way rise the loops, bundles of glowing threads as high as a world is wide, and she flies through them one after the other, small and cool inside her skins of force. sceneTime -> the ship's way, the b…
+
+![SunDiver ruhig (t=8)](img/SunDiver_A.jpg) ![SunDiver ruhig (t=16)](img/SunDiver_B.jpg) ![SunDiver audio-heiß (t=21)](img/SunDiver_C.jpg)
 
 
 ### SunForge
@@ -21801,6 +23655,15 @@ TACHYON COMM RELAY: A gigantic communication relay with massive rotating rings a
 ![TachyonCommRelay ruhig (t=8)](img/TachyonCommRelay_A.jpg) ![TachyonCommRelay ruhig (t=16)](img/TachyonCommRelay_B.jpg) ![TachyonCommRelay audio-heiß (t=21)](img/TachyonCommRelay_C.jpg)
 
 
+### TankFarm
+
+`Scene3D/TankFarm.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+TANK FARM: where the ships drink. Block after block of round tanks in cages of girders, over the giant that fills them. Down there the scoops go through the clouds, up here it lies in rows and waits: hydrogen for a hundred stars. A tanker goes by overhead with what somebody has bought. sceneTime -> the flight along the lane, the tanker's way audioSpectrum -> the lamps along the walks: each stretch of a block one part…
+
+![TankFarm ruhig (t=8)](img/TankFarm_A.jpg) ![TankFarm ruhig (t=16)](img/TankFarm_B.jpg) ![TankFarm audio-heiß (t=21)](img/TankFarm_C.jpg)
+
+
 ### TensegrityFloat
 
 `Scene3D/TensegrityFloat.frag` · type=scene3d · geom=indirect · mood=calm,bright,dreamy · complexity=2
@@ -21808,6 +23671,15 @@ TACHYON COMM RELAY: A gigantic communication relay with massive rotating rings a
 Fragment stage for TensegrityFloat: a soft studio of the photo behind, the struts as photo-wrapped bars with a per-face shade, the cables as thin lines that light with their pitch class, the kick a glint along every cable, the swell the studio light. Audio Reactivity: audioChroma[12] -> cable light; audioKick -> cable glint; audioSwell -> studio light; audioLevel.
 
 ![TensegrityFloat ruhig (t=8)](img/TensegrityFloat_A.jpg) ![TensegrityFloat ruhig (t=16)](img/TensegrityFloat_B.jpg) ![TensegrityFloat audio-heiß (t=21)](img/TensegrityFloat_C.jpg)
+
+
+### TenthStep
+
+`Scene3D/TenthStep.frag` · type=scene3d · geom=mesh · mood=dark,space · complexity=7
+
+TENTH STEP: an open pit on a moon without air, and they are at the tenth step down. Wheels as high as houses take the wall away, belts carry it to the rim, cars go round and round on the steps, all day; the day is eleven of ours. The sun stands low, one side of the pit lies in the dark, there the lamps are lit; the planet hangs over the plain and never moves. sceneTime -> the cars, the wheels, our way audioSpectrum -…
+
+![TenthStep ruhig (t=8)](img/TenthStep_A.jpg) ![TenthStep ruhig (t=16)](img/TenthStep_B.jpg) ![TenthStep audio-heiß (t=21)](img/TenthStep_C.jpg)
 
 
 ### TerrariumDrift
@@ -21826,6 +23698,24 @@ TERRARIUM DRIFT: gardens under glass, adrift between the stars. Each is twenty m
 TESSELLATED LAVA LAKE: dark crust plates drifting on a lake of melt; between the plates the lava glows, and the glow is the music -- the bass pushes the orange-white up through the seams, the kick flares them, the swell heaves the whole surface (evaluation stage). The crust carries the photo as its scorched texture; the sky above is night with the lake's own glow on the smoke. Camera height fixed on the shore. Audio …
 
 ![TessellatedLavaLake ruhig (t=8)](img/TessellatedLavaLake_A.jpg) ![TessellatedLavaLake ruhig (t=16)](img/TessellatedLavaLake_B.jpg) ![TessellatedLavaLake audio-heiß (t=21)](img/TessellatedLavaLake_C.jpg)
+
+
+### TetheredPair
+
+`Scene3D/TetheredPair.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=6
+
+TETHERED PAIR: two merchanters on one long cable swing slowly round each other, bow to bow. When a ship's crew ring has to stand still, there is another way to put weight on the decks: make fast to a sister, pay out more than a kilometre of cable, and swing. The lamps along the cable tell everybody else to stay out, and a lift runs along it from ship to ship. sceneTime -> the swing, the lift audioSpectrum -> the lamp…
+
+![TetheredPair ruhig (t=8)](img/TetheredPair_A.jpg) ![TetheredPair ruhig (t=16)](img/TetheredPair_B.jpg) ![TetheredPair audio-heiß (t=21)](img/TetheredPair_C.jpg)
+
+
+### TheOldRim
+
+`Scene3D/TheOldRim.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+THE OLD RIM: a station has a new ring, and the old one is cut off. A hundred and twelve years it has turned with the hub. Now the spokes end in the open, their cut ends still glow, and six pushers take the ring away along the axis, dark, turning on as it always did. sceneTime -> the ring's leaving, the turning of both parts audioSpectrum -> the windows of what stays, each stretch one band (light only) audioSwell -> t…
+
+![TheOldRim ruhig (t=8)](img/TheOldRim_A.jpg) ![TheOldRim ruhig (t=16)](img/TheOldRim_B.jpg) ![TheOldRim audio-heiß (t=21)](img/TheOldRim_C.jpg)
 
 
 ### ThreadTheDark
@@ -21891,6 +23781,15 @@ Additive glow-sprite shader for the two streaming (p,q) torus-knot particle curv
 ![TorusKnot ruhig (t=8)](img/TorusKnot_A.jpg) ![TorusKnot ruhig (t=16)](img/TorusKnot_B.jpg) ![TorusKnot audio-heiß (t=21)](img/TorusKnot_C.jpg)
 
 
+### TreeShip
+
+`Scene3D/TreeShip.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+TREE SHIP: a round land, and on it one single tree eleven kilometres high, and its roots hold the hull. It was a cutting in a pot when she was launched. Four ages of people have hung their houses in the lower boughs, and it rains there, from the leaves, every morning at six. When it drops a branch, that is a district. sceneTime -> the ship turning under way, the crown stirring, the camera's way audioSpectrum -> the l…
+
+![TreeShip ruhig (t=8)](img/TreeShip_A.jpg) ![TreeShip ruhig (t=16)](img/TreeShip_B.jpg) ![TreeShip audio-heiß (t=21)](img/TreeShip_C.jpg)
+
+
 ### TronCycles
 
 `Scene3D/TronCycles.frag` · type=scene3d · geom=ribbon · mood=aggressive,dark · complexity=4
@@ -21909,6 +23808,15 @@ TUMBLING HARBOUR: the station at the other end turns end over end, and one has t
 ![TumblingHarbour ruhig (t=8)](img/TumblingHarbour_A.jpg) ![TumblingHarbour ruhig (t=16)](img/TumblingHarbour_B.jpg) ![TumblingHarbour audio-heiß (t=21)](img/TumblingHarbour_C.jpg)
 
 
+### TwinHoops
+
+`Scene3D/TwinHoops.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+TWIN HOOPS: two ring lands, each round its own sun, and the stream of ships that never stops between them. One turns round a yellow sun, the other round a blue one; they were built by two halves of a people that had quarrelled and then missed each other. The ships go over with their windows lit, one lane there, one lane back. sceneTime -> the lands' turning, the ships' way audioSpectrum -> the ships: each one a part …
+
+![TwinHoops ruhig (t=8)](img/TwinHoops_A.jpg) ![TwinHoops ruhig (t=16)](img/TwinHoops_B.jpg) ![TwinHoops audio-heiß (t=21)](img/TwinHoops_C.jpg)
+
+
 ### TwinSuns
 
 `Scene3D/TwinSuns.frag` · type=scene3d · geom=mesh · mood=bright,dreamy,space · complexity=5
@@ -21918,6 +23826,15 @@ TWIN SUNS: a station between two lights -- a swollen red star that is losing its
 ![TwinSuns ruhig (t=8)](img/TwinSuns_A.jpg) ![TwinSuns ruhig (t=16)](img/TwinSuns_B.jpg) ![TwinSuns audio-heiß (t=21)](img/TwinSuns_C.jpg)
 
 
+### TwoTenants
+
+`Scene3D/TwoTenants.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+TWO TENANTS: an old dock wheel, and on a good half of it the houses of those who live in shells. Nobody asked them, they came as dust and settled where it was warm. The harbour master sent notices for eleven years. Then somebody found that they eat rust, and now the rent is a matter of discussion. sceneTime -> the wheel turning, the trader's way, the camera's audioSpectrum -> the windows round the rim and the mouths …
+
+![TwoTenants ruhig (t=8)](img/TwoTenants_A.jpg) ![TwoTenants ruhig (t=16)](img/TwoTenants_B.jpg) ![TwoTenants audio-heiß (t=21)](img/TwoTenants_C.jpg)
+
+
 ### UnderDeck
 
 `Scene3D/UnderDeck.frag` · type=scene3d · geom=mesh · mood=dark,energetic,space · complexity=9
@@ -21925,6 +23842,24 @@ TWIN SUNS: a station between two lights -- a swollen red star that is losing its
 UNDER DECK: the way behind the station's walls, where the pipes run and nobody asks questions. A grating over black water, mains as thick as a man, valves, cables, steam where a flange gives. A lamp every eight metres, not all of them good. A well with a ladder goes up into cold light; and in a recess, behind a curtain, with a string of small lamps and all its tins in a row, somebody lives. The way is one model of ni…
 
 ![UnderDeck ruhig (t=8)](img/UnderDeck_A.jpg) ![UnderDeck ruhig (t=16)](img/UnderDeck_B.jpg) ![UnderDeck audio-heiß (t=21)](img/UnderDeck_C.jpg)
+
+
+### UnderSpace
+
+`Scene3D/UnderSpace.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+UNDER SPACE: what the fast ships run on. Below the space one can see lies a mesh of light, and below that another, and another; a ship dips her keel into it and is pulled along, and draws a wake as a boat does. The strands run on for ever. Every lane of the mesh sounds to one band of the music, and the deep tones lift the whole of it in long, slow swells, so that the lanes bend over them. sceneTime -> the ship's way …
+
+![UnderSpace ruhig (t=8)](img/UnderSpace_A.jpg) ![UnderSpace ruhig (t=16)](img/UnderSpace_B.jpg) ![UnderSpace audio-heiß (t=21)](img/UnderSpace_C.jpg)
+
+
+### UnderTheIce
+
+`Scene3D/UnderTheIce.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy,space · complexity=8
+
+UNDER THE ICE: a town hangs head down from the ice of a moon, over a sea a hundred kilometres deep. Eight drums like great bells, windows all round, domes at their feet; between them tubes; the stays go up into the ice, which lets a little of the day through and creaks. Boats go round, with lamps, for it is dark. Far below there is a glow where the moon is warm. sceneTime -> the boats, what drifts in the water, our w…
+
+![UnderTheIce ruhig (t=8)](img/UnderTheIce_A.jpg) ![UnderTheIce ruhig (t=16)](img/UnderTheIce_B.jpg) ![UnderTheIce audio-heiß (t=21)](img/UnderTheIce_C.jpg)
 
 
 ### VaneUnfolding
@@ -21972,6 +23907,15 @@ Additive glow-sprite shader for the warp-speed starfield: renders each streaking
 ![WarpStars ruhig (t=8)](img/WarpStars_A.jpg) ![WarpStars ruhig (t=16)](img/WarpStars_B.jpg) ![WarpStars audio-heiß (t=21)](img/WarpStars_C.jpg)
 
 
+### WaterGlobe
+
+`Scene3D/WaterGlobe.frag` · type=scene3d · geom=mesh · mood=calm,dreamy,space · complexity=8
+
+WATER GLOBE: a sea without a shore and without a floor, a ball of water in the open sky, held by a skin of force. It is three kilometres through. Light falls into it and comes out blue on the other side, bent as in a glass ball, so the stars behind it stand on their heads; deep inside shine the towns of those who live in water. Ships go round it and mirror themselves in its swell. sceneTime -> the ships' rounds, the …
+
+![WaterGlobe ruhig (t=8)](img/WaterGlobe_A.jpg) ![WaterGlobe ruhig (t=16)](img/WaterGlobe_B.jpg) ![WaterGlobe audio-heiß (t=21)](img/WaterGlobe_C.jpg)
+
+
 ### WaveRibbon
 
 `Scene3D/WaveRibbon.frag` · type=scene3d · geom=ribbon · mood=calm,dreamy · complexity=9
@@ -21979,6 +23923,15 @@ Additive glow-sprite shader for the warp-speed starfield: renders each streaking
 Shades one of the 20 stacked oscilloscope-style wave lines (echoes of the live waveform trailing back into space) as a glowing ribbon: a tight bright core plus a soft wide halo across its width (vSide). No audio uniforms are read directly in this stage; the waveform shape (blended from the live audioWave time-domain signal and a harmonic ghost driven by audioSpectrum bands), its audioSwell-driven amplitude, and its a…
 
 ![WaveRibbon ruhig (t=8)](img/WaveRibbon_A.jpg) ![WaveRibbon ruhig (t=16)](img/WaveRibbon_B.jpg) ![WaveRibbon audio-heiß (t=21)](img/WaveRibbon_C.jpg)
+
+
+### WebHarbour
+
+`Scene3D/WebHarbour.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=8
+
+WEB HARBOUR: six rocks, and between them two kilometres of thread somebody spun, long before us, with berths in it. Whoever made it has gone, or is very shy. The thread holds a freighter as if it were a leaf. A tug at one end is felt at the other, and the harbour master sits in the middle, with one hand on a line, and knows who is coming. sceneTime -> the swell that runs from the middle outwards, the shuttles, the ca…
+
+![WebHarbour ruhig (t=8)](img/WebHarbour_A.jpg) ![WebHarbour ruhig (t=16)](img/WebHarbour_B.jpg) ![WebHarbour audio-heiß (t=21)](img/WebHarbour_C.jpg)
 
 
 ### WhiteHoleFountain
@@ -21999,6 +23952,15 @@ WIGNER CRYSTAL ELECTRON LATTICE: Triangular 2D/3D quantum electron crystal forme
 ![WignerCrystalElectronLattice ruhig (t=8)](img/WignerCrystalElectronLattice_A.jpg) ![WignerCrystalElectronLattice ruhig (t=16)](img/WignerCrystalElectronLattice_B.jpg) ![WignerCrystalElectronLattice audio-heiß (t=21)](img/WignerCrystalElectronLattice_C.jpg)
 
 
+### WillowBasket
+
+`Scene3D/WillowBasket.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+WILLOW BASKET: eighty strands, each of them straight, and together a waisted basket ships fly through for luck. It is not good for anything. A people that thinks with its hands wove it from old masts while waiting for an answer, and when the answer came they stayed. Lanterns sit where the strands cross; there are always a few more than yesterday. sceneTime -> the basket turning, the ship going through, the camera's w…
+
+![WillowBasket ruhig (t=8)](img/WillowBasket_A.jpg) ![WillowBasket ruhig (t=16)](img/WillowBasket_B.jpg) ![WillowBasket audio-heiß (t=21)](img/WillowBasket_C.jpg)
+
+
 ### WindHarvest
 
 `Scene3D/WindHarvest.frag` · type=scene3d · geom=mesh · mood=calm,dark,dreamy · complexity=1
@@ -22006,6 +23968,15 @@ WIGNER CRYSTAL ELECTRON LATTICE: Triangular 2D/3D quantum electron crystal forme
 WIND HARVEST: a wind farm that stands in a sea of fog, or in the sea, by the light of the moon or the last of the day. Seventy-two turbines, a hundred and forty metres to the hub, stand in rows as far as the haze lets one see. The low light draws every tower and every turning blade as a shadow across the fog; red beacons on the nacelles flash row after row, and lamps at the tips of the blades go round in the haze; un…
 
 ![WindHarvest ruhig (t=8)](img/WindHarvest_A.jpg) ![WindHarvest ruhig (t=16)](img/WindHarvest_B.jpg) ![WindHarvest audio-heiß (t=21)](img/WindHarvest_C.jpg)
+
+
+### WinterBerth
+
+`Scene3D/WinterBerth.frag` · type=scene3d · geom=mesh · mood=calm,dark,space · complexity=7
+
+WINTER BERTH: ships nobody has work for lie in two rows behind a moon, in the dark, for years. Their breath has frozen on their hulls. One boat goes round with one lamp, and out of the night come bows, names, ladders, frost, and go back into it. Here and there a single window is lit: somebody stayed. sceneTime -> the boat's round, our way behind it audioSpectrum -> the few windows that are lit, each ship one band (li…
+
+![WinterBerth ruhig (t=8)](img/WinterBerth_A.jpg) ![WinterBerth ruhig (t=16)](img/WinterBerth_B.jpg) ![WinterBerth audio-heiß (t=21)](img/WinterBerth_C.jpg)
 
 
 ### Wormhole
@@ -22042,6 +24013,15 @@ XENOBIOLOGICAL BIOSHIP: a ship nobody built. It has grown: a long swimmer with p
 XENOPHYOPHORE GIANT PROTIST SARCODINA: Hadal zone giant single-celled xenophyophore (Syringammina fragilissima). Complex branching networks of agglutinated sediment granellare tubes, streaming translucent reticulopodia plasma strands, bioelectric waves, and photo texturing. audioAdvance -> drives protoplasmic cytoplasmic streaming velocity audioKick -> flashes bioelectric membrane depolarization waves audioSwell -> t…
 
 ![XenophyophoreGiantProtistSarcodina ruhig (t=8)](img/XenophyophoreGiantProtistSarcodina_A.jpg) ![XenophyophoreGiantProtistSarcodina ruhig (t=16)](img/XenophyophoreGiantProtistSarcodina_B.jpg) ![XenophyophoreGiantProtistSarcodina audio-heiß (t=21)](img/XenophyophoreGiantProtistSarcodina_C.jpg)
+
+
+### YoungStation
+
+`Scene3D/YoungStation.frag` · type=scene3d · geom=mesh · mood=calm,space · complexity=8
+
+YOUNG STATION: a wheel a third of which is still missing, and the next piece of it on its way in between two tugs. They have moved into the finished part already: windows are lit, a ship lies at the hub. At both raw ends the welders work behind cages of girders, and the bare frame shows where the ring will close, some day. sceneTime -> the wheel turning, the pieces of ring coming in, the camera's way audioSpectrum ->…
+
+![YoungStation ruhig (t=8)](img/YoungStation_A.jpg) ![YoungStation ruhig (t=16)](img/YoungStation_B.jpg) ![YoungStation audio-heiß (t=21)](img/YoungStation_C.jpg)
 
 
 ---

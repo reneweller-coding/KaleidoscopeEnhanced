@@ -20165,3 +20165,12 @@ stand by both.
 The 63 planes of chapter 156 went before a fresh pair as well: a mean of 5.9, none above 7.5, while seven of the new scenes laid
 in among them got 8.6.  What separates the two is the substance: there the photo is the skin, here it is a room seen in a
 gloss.
+
+## 30.12.2026 (158): a curtain that hangs full at once
+
+RuleHundredTenGliders and RuleThirtyCurtain let the rows of an automaton fall one row a step, and they began with one row in
+an empty field: nine seconds until the picture was full.  When the music holds its breath the field stands still (`stepState()`),
+and since the scenes' clock follows the music it also falls more slowly in a quiet place: in the pictures for the catalogue
+the first of the two was black eight seconds after it had come.  A line `// @state W H RATE [32] warm N` now asks for N steps
+together with the seed, before the field is first seen (`m_stateWarm`, at most 1,024); both take their 270 rows.
+Scenes that grow on purpose (spirals that form, a crystal, a sandpile) start as before.

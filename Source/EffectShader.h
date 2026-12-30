@@ -1363,7 +1363,8 @@ protected:
     /**  Advances this scene's own field and binds it for the frame (17.10.2026).
      *
      * A scene that declares "uniform sampler2D texState" and "uniform int statePass" (and a "// @state W H RATE
-     * [32]" line: field size, steps per second, 32 for RGBA32F) is drawn into a ping-pong pair of RGBA16F (or 32F)
+     * [32] [warm N]" line: field size, steps per second, 32 for RGBA32F, steps taken before the field is first seen)
+     * is drawn into a ping-pong pair of RGBA16F (or 32F)
      * textures with statePass = 1, reading its last state from texState, RATE times a second (steps accumulated over
      * sceneTime, at most 8 a frame for a field of 512K cells, up to 64 for small ones, none while the clock stands);
      * then the frame is drawn as usual with statePass = 0 and texState holding the newest state. The same program,
@@ -1388,6 +1389,7 @@ protected:
     float            m_stateAcc = 0.f;         ///< Fraction of a step carried to the next frame.
     float            m_stateLastT = 0.f;       ///< sceneTime of the last step decision.
     float            m_stateFrame = 0.f;       ///< Steps since the activation.
+    int              m_stateWarm = 0;          ///< Steps taken together with the seed ("// @state ... warm N").
     bool             m_stateReset = true;      ///< Seed the field anew (activation, size change).
     GLint            m_statePassUni = -1;      ///< Location of "statePass".
     GLint            m_stateTexUni = -1;       ///< Location of "texState".

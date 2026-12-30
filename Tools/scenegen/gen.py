@@ -7,7 +7,9 @@ Source format:
     //@params fooP barP       (per-activation knobs, 0..1; hueP is always added)
     //@audio audioSwell audioSpectrum[32] ...
     //@expr fooP = clamp(0.5 + 0.3*swell, 0.0, 1.0)   (optional, any number)
-    //@state W H RATE [32]    (optional: a field of its own, W x H texels, RATE steps a second, 32 for RGBA32F --
+    //@state W H RATE [32] [warm N]
+                              (optional: a field of its own, W x H texels, RATE steps a second, 32 for RGBA32F, N steps
+                               before it is first seen: a curtain that falls a row a step hangs full at once --
                                EffectShader::stepState; declares texState, statePass, stateFrame, stateRes, stateFrac
                                and the helpers of STATE_LIB; main() answers statePass == 1 with the next state)
     //@light                  (optional: the house finish keeps the light above white -- the scene's lights reach the
@@ -3981,9 +3983,10 @@ def assemble(name):
     past = re.search(r"\bmirrorPast\s*\(", src)            # the running picture's last seconds (LiveChamber)
     if past:
         out += ["uniform sampler2DArray texPast;", "uniform vec4 pastAt;"]
-    st = re.search(r"^//@state\s+(\d+)\s+(\d+)\s+([0-9.]+)(\s+32)?\s*$", src, re.M)
+    st = re.search(r"^//@state\s+(\d+)\s+(\d+)\s+([0-9.]+)(\s+32)?(?:\s+warm\s+(\d+))?\s*$", src, re.M)
     if st:
-        out.append("// @state %s %s %s%s" % (st.group(1), st.group(2), st.group(3), " 32" if st.group(4) else ""))
+        out.append("// @state %s %s %s%s%s" % (st.group(1), st.group(2), st.group(3), " 32" if st.group(4) else "",
+                                               " warm " + st.group(5) if st.group(5) else ""))
         out += ["uniform sampler2D texState;", "uniform int statePass;", "uniform float stateFrame;",
                 "uniform vec2 stateRes;", "uniform float stateFrac;"]
         # the field one step before (EffectShader::StatePrevUnit): stLin() shows the field between it and the newest

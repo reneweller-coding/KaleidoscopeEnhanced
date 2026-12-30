@@ -2644,13 +2644,21 @@ bool EffectShader::usesState()
     m_usesState = ( m_stateTexUni >= 0 && m_statePassUni >= 0 ) ? 1 : 0;
     if ( m_usesState == 1 )
     {
-        // "// @state W H RATE [32]" in the fragment source: the field's size, its steps per second, its precision
-        int         w = 0, h = 0, bits = 16;
+        // "// @state W H RATE [32] [warm N]" in the fragment source: the field's size, its steps per second, its
+        // precision, and how many steps it takes before it is first seen
+        int         w = 0, h = 0, bits = 16, warm = 0;
         float       rate = 60.f;
         std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
         size_t      at = src.find( "// @state " );
         if ( at != std::string::npos )
+        {
             sscanf( src.c_str() + at + 10, "%d %d %f %d", &w, &h, &rate, &bits );
+            const std::string line = src.substr( at, src.find( '\n', at ) - at );
+            const size_t      word = line.find( " warm " );
+            if ( word != std::string::npos )
+                sscanf( line.c_str() + word + 6, "%d", &warm );
+        }
+        m_stateWarm = warm < 0 ? 0 : ( warm > 1024 ? 1024 : warm );
         w = w > 0 ? w : ( m_width > 1 ? m_width / 2 : 640 );
         h = h > 0 ? h : ( m_height > 1 ? m_height / 2 : 360 );
         if ( w != m_stateW || h != m_stateH || ( bits == 32 ) != m_stateF32 )
@@ -2697,7 +2705,7 @@ void EffectShader::stepState()
         m_stateFrame = 0.f;
         m_stateAcc = 0.f;
         m_stateLastT = m_lastSceneTime;
-        steps = 1; // the seed
+        steps = 1 + m_stateWarm; // the seed, and what a curtain needs to hang full
     }
     else
     {

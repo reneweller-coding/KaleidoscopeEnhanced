@@ -34,7 +34,8 @@ uniform float audioAdvance;     ///< The music's advance: integrated tempo-weigh
                                 ///< backwards).
 uniform float audioLevel;       ///< Overall loudness, 0..1.
 uniform float audioValence;     ///< Mood valence: 0 dark .. 1 bright.
-uniform float audioChromaHue;   ///< Hue of the dominant pitch class (radians, unwrapped: continuous).
+uniform float audioChromaHue;   ///< Hue of the harmony, unwrapped (1 = once round the colour wheel): an angle, never a
+                                ///< 0..1 level.
 uniform float audioPhase;       ///< Rotation phase driven by the music (integrated, never jumps).
 uniform float audioSwell;       ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every chord change (integrated, never jumps
@@ -42,7 +43,7 @@ uniform float audioHarmAdvance; ///< The harmony's advance: ~1 more with every c
 
 uniform float scaleP; ///< Scale knob.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
-// @state 480 270 30 32
+// @state 480 270 30 32 warm 270
 uniform sampler2D texState;     ///< The scene's own field from the last step (EffectShader::stepState).
 uniform int       statePass;    ///< 1 while the scene computes its next state, 0 while it draws the frame.
 uniform float     stateFrame;   ///< Steps of the scene's own field since the activation (0: seed it).
