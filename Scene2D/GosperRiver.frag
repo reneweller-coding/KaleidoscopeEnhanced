@@ -344,7 +344,7 @@ void main()
     float fh = famHue();
     // the world in the river: two scales of it, seven to one, that take over from each other; each stands still in
     // the growing river but for a flow that is exactly as fast as the screen wants it
-    const float Once = 0.26, Flow = 1.1;
+    const float Once = 0.26, Flow = 0.5;
     float       take = smoothstep( 0.32, 0.68, f );
     float       over = hand * d / broad;
     float       lod_r = log2( 1024.0 * Once * px / a0 );

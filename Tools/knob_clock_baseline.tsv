@@ -51,6 +51,26 @@ FX/FxChain.frag	hueP	main: col += [gc] * edge * kick * 0.55 * ( ( s0 <= 1 ? 1.0 
 FX/FxChain.frag	hueP	main: vec3 col = mix ( [looks] [ s0 ] , looks [ s1 ] , sf )
 FX/FxWater2.frag	audioSwell	main: vec3 rfa = interpolation * texture ( tex0 , ( [p] + n ) . xz / 6.0 ) . xyz * ( 8. / d ) + ( 1.0 - interpolation ) * texture ( tex1 , ( p + n ) . xz / 6.0 ) . xyz * ( 8. / d )
 FX/FxWater2.frag	audioSwell	water: vec3 c1 = interpolation * texture ( tex0 , p . xz / [sc] ) . xyz + ( 1.0 - interpolation ) * texture ( tex1 , p . xz / sc ) . xyz
+Scene2D/AgateChambers.frag	audioBassSlow	main: vec2 slope = way * ( 0.26 + 0.9 * matRound ( inner , 0.13 ) - 0.9 * matRound ( e , 0.055 ) ) * [deep]
+Scene2D/AgateChambers.frag	audioSwell	hollowAt: return 0.62 * wallAt ( age ) * smoothstep ( [late] , 0.30 , age ) + 0.055 * smoothstep ( 0.0 , 0.3 , age )
+Scene2D/AgateChambers.frag	audioSwell	main: [else] below = max ( below , z )
+Scene2D/AgateChambers.frag	audioSwell	main: float drift = 0.80 * t , ring0 = floor ( drift - log ( rho ) / Ring ) , an = atan ( [w] . y , w . x ) / cell
+Scene2D/AgateChambers.frag	audioSwell	main: float e = ( r - b_f . x ) / grad , inner = ( b_f . x - [hole] ) / grad
+Scene2D/AgateChambers.frag	audioSwell	main: float pxq = px / max ( [hole] , 1e-3 ) / max ( size , 1e-3 ) , seen = smoothstep ( 0.16 , 0.05 , pxq )
+Scene2D/AgateChambers.frag	audioSwell	main: float z = [unit] * ( 0.34 + 0.10 * ( ha . x + ha . y ) + quartzAt ( o , ( 0.56 / cell ) * ( 0.88 + 0.20 * ha . y ) , 0.56 + 0.12 * ha . x , rise , near1 ) )
+Scene2D/AgateChambers.frag	audioSwell	main: gem *= mix ( 0.72 , mix ( 0.26 , 1.0 , smoothstep ( 0.0 , 0.13 , ( [high] - below ) / max ( size , 1e-3 ) ) ) , seen )
+Scene2D/AgateChambers.frag	audioSwell	main: o = vec2 ( [ct] * o . x + st * o . y , ct * o . y - st * o . x )
+Scene2D/AgateChambers.frag	audioSwell	main: rise = vec2 ( [ct] * rise . x - st * rise . y , st * rise . x + ct * rise . y )
+Scene2D/AgateChambers.frag	audioSwell	main: up = [across] * rise . x - axis * rise . y
+Scene2D/AgateChambers.frag	audioSwell	main: vec2 dir_w = [w] / rho
+Scene2D/AgateChambers.frag	audioSwell	main: vec2 o = vec2 ( dot ( [w] , across ) , R - dot ( w , axis ) ) / unit
+Scene2D/AgateChambers.frag	audioSwell	main: vec2 slope = way * ( 0.26 + 0.9 * [matRound] ( inner , 0.13 ) - 0.9 * matRound ( e , 0.055 ) ) * deep
+Scene2D/AgateChambers.frag	audioSwell	main: vec2 w = b_q / max ( length ( b_q ) , 1e-4 ) * b_f . x / max ( [hole] , 1e-3 )
+Scene2D/AgateChambers.frag	audioSwell	main: vec3 bead = polished ( deeper ( palOf ( body == 3.0 ? 1.0 : pick < 0.62 ? 3.0 : other ) ) , matNormal ( - back * [dir_w] * 1.7 * pow ( min ( drop , 1.0 ) , 2.6 ) ) , 1.0 )
+Scene2D/AgateChambers.frag	audioSwell	main: vec3 nq = matNormal ( back * up * 0.62 * [seen] ) , LAMP = vec3 ( - 0.424 , 0.566 , 0.707 )
+Scene2D/AgateChambers.frag	audioSwell	quartzAt: [else] second = min ( second , flank )
+Scene2D/AgateChambers.frag	audioSwell	quartzAt: [else] second = min ( second , front )
+Scene2D/AgateChambers.frag	audioSwell	quartzAt: [else] second = side
 Scene2D/AlienWorldSurface.frag	audioSwell	main: float fog = 1.0 - exp ( - t_hit * ( 0.0075 + 0.0025 * ( 1.0 - [audioSwell] ) ) )
 Scene2D/AlienWorldSurface.frag	audioSwell	main: t_hit = last_t + ( [tt] - last_t ) * last_h / max ( last_h - h , 1e-4 )
 Scene2D/ApollonianGasketNebulaFlight.frag	audioKick	main: vec3 glow_tint = glowSat ( vec3 ( 1.2 , 1.0 , 1.6 ) , edge_glow * ( 1.0 + 2.0 * [audioKick] ) , 0.55 )
@@ -145,6 +165,15 @@ Scene2D/BioNeuralDendriteZoom.frag	hueP	main: vec3 hit_col = mix ( tex_col , [pa
 Scene2D/BioluminescentDeepSeaTrenchDive.frag	audioCentroid	mapTrench: float rock_noise = sin ( p . z * 1.5 ) * 0.4 + sin ( p . y * ( 2.0 + 1.5 * [audioCentroid] ) + p . z ) * ( 0.2 / ( 1.0 + 0.6 * audioCentroid ) )
 Scene2D/BioluminescentDeepSeaTrenchDive.frag	audioKick	main: vec3 bio_glow = glowSat ( vec3 ( 0.3 , 1.5 , 1.8 ) , hit_bio * b_dens * ( 1.0 + 2.5 * [audioKick] ) * glw , 1.35 )
 Scene2D/BioluminescentDeepSeaTrenchDive.frag	audioSwell	main: vec3 p = ro + [rd] * tot_dist
+Scene2D/BismuthHoppers.frag	audioBassSlow	main: vec2 slope = outw * rise * ( gloss0 + fall * [high] ) - outw * rise * 0.30 * smoothstep ( wide * 0.45 , riser , z ) * ( 1.0 - fall )
+Scene2D/BismuthHoppers.frag	audioBassSlow	main: vec3 n = matNormal ( slope ) , n_flat = matNormal ( outw * rise * gloss0 ) , n_steep = matNormal ( outw * rise * [high] )
+Scene2D/BismuthHoppers.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/BismuthHoppers.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/BismuthHoppers.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/BismuthHoppers.frag	hueP	main: vec3 gem = [polished] ( stone , matNormal ( - cut_to * ( 0.42 * row1 + 0.62 * row2 ) ) , 1.0 ) * mix ( 0.80 + 0.36 * dot ( cut_to , vec2 ( 0.6 , - 0.8 ) ) , 1.0 , row1 )
+Scene2D/BismuthHoppers.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/BismuthHoppers.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/BismuthHoppers.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/BismuthLabyrinth.frag	audioCentroid	main: col += min ( [thinFilmColor] ( haze_t + hit_layer * 0.2 ) * vol_glow * 0.35 , vec3 ( 0.30 ) )
 Scene2D/BlaschkeDiscs.frag	audioBassSlow	main: col *= 1.0 - 0.28 * calm * exp ( - abs ( fy ) / 0.035 ) * smoothstep ( 0.0 , 0.12 , [edge] )
 Scene2D/BlaschkeDiscs.frag	audioSwell	main: col *= mix ( 1.0 , 0.45 + 0.75 * exp ( - edge / 0.35 ) + [curl] * exp ( - edge / 0.07 ) , calm )
@@ -239,6 +268,13 @@ Scene2D/CanyonRiverGoldenHour.frag	audioHigh	main: wcol += vec3 ( 1.0 , 0.9 , 0.
 Scene2D/CanyonRiverGoldenHour.frag	audioValence	main: col = [rock] * ( amb * 0.6 + sun_c * dif )
 Scene2D/CanyonRiverGoldenHour.frag	hueP	main: col = [rock] * ( amb * 0.6 + sun_c * dif )
 Scene2D/CaramelBubbling.frag	audioSpread	main: float cyc = T * ( 0.8 + 0.8 * [h] ) + h * 5.0
+Scene2D/CarouselOfBowls.frag	audioBassSlow	main: vec2 sl = - d2 * 1.45 * [arch] * y * y * y + ( t2 + 0.35 * wind * d2 ) * ( c1 * 0.95 + 0.34 * near1 * c3 ) * deep_g
+Scene2D/CarouselOfBowls.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/CarouselOfBowls.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/CarouselOfBowls.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/CarouselOfBowls.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/CarouselOfBowls.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/CarouselOfBowls.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/CentroidalTreemapRelax.frag	audioSpread	main: pt += 0.12 * vec2 ( sin ( t * ( 1.0 + [h] . x ) + 6.28 * h . y ) , cos ( t * ( 1.0 + h . y ) + 6.28 * h . x ) )
 Scene2D/Chain3DKifsTetra.frag	audioKick	main: vec3 sc = mix ( surf + rim_c * fres * ( ChainPhotoOnly ? 0.0 : 0.15 + 0.6 * kick ) , rim * 1.3 + [rim_c] * 0.12 * ao , smoothstep ( 0.5 , 1.0 , st ) )
 Scene2D/Chain3DKifsTetra.frag	audioKick	main: vec3 surf = [tex] * lc * ( 0.3 + 0.75 * diff + 0.45 * lamp ) * ao * drift
@@ -526,6 +562,47 @@ Scene2D/CleavageStagesBloom.frag	hueP	main: col += [famLight] ( fh , 0.5 , 0.5 )
 Scene2D/CleavageStagesBloom.frag	hueP	main: vec3 cc = [famCol] ( fh , 0.35 + 0.3 * fract ( he + 0.13 * fi ) ) * dif * ( 0.4 + 0.5 * z )
 Scene2D/CliffordTorusStereographicKaleido.frag	audioKick	mirrorPlay: q = ( 1.0 - 0.24 * clamp ( [audioKick] , 0.0 , 1.0 ) * heart ) * ( cos ( t ) * q + sin ( t ) * vec2 ( - q . y , q . x ) )
 Scene2D/CliffordTorusStereographicKaleido.frag	audioSnare	mirrorPlay: q = ( 1.0 - 0.24 * clamp ( audioKick , 0.0 , 1.0 ) * [heart] ) * ( cos ( t ) * q + sin ( t ) * vec2 ( - q . y , q . x ) )
+Scene2D/ClockworkBuds.frag	audioBassSlow	main: float yellow = smoothstep ( 0.58 , 0.85 , [col] . g / max ( col . r , 1e-3 ) ) * smoothstep ( 1.15 , 0.98 , col . g / max ( col . r , 1e-3 ) ) * smoothstep ( 0.80 , 0.50 , col . b / max ( col . g , 1e-3
+Scene2D/ClockworkBuds.frag	audioBassSlow	main: n += ( part == 1 ? 1.0 : - 1.0 ) * across * lon * ( 0.35 + 0.25 * clamp ( [audioBassSlow] , 0.0 , 1.0 ) ) * smoothstep ( 0.0 , 0.3 , rho )
+Scene2D/ClockworkBuds.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/ClockworkBuds.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/ClockworkBuds.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/ClockworkBuds.frag	hueP	main: bed = matGloss ( bed , matNormal ( back * [dq] / max ( r3 , 1e-3 ) * ( 0.9 * wave3 - 0.30 ) ) , 0.25 ) * ( 0.60 + 0.40 * smoothstep ( 0.5 , 0.36 , abs ( wave3 ) ) )
+Scene2D/ClockworkBuds.frag	hueP	main: col = enamel ( mix ( base , c4 , crown ) , n ) * mix ( 1.0 , 0.45 + 0.55 * smoothstep ( 1.0 , 0.72 , abs ( [gx] ) ) , on * ( 1.0 - crown ) ) * ( 0.45 + 0.55 * smoothstep ( 0.0 , 0.35 , local . z )
+Scene2D/ClockworkBuds.frag	hueP	main: col = enamel ( mix ( odd < 0.5 ? c2 : c1 , c4 , smoothstep ( - pw , pw , cap ) ) , n ) * mix ( 0.60 , 1.0 , smoothstep ( 0.0 , 0.05 , abs ( [cap] ) ) )
+Scene2D/ClockworkBuds.frag	hueP	main: col = enamel ( skin , n ) * ( 1.0 - 0.42 * [ribbed] * smoothstep ( 0.30 , 0.50 , abs ( rib ) ) ) + ( part == 2 ? 0.20 : 0.0 ) * skin
+Scene2D/ClockworkBuds.frag	hueP	main: col = mix ( col , matMetal ( gold , n , 0.2 ) + 0.10 * gold , smoothstep ( pw , - pw , [edge] * R - 0.022 ) )
+Scene2D/ClockworkBuds.frag	hueP	main: dark = max ( dark , smoothstep ( - 0.02 - 0.30 * t1 , 0.02 + 0.22 * t1 , inside1 ( o + d * [t1] , r1 ) ) * smoothstep ( 0.06 , 0.16 , t1 ) * smoothstep ( 0.0 , max ( t1 , 0.15 ) , graze ) )
+Scene2D/ClockworkBuds.frag	hueP	main: dark = max ( dark , smoothstep ( - 0.02 - 0.30 * t2 , 0.02 + 0.22 * t2 , inside1 ( o + d * [t2] , r1 ) ) * smoothstep ( 0.06 , 0.16 , t2 ) * smoothstep ( 0.0 , max ( t2 , 0.15 ) , graze ) )
+Scene2D/ClockworkBuds.frag	hueP	main: dish = matGloss ( dish , matNormal ( back * [q] / max ( r , 1e-3 ) * ( 0.9 * wave - 0.30 ) ) , 0.25 ) * ( 0.60 + 0.40 * smoothstep ( 0.5 , 0.36 , abs ( wave ) ) )
+Scene2D/ClockworkBuds.frag	hueP	main: float graze = [e] / ( 0.5 * r1 )
+Scene2D/ClockworkBuds.frag	hueP	main: float h = dot ( o , d ) , e = [h] * h - dot ( o , o ) + r1 * r1
+Scene2D/ClockworkBuds.frag	hueP	main: float lon = atan ( [local] . y , local . x ) / Sixth , rho = length ( local . xy ) , lat = acos ( clamp ( local . z , - 1.0 , 1.0 ) )
+Scene2D/ClockworkBuds.frag	hueP	main: float r = length ( local . xy ) , gore = atan ( [local] . y , local . x ) * 1.59154943 + 1.5 * r * r - 1.1 * gClock , gk = floor ( gore ) , gx = 2.0 * ( gore - gk ) - 1.0 , on = smoothstep ( 0.16 ,
+Scene2D/ClockworkBuds.frag	hueP	main: float tongue = ( [wide] - abs ( lon ) ) * Sixth * rho * R , on = smoothstep ( - pw , pw , tongue ) * ( outer && part == 1 ? 1.0 : 0.0 )
+Scene2D/ClockworkBuds.frag	hueP	main: float x = clamp ( ( lat - 0.34 ) / 1.45 , 0.0 , 1.0 ) , wide = mix ( 0.30 , 0.62 , veinP ) * sqrt ( max ( 4.0 * [x] * ( 1.0 - x ) , 0.0 ) ) * ( 0.65 + 0.35 * x )
+Scene2D/ClockworkBuds.frag	hueP	main: float yellow = smoothstep ( 0.58 , 0.85 , [col] . g / max ( col . r , 1e-3 ) ) * smoothstep ( 1.15 , 0.98 , col . g / max ( col . r , 1e-3 ) ) * smoothstep ( 0.80 , 0.50 , col . b / max ( col . g , 1e-3
+Scene2D/ClockworkBuds.frag	hueP	main: local = [x] / r1
+Scene2D/ClockworkBuds.frag	hueP	main: local = vec3 ( [q] , z ) / CORE
+Scene2D/ClockworkBuds.frag	hueP	main: n += ( part == 1 ? 1.0 : - 1.0 ) * across * [lon] * ( 0.35 + 0.25 * clamp ( audioBassSlow , 0.0 , 1.0 ) ) * smoothstep ( 0.0 , 0.3 , rho )
+Scene2D/ClockworkBuds.frag	hueP	main: n += across * [rib] * abs ( rib ) * 2.6 * ribbed
+Scene2D/ClockworkBuds.frag	hueP	main: n += across * sign ( [lon] ) * 0.8 * matRound ( edge , 0.035 )
+Scene2D/ClockworkBuds.frag	hueP	main: skin = matGrain ( skin , uv , 3.2 , 0.05 ) * ( part == 1 ? mix ( 0.80 , 1.10 , smoothstep ( 0.0 , 1.3 , [lat] ) ) : mix ( 1.15 , 0.85 , smoothstep ( 0.3 , 1.9 , lat ) ) )
+Scene2D/ClockworkBuds.frag	hueP	main: vec2 side = vec2 ( - [local] . y , local . x ) / max ( r , 1e-3 )
+Scene2D/ClockworkBuds.frag	hueP	main: vec3 gn = matNormal ( back * [q] / max ( r , 1e-3 ) * 1.4 * clamp ( ( r - rim ) / 0.030 , - 1.0 , 1.0 ) )
+Scene2D/ClockworkBuds.frag	hueP	main: vec3 n = normalize ( vec3 ( local . xy + [side] * 0.50 * gx * abs ( gx ) * on , local . z ) ) , base = mix ( c2 , gk - 2.0 * floor ( 0.5 * gk ) < 0.5 ? c2 : c2 * c2 * 0.85 , on )
+Scene2D/ClockworkBuds.frag	hueP	main: vec3 n = part == 1 ? local : - local , across = vec3 ( - [local] . y , local . x , 0.0 ) / max ( rho , 1e-3 )
+Scene2D/ClockworkBuds.frag	hueP	main: vec3 x = o + d * [t]
+Scene2D/ClockworkBuds.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/ClockworkBuds.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/ClockworkBuds.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
+Scene2D/CloudVolutes.frag	audioBassSlow	main: vec2 slope = - dir * y * [round1] / sqrt ( max ( 1.0 - 0.8 * y * y , 0.1 ) ) * seen + puff
+Scene2D/CloudVolutes.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/CloudVolutes.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/CloudVolutes.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/CloudVolutes.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/CloudVolutes.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/CloudVolutes.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/CollatzFractalTreeAbyss.frag	audioBassSlow	main: float needle_glow = exp ( - trap * ( 20.0 + 10.0 * audioCentroid ) * ndl / ( 1.0 + 0.45 * [audioBassSlow] ) ) * glw
 Scene2D/CollatzFractalTreeAbyss.frag	audioCentroid	main: float needle_glow = exp ( - trap * ( 20.0 + 10.0 * [audioCentroid] ) * ndl / ( 1.0 + 0.45 * audioBassSlow ) ) * glw
 Scene2D/CollatzFractalTreeAbyss.frag	audioKick	main: vec3 needle_tint = vec3 ( 1.2 , 1.4 , 1.8 ) * needle_glow * ( 1.0 + 1.0 * [audioKick] )
@@ -534,6 +611,23 @@ Scene2D/ColourSolidFlight.frag	audioSectionId	main: col += ( mix ( [k1] , k2 , 0
 Scene2D/ColourSolidFlight.frag	audioSectionPrev	main: col += ( mix ( [k1] , k2 , 0.5 ) * veil * 0.09 * glow + k1 * star * 0.6 ) * fade
 Scene2D/ColourSolidFlight.frag	audioSwell	main: col += ( mix ( k1 , k2 , 0.5 ) * veil * 0.09 * [glow] + k1 * star * 0.6 ) * fade
 Scene2D/ColourSolidFlight.frag	hueP	main: col += ( mix ( [k1] , k2 , 0.5 ) * veil * 0.09 * glow + k1 * star * 0.6 ) * fade
+Scene2D/ConeScales.frag	audioBassSlow	main: slope = mix ( slope , - ( 0.95 + 0.45 * clamp ( [audioBassSlow] , 0.0 , 1.0 ) ) * k / sqrt ( max ( 1.0 - 0.9 * min ( kd * kd , 1.0 ) , 0.1 ) ) , on )
+Scene2D/ConeScales.frag	audioBassSlow	main: vec3 no = normalize ( o - td * [slope] . x - tw * slope . y ) , n = normalize ( no . x * o1 + no . y * o2 + no . z * o3 )
+Scene2D/ConeScales.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/ConeScales.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/ConeScales.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/ConeScales.frag	audioSwell	main: float d = 1.0 - pow ( pow ( [y] . x , 1.7 ) + pow ( y . y , 1.7 ) , 0.588235 )
+Scene2D/ConeScales.frag	audioSwell	main: float d = pow ( pow ( [y] . x , 1.7 ) + pow ( y . y , 1.7 ) , 0.588235 ) - 1.0
+Scene2D/ConeScales.frag	audioSwell	main: float x = b_e . x , y = b_e . y , tip = smoothstep ( - 0.25 , 0.75 , x ) , rib = sin ( 26.0 * [y] / ( 0.55 + 0.6 * x + 0.35 ) ) , fine = smoothstep ( 30.0 , 70.0 , show )
+Scene2D/ConeScales.frag	audioSwell	main: lit *= ( 0.72 + 0.44 * ball ) * mix ( 0.62 , 1.0 , smoothstep ( 0.0 , 0.45 , z ) ) * [shade] * cover * smoothstep ( 0.0 , 1.7 * aa , b_d ) * ( 1.0 + 0.25 * b_open * tip )
+Scene2D/ConeScales.frag	audioSwell	main: slope = mix ( slope , - ( 0.95 + 0.45 * clamp ( audioBassSlow , 0.0 , 1.0 ) ) * [k] / sqrt ( max ( 1.0 - 0.9 * min ( kd * kd , 1.0 ) , 0.1 ) ) , on )
+Scene2D/ConeScales.frag	audioSwell	main: slope = mix ( slope , vec2 ( 1.0 , sign ( [y] ) ) * - s / sqrt ( max ( 1.0 - 0.9 * min ( sd * sd , 1.0 ) , 0.1 ) ) , seed )
+Scene2D/ConeScales.frag	audioSwell	main: vec2 ax = vec2 ( 1.02 , 0.80 * ( 1.0 - 0.55 * b_open ) ) , d_out = normalize ( sign ( [b_e] ) * pow ( abs ( b_e ) / ax , vec2 ( 0.7 ) ) / ax + 1e-4 )
+Scene2D/ConeScales.frag	audioSwell	main: vec2 y = abs ( e ) / [ax]
+Scene2D/ConeScales.frag	audioSwell	main: vec3 no = normalize ( o - td * [slope] . x - tw * slope . y ) , n = normalize ( no . x * o1 + no . y * o2 + no . z * o3 )
+Scene2D/ConeScales.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/ConeScales.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/ConeScales.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/ConformalKaleidoBloom.frag	audioKick	mirrorPlay: q = ( 1.0 - 0.24 * clamp ( [audioKick] , 0.0 , 1.0 ) * heart ) * ( cos ( t ) * q + sin ( t ) * vec2 ( - q . y , q . x ) )
 Scene2D/ConformalKaleidoBloom.frag	audioSnare	mirrorPlay: q = ( 1.0 - 0.24 * clamp ( audioKick , 0.0 , 1.0 ) * [heart] ) * ( cos ( t ) * q + sin ( t ) * vec2 ( - q . y , q . x ) )
 Scene2D/ConicSectionDance.frag	audioSpread	main: col += [famLight] ( fh , 0.15 + 0.7 * fract ( hc * 3.3 + 0.1 * floor ( u + 0.5 ) ) , 0.2 * exp ( - pow ( d / width , 2.0 ) ) ) * g * reach * fade * 0.3
@@ -580,6 +674,49 @@ Scene2D/DarningStitchField.frag	audioSpread	main: float fx = fract ( x / [ls] ) 
 Scene2D/DarningStitchField.frag	audioSpread	main: float id = floor ( x / [ls] )
 Scene2D/DarningStitchField.frag	audioSpread	main: float off = ( hash11 ( row * 3.7 ) + t * ( 0.2 + 0.3 * hash11 ( row * 7.1 ) ) * 0.2 / 0.15 ) * [ls]
 Scene2D/DarningStitchField.frag	audioSpread	main: vec2 cp = vec2 ( ( id + 0.5 ) * [ls] - off , ( row + 0.5 ) / R )
+Scene2D/DecoSunrise.frag	audioBassSlow	main: slope = ( side * - x * 0.70 + o * 0.20 - gone / lg * 1.15 * smoothstep ( 0.24 , 0.0 , d ) ) * [lift] * clear1 - o * 0.45 * y * y
+Scene2D/DecoSunrise.frag	audioBassSlow	main: slope = o * - ( 2.0 * y - 1.0 ) * 1.05 * [lift]
+Scene2D/DecoSunrise.frag	audioBassSlow	main: slope = o * - matRound ( ( 1.0 - f ) * edge1 / 4.0 , 0.075 ) * 0.9 * [lift]
+Scene2D/DecoSunrise.frag	audioBassSlow	main: slope = side * - sgn * 0.52 * [lift] * smoothstep ( px , - px , e3 / gy ) - o * 0.15
+Scene2D/DecoSunrise.frag	audioBassSlow	main: slope = side * - sgn * 0.62 * [lift]
+Scene2D/DecoSunrise.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/DecoSunrise.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/DecoSunrise.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/DecoSunrise.frag	audioSwell	main: base = mix ( base , A * 0.62 , smoothstep ( - px , px , [e3] / gy ) )
+Scene2D/DecoSunrise.frag	audioSwell	main: base = mix ( base , B , smoothstep ( - px , px , [e2] / gy ) )
+Scene2D/DecoSunrise.frag	audioSwell	main: base = mix ( hot , light , smoothstep ( - px , px , [e1] / gy ) )
+Scene2D/DecoSunrise.frag	audioSwell	main: col *= mix ( 0.35 , 1.0 , smoothstep ( 0.0 , 1.8 * [px] , 1.0 - r ) ) * shade * mix ( 0.86 , 1.22 , smoothstep ( - 0.25 , 0.85 , q . y / R ) ) * ( 1.0 + 1.7 * slant )
+Scene2D/DecoSunrise.frag	audioSwell	main: col = ( col + [base] * glow ) * cut
+Scene2D/DecoSunrise.frag	audioSwell	main: cut = mix ( 0.35 , 1.0 , smoothstep ( 0.0 , 0.022 , min ( min ( abs ( [e1] ) , abs ( e2 ) ) , abs ( e3 ) ) / gy ) ) * mix ( 0.70 , 1.0 , smoothstep ( 0.0 , 0.08 , ( 0.5 - abs ( v ) ) *
+Scene2D/DecoSunrise.frag	audioSwell	main: cut = mix ( 0.40 , 1.0 , smoothstep ( 0.0 , 0.055 , f * [edge1] / 4.0 ) ) * mix ( 0.6 , 1.0 , smoothstep ( 0.0 , 1.6 * px , ( 1.0 - f ) * edge1 / 4.0 ) )
+Scene2D/DecoSunrise.frag	audioSwell	main: float lg = length ( gone ) , d = [e] / lg , clear1 = smoothstep ( 0.20 , 0.06 , pt ) , lip = smoothstep ( 0.13 + pt , 0.13 - pt , d ) * smoothstep ( 0.50 , 0.32 , e )
+Scene2D/DecoSunrise.frag	audioSwell	main: float reeds = big > 0.5 ? 48.0 : 32.0 , v = 2.0 * fract ( [reeds] * a / Tau ) - 1.0 , fine = mod ( m , 2.0 ) * smoothstep ( 0.035 , 0.085 , unit / 4.0 ) * smoothstep ( 3.0 , 8.0 , Tau * r / reeds / px )
+Scene2D/DecoSunrise.frag	audioSwell	main: float ridge = abs ( [v] ) * len , valley = ( 0.5 - abs ( v ) ) * len
+Scene2D/DecoSunrise.frag	audioSwell	main: float sc = Tau / ( rays * 0.5 ) , b = a / [sc] , v = b - floor ( b ) - 0.5 , sgn = v < 0.0 ? - 1.0 : 1.0 , len = sc * r , y = r / edge1 + 0.34 * abs ( v )
+Scene2D/DecoSunrise.frag	audioSwell	main: float sc = Tau / rays , b = a / [sc] , m = floor ( b ) , v = b - m - 0.5 , sgn = v < 0.0 ? - 1.0 : 1.0 , len = sc * r
+Scene2D/DecoSunrise.frag	audioSwell	main: float unit = [R] * s , px = px1 / unit , r = length ( q ) / R , a = atan ( q . x , q . y ) - turn , big = mod ( i , 2.0 ) < 0.5 ? 1.0 : 0.0
+Scene2D/DecoSunrise.frag	audioSwell	main: float x = 2.0 * fract ( a / [tier] + 0.5 * mod ( m , 2.0 ) ) - 1.0 , round1 = sqrt ( max ( 1.0 - x * x , 0.0 ) ) , e = 0.42 + 0.58 * round1 - f , low = 1.0
+Scene2D/DecoSunrise.frag	audioSwell	main: float xu = 2.0 * fract ( a / [tier] + 0.5 * mod ( m + 1.0 , 2.0 ) ) - 1.0 , ru = sqrt ( max ( 1.0 - xu * xu , 0.0 ) )
+Scene2D/DecoSunrise.frag	audioSwell	main: float y = ( r - edge1 ) / ( Hoop - [edge1] )
+Scene2D/DecoSunrise.frag	audioSwell	main: float y = r / [edge1] * 4.0 , run = y - 0.24 * t , m = floor ( run ) , f = run - m , c = mod ( m , 4.0 )
+Scene2D/DecoSunrise.frag	audioSwell	main: float y = r / [edge1] , N = big > 0.5 ? 14.0 : 10.0 , tier = Tau / N , T = log ( max ( y , 0.02 ) ) / tier - 0.17 * t , m = floor ( T ) , f = T - m , pt = px / ( tier
+Scene2D/DecoSunrise.frag	audioSwell	main: metal = - 0.5 * smoothstep ( 1.2 * px , 0.0 , min ( abs ( [v] ) , 0.5 - abs ( v ) ) * len ) * step ( e3 , 0.0 )
+Scene2D/DecoSunrise.frag	audioSwell	main: slope -= [side] * v * 0.95 * fine
+Scene2D/DecoSunrise.frag	audioSwell	main: slope = ( side * - [x] * 0.70 + o * 0.20 - gone / lg * 1.15 * smoothstep ( 0.24 , 0.0 , d ) ) * lift * clear1 - o * 0.45 * y * y
+Scene2D/DecoSunrise.frag	audioSwell	main: slope = [o] * - ( 2.0 * y - 1.0 ) * 1.05 * lift
+Scene2D/DecoSunrise.frag	audioSwell	main: slope = [o] * - ( 2.0 * y - 1.0 ) * mix ( 0.4 , 1.4 , smoothstep ( 2.0 , 6.0 , ( 1.0 - Hoop ) / px ) )
+Scene2D/DecoSunrise.frag	audioSwell	main: slope = [side] * - sgn * 0.52 * lift * smoothstep ( px , - px , e3 / gy ) - o * 0.15
+Scene2D/DecoSunrise.frag	audioSwell	main: slope = [side] * - sgn * 0.62 * lift
+Scene2D/DecoSunrise.frag	audioSwell	main: slope = mix ( slope , - [o] * 1.5 * yb * yb , in1 )
+Scene2D/DecoSunrise.frag	audioSwell	main: slope = o * - [matRound] ( ( 1.0 - f ) * edge1 / 4.0 , 0.075 ) * 0.9 * lift
+Scene2D/DecoSunrise.frag	audioSwell	main: turn = go * Wide / [w] . x
+Scene2D/DecoSunrise.frag	audioSwell	main: vec2 gone = o + side * 1.16 * [x] / max ( round1 , 0.2 )
+Scene2D/DecoSunrise.frag	audioSwell	main: vec2 o = [q] / max ( length ( q ) , 1e-5 ) , side = vec2 ( o . y , - o . x )
+Scene2D/DecoSunrise.frag	audioSwell	main: x = 2.0 * fract ( a / [tier] + 0.5 * mod ( m , 2.0 ) ) - 1.0
+Scene2D/DecoSunrise.frag	hueP	main: col = ( col + [base] * glow ) * cut
+Scene2D/DecoSunrise.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/DecoSunrise.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/DecoSunrise.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/DelaunayDiscs.frag	audioMode	main: float ang = atan ( bl . y , bl . x ) + [dir] * T * ( 0.3 + 0.2 * hash21 ( bid + ring ) ) + hash21 ( bid + ring * 3.0 ) * 6.28
 Scene2D/DelaunayDiscs.frag	audioRoughness	main: float ang = atan ( bl . y , bl . x ) + [dir] * T * ( 0.3 + 0.2 * hash21 ( bid + ring ) ) + hash21 ( bid + ring * 3.0 ) * 6.28
 Scene2D/DelaunayDiscs.frag	audioSpread	main: float ang = atan ( bl . y , bl . x ) + [dir] * T * ( 0.3 + 0.2 * hash21 ( bid + ring ) ) + hash21 ( bid + ring * 3.0 ) * 6.28
@@ -659,6 +796,34 @@ Scene2D/ErodedLand.frag	audioValence	main: col = [col] / ( 1.0 + 0.3 * max ( col
 Scene2D/EuplectellaLatticeTunnel.frag	audioSwell	main: col += famLight ( fh , 0.6 , 0.6 ) * inner . x * [glow]
 Scene2D/EuplectellaLatticeTunnel.frag	hueP	main: col += [famLight] ( fh , 0.35 , 0.3 ) * outer . x * back
 Scene2D/EuplectellaLatticeTunnel.frag	hueP	main: col += [famLight] ( fh , 0.6 , 0.6 ) * inner . x * glow
+Scene2D/EvertingRings.frag	audioBassSlow	main: [else] col = knobOf ( dir * r / max ( hole - 2.0 * t2 , 1e-3 ) ) * smoothstep ( 0.0 , 3.0 * ph , 1.0 - 3.0 * xh )
+Scene2D/EvertingRings.frag	audioBassSlow	main: [else] if ( u > 0.0 )
+Scene2D/EvertingRings.frag	audioBassSlow	main: col = ballOf ( base , dir * min ( [xh] / 0.86 , 1.0 ) * 0.95 + side * 0.42 * gx * smoothstep ( 0.1 , 0.5 , xh ) ) * ( 0.50 + 0.50 * smoothstep ( 1.0 , 0.75 , abs ( gx ) ) )
+Scene2D/EvertingRings.frag	audioBassSlow	main: col = mix ( ballOf ( c3 , dir * [xh] ) , col , small )
+Scene2D/EvertingRings.frag	audioBassSlow	main: col = mix ( col , ( matGloss ( mix ( leaf , c4 , 0.35 * smoothstep ( 0.75 , 0.2 , tt ) ) , normalize ( vec3 ( side * ( k / sec ) * 0.95 + dir * ( 1.5 * [tt] - 0.75 ) , 0.8 ) ) , 0.08 ) + 0.08 *
+Scene2D/EvertingRings.frag	audioBassSlow	main: col = mix ( col , knobOf ( dir * [xh] / 0.25 ) , smoothstep ( ph , - ph , xh - 0.25 ) )
+Scene2D/EvertingRings.frag	audioBassSlow	main: col = mix ( col , ore ( normalize ( vec3 ( dir * clamp ( ( [xh] - 0.92 ) / 0.08 , - 1.0 , 1.0 ) , 0.6 ) ) , 0.20 ) , smoothstep ( - ph , ph , xh - 0.84 ) )
+Scene2D/EvertingRings.frag	audioBassSlow	main: col = tubeSkin ( u , dir , an , r / [tube] , skin , ca , cb , arms , turns * 0.50 * t , px / tube )
+Scene2D/EvertingRings.frag	audioBassSlow	main: col = tubeSkin ( u2 , dir , an , r / [t2] , 0 , tri < 0.5 ? c2 : c1 , c4 , - way * 5.0 , - turns * 0.55 * t , px / t2 )
+Scene2D/EvertingRings.frag	audioBassSlow	main: float broad = 0.93 * sec * xh * sqrt ( max ( 1.0 - pow ( abs ( 2.0 * [tt] - 1.0 ) , 3.0 ) , 0.0 ) ) , d = broad - abs ( k ) * xh , on = smoothstep ( - ph , ph , d )
+Scene2D/EvertingRings.frag	audioBassSlow	main: float gore = an * 10.0 / Tau + 0.8 * [xh] * xh + turns * 0.35 * t , gk = floor ( gore ) , gx = 2.0 * ( gore - gk ) - 1.0
+Scene2D/EvertingRings.frag	audioBassSlow	main: float hole = R - tube , small = smoothstep ( 9.0 , 22.0 , [hole] / px ) , xh = r / max ( hole , 1e-3 ) , ph = px / max ( hole , 1e-3 )
+Scene2D/EvertingRings.frag	audioBassSlow	main: float t2 = 0.33 * hole , R2 = hole - t2 , u2 = ( r - R2 ) / [t2]
+Scene2D/EvertingRings.frag	audioBassSlow	main: float u = ( r - R ) / [tube]
+Scene2D/EvertingRings.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/EvertingRings.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/EvertingRings.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/EvertingRings.frag	audioSwell	tubeSkin: float half1 = 0.5 / length ( G1 ) , n = 1.7 * tilt1 / 3.14159265 , y = wound * 0.8658 , fy = fract ( y ) - 0.5 , l = length ( vec2 ( [f1] * half1 , fy / ( 1.6 * n ) * length ( G1 ) / max ( G1 .
+Scene2D/EvertingRings.frag	audioSwell	tubeSkin: float pg = pu * length ( vec2 ( [G1] . x , G1 . y / max ( up , 0.2 ) ) ) , fine = smoothstep ( 0.50 , 0.20 , pg ) , k1 = floor ( g1 ) , f1 = 2.0 * ( g1 - k1 ) - 1.0 , p1 = k1 -
+Scene2D/EvertingRings.frag	audioSwell	tubeSkin: return col * [shade] * smoothstep ( 0.0 , 2.5 * pu , 1.0 - abs ( u ) ) * mix ( 0.62 , 1.0 , smoothstep ( 0.0 , 0.45 , up ) )
+Scene2D/EvertingRings.frag	audioSwell	tubeSkin: sl = - ( normalize ( [G1] ) * f1 * ( 0.35 + 0.65 * f1 * f1 ) + normalize ( G2 ) * f2 * ( 0.35 + 0.65 * f2 * f2 ) ) * 0.95
+Scene2D/EvertingRings.frag	audioSwell	tubeSkin: sl = - normalize ( [G1] ) * f1 * ( 0.30 + 0.80 * f1 * f1 ) * ( strung ? - 0.6 : 1.15 )
+Scene2D/EvertingRings.frag	audioSwell	tubeSkin: sl = mix ( sl , ( normalize ( [G1] ) * sign ( f1 ) * ( abs ( f1 ) - 1.0 ) + normalize ( G2 ) * sign ( f2 ) * ( abs ( f2 ) - 1.0 ) ) * - 3.0 , edge )
+Scene2D/EvertingRings.frag	audioSwell	tubeSkin: sl = mix ( sl , vec2 ( normalize ( [G1] ) * f1 + normalize ( vec2 ( - G1 . y , G1 . x ) ) * fy * 2.0 * sign ( arms ) ) * - 1.5 , is )
+Scene2D/EvertingRings.frag	audioSwell	tubeSkin: vec3 N0 = vec3 ( dir * u , up ) , n = normalize ( N0 - 0.80 * ( [sl] . y * vec3 ( dir * up , - u ) + sl . x * vec3 ( side , 0.0 ) ) )
+Scene2D/EvertingRings.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/EvertingRings.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/EvertingRings.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/ExposureLab.frag	audioSectionId	expLook: sum += w * [col]
 Scene2D/ExposureLab.frag	audioSectionId	expLook: vec3 mean = [sum] / ws
 Scene2D/ExposureLab.frag	audioSectionId	main: col += [gLabW] [ i ] * labShown ( i , expLook ( gLabK [ i ] , gLabV [ i ] , q , t , L , wd ) , lt , p )
@@ -672,6 +837,45 @@ Scene2D/FairyLightTunnel.frag	audioSwell	main: col += bc * b * ( exp ( - pow ( d
 Scene2D/FairyLightTunnel.frag	hueP	main: col += [bc] * b * ( exp ( - pow ( d / rb , 2.0 ) ) * 1.5 + 0.25 * exp ( - d / ( 3.0 * rb ) ) ) * fade * glow
 Scene2D/FanVaultFlight.frag	audioSwell	main: col += vec3 ( 1.0 , 0.75 , 0.35 ) * ( flame * 2.0 + exp ( - dd * 18.0 ) * 0.12 ) * flick * ( 0.7 + 0.6 * [swell] )
 Scene2D/FeatherBarbuleComb.frag	audioSwell	main: gust += exp ( - pow ( ( along - c ) / w , 2.0 ) ) * ( 0.4 + 0.6 * sin ( 1.3 * t * ( 1.0 + [fk] ) + fk ) )
+Scene2D/FeatherCoat.frag	audioSwell	main: d = min ( d , abs ( b - where ) + 0.003 - 0.014 * max ( y - 0.35 , 0.0 ) * step ( [z] , 0.40 ) - ( y < 0.35 ? - 1.0 : 0.0 ) )
+Scene2D/FeatherCoat.frag	audioSwell	main: float A = 1.0 / ( e * e ) - 1.0 / ( w * w ) , B = [c] / ( r * e * e ) , C = ( c * c / ( e * e ) - 1.0 ) / ( r * r ) + 1.0 / ( w * w )
+Scene2D/FeatherCoat.frag	audioSwell	main: float at = - [insideAt] ( r , frameAt ( min ( r , 1.1 ) , atan ( q . y , q . x ) , who , age ) , age ) * size , over = - insideAt ( ro , frameAt ( min ( ro , 1.1 ) , atan ( o . y ,
+Scene2D/FeatherCoat.frag	audioSwell	main: float big = ( 0.80 + 0.10 * clamp ( audioSwell , 0.0 , 1.0 ) ) * w , bc = l - 2.05 * w , y = av / [big] + 0.09 * rag , bb = ( o . x - 0.35 * av - bc ) / big + 0.06 * rag , soft =
+Scene2D/FeatherCoat.frag	audioSwell	main: float comb0 = [b] / step0 , comb1 = 2.0 * comb0 , wave0 = mix ( cos ( Tau * comb0 ) , cos ( Tau * comb1 ) , f1 ) , groove = mix ( 0.5 - 0.5 * sin ( Tau * comb0 ) , 0.5 - 0.5 * sin ( Tau * comb1 ) ,
+Scene2D/FeatherCoat.frag	audioSwell	main: float e = 1.7 * w , c = l - e , half1 = asin ( clamp ( w * mix ( 0.30 , 1.0 , smoothstep ( - 0.1 * [c] , 0.80 * c , r ) ) / max ( r , 1e-3 ) , 0.0 , 1.0 ) )
+Scene2D/FeatherCoat.frag	audioSwell	main: float hand = b_who < 0.5 ? 1.0 : - 1.0 , shear = - hand * [r] * bendAt ( b_age )
+Scene2D/FeatherCoat.frag	audioSwell	main: float r = length ( [q] ) / max ( size , 1e-3 ) , ro = length ( o ) / max ( size , 1e-3 )
+Scene2D/FeatherCoat.frag	audioSwell	main: float size = max ( sizeAt ( b_age ) , 1e-3 ) , r = length ( [q] ) / size , a = atan ( q . y , q . x ) , x = frameAt ( r , a , b_who , b_age ) , pw = px / size
+Scene2D/FeatherCoat.frag	audioSwell	main: float size = sizeAt ( age ) , r = length ( [q] ) / max ( size , 1e-3 )
+Scene2D/FeatherCoat.frag	audioSwell	main: half1 = min ( half1 , acos ( clamp ( ( B - sqrt ( max ( [B] * B - A * C , 0.0 ) ) ) / A , - 1.0 , 1.0 ) ) )
+Scene2D/FeatherCoat.frag	audioSwell	main: if ( r < 0.09 || insideAt ( r , frameAt ( r , atan ( [q] . y , q . x ) , who , age ) , age ) > 0.0 )
+Scene2D/FeatherCoat.frag	audioSwell	main: o = r * vec2 ( cos ( [f] ) , sin ( f ) )
+Scene2D/FeatherCoat.frag	audioSwell	main: slope += ( across * [way] * 0.72 - along * 0.69 ) * 0.22 * wave0 * show
+Scene2D/FeatherCoat.frag	audioSwell	main: vec2 along = normalize ( outw + [side] * shear ) , across = hand * vec2 ( - along . y , along . x )
+Scene2D/FeatherCoat.frag	audioSwell	main: vec2 barb = back * ( across * [way] * 0.72 + along * 0.69 )
+Scene2D/FeatherCoat.frag	audioSwell	main: vec2 outw = [q] / max ( length ( q ) , 1e-4 ) , side = vec2 ( - outw . y , outw . x )
+Scene2D/FeatherCoat.frag	audioSwell	main: vec2 slope = - [across] * ( 0.90 * o . y / w + way * 0.45 * matRound ( d , 0.16 * w ) ) + along * ( 0.30 - 0.80 * smoothstep ( 0.55 , 1.0 , along0 ) - 0.30 * lift * ( 0.6 + 0.8 * clamp ( audioBassSlow , 0.0 ,
+Scene2D/FeatherCoat.frag	audioSwell	main: vec3 bn = matNormal ( - [o0] * ( 1.1 * rho / sqrt ( max ( 1.0 - 0.85 * min ( rho * rho , 1.0 ) , 0.15 ) ) - 1.5 * clear * ( 0.4 - up ) ) )
+Scene2D/FeatherCoat.frag	audioSwell	main: vec3 bone = matGloss ( mix ( c , palOf ( 4.0 ) , 0.22 ) * 1.1 , matNormal ( back * ( - across * clamp ( [o] . y / thick , - 1.0 , 1.0 ) ) ) , 0.6 )
+Scene2D/FeatherCoat.frag	hueP	main: d = min ( d , abs ( b - where ) + 0.003 - 0.014 * max ( y - 0.35 , 0.0 ) * step ( [z] , 0.40 ) - ( y < 0.35 ? - 1.0 : 0.0 ) )
+Scene2D/FeatherCoat.frag	hueP	main: float A = 1.0 / ( e * e ) - 1.0 / ( w * w ) , B = [c] / ( r * e * e ) , C = ( c * c / ( e * e ) - 1.0 ) / ( r * r ) + 1.0 / ( w * w )
+Scene2D/FeatherCoat.frag	hueP	main: float at = - [insideAt] ( r , frameAt ( min ( r , 1.1 ) , atan ( q . y , q . x ) , who , age ) , age ) * size , over = - insideAt ( ro , frameAt ( min ( ro , 1.1 ) , atan ( o . y ,
+Scene2D/FeatherCoat.frag	hueP	main: float comb0 = [b] / step0 , comb1 = 2.0 * comb0 , wave0 = mix ( cos ( Tau * comb0 ) , cos ( Tau * comb1 ) , f1 ) , groove = mix ( 0.5 - 0.5 * sin ( Tau * comb0 ) , 0.5 - 0.5 * sin ( Tau * comb1 ) ,
+Scene2D/FeatherCoat.frag	hueP	main: float e = 1.7 * w , c = l - e , half1 = asin ( clamp ( w * mix ( 0.30 , 1.0 , smoothstep ( - 0.1 * [c] , 0.80 * c , r ) ) / max ( r , 1e-3 ) , 0.0 , 1.0 ) )
+Scene2D/FeatherCoat.frag	hueP	main: float hand = b_who < 0.5 ? 1.0 : - 1.0 , shear = - hand * [r] * bendAt ( b_age )
+Scene2D/FeatherCoat.frag	hueP	main: float r = length ( [q] ) / max ( size , 1e-3 ) , ro = length ( o ) / max ( size , 1e-3 )
+Scene2D/FeatherCoat.frag	hueP	main: float size = max ( sizeAt ( b_age ) , 1e-3 ) , r = length ( [q] ) / size , a = atan ( q . y , q . x ) , x = frameAt ( r , a , b_who , b_age ) , pw = px / size
+Scene2D/FeatherCoat.frag	hueP	main: float size = sizeAt ( age ) , r = length ( [q] ) / max ( size , 1e-3 )
+Scene2D/FeatherCoat.frag	hueP	main: half1 = min ( half1 , acos ( clamp ( ( B - sqrt ( max ( [B] * B - A * C , 0.0 ) ) ) / A , - 1.0 , 1.0 ) ) )
+Scene2D/FeatherCoat.frag	hueP	main: if ( r < 0.09 || insideAt ( r , frameAt ( r , atan ( [q] . y , q . x ) , who , age ) , age ) > 0.0 )
+Scene2D/FeatherCoat.frag	hueP	main: o = r * vec2 ( cos ( [f] ) , sin ( f ) )
+Scene2D/FeatherCoat.frag	hueP	main: slope += ( across * [way] * 0.72 - along * 0.69 ) * 0.22 * wave0 * show
+Scene2D/FeatherCoat.frag	hueP	main: vec2 along = normalize ( outw + [side] * shear ) , across = hand * vec2 ( - along . y , along . x )
+Scene2D/FeatherCoat.frag	hueP	main: vec2 barb = back * ( across * [way] * 0.72 + along * 0.69 )
+Scene2D/FeatherCoat.frag	hueP	main: vec2 outw = [q] / max ( length ( q ) , 1e-4 ) , side = vec2 ( - outw . y , outw . x )
+Scene2D/FeatherCoat.frag	hueP	main: vec2 slope = - [across] * ( 0.90 * o . y / w + way * 0.45 * matRound ( d , 0.16 * w ) ) + along * ( 0.30 - 0.80 * smoothstep ( 0.55 , 1.0 , along0 ) - 0.30 * lift * ( 0.6 + 0.8 * clamp ( audioBassSlow , 0.0 ,
+Scene2D/FeatherCoat.frag	hueP	main: vec3 bn = matNormal ( - [o0] * ( 1.1 * rho / sqrt ( max ( 1.0 - 0.85 * min ( rho * rho , 1.0 ) , 0.15 ) ) - 1.5 * clear * ( 0.4 - up ) ) )
+Scene2D/FeatherCoat.frag	hueP	main: vec3 bone = matGloss ( mix ( c , palOf ( 4.0 ) , 0.22 ) * 1.1 , matNormal ( back * ( - across * clamp ( [o] . y / thick , - 1.0 , 1.0 ) ) ) , 0.6 )
 Scene2D/FiberEndWallTunnel.frag	audioSwell	main: col += [dotc] * 0.15 * exp ( - length ( l ) * 6.0 )
 Scene2D/FiberEndWallTunnel.frag	hueP	main: col += [dotc] * 0.15 * exp ( - length ( l ) * 6.0 )
 Scene2D/FiberOpticChandelier.frag	audioSwell	main: col += cc * core * ( 0.05 + 0.15 * e + [pulse] * ( 0.2 + 1.5 * e ) )
@@ -708,6 +912,58 @@ Scene2D/FlowPaintLab.frag	audioSectionPrev	flowLook: sum += w * [c]
 Scene2D/FlowPaintLab.frag	audioSectionPrev	flowLook: vec3 avg = [sum] / wsum
 Scene2D/FlowPaintLab.frag	audioSectionPrev	main: col += [gLabW] [ i ] * labShown ( i , flowLook ( gLabK [ i ] , gLabV [ i ] , q , t , len , sc ) , lt , p )
 Scene2D/FlowPaintLab.frag	audioSectionPrev	main: finish ( max ( col / max ( [ws] , 1e-3 ) , 0.0 ) * gLabShade )
+Scene2D/FlutedMedallions.frag	audioBassSlow	main: slope = side * c1 * 0.95 * [deep] - o * ( matRound ( d , 0.12 * rho ) - 0.5 * x )
+Scene2D/FlutedMedallions.frag	audioBassSlow	main: slope = side * c1 * 1.05 * [deep] * mix ( 0.5 , 1.0 , burst ) * mix ( 1.0 , 0.55 , x ) - o * ( matRound ( d , 0.16 * rho ) * 0.95 - 0.35 * x )
+Scene2D/FlutedMedallions.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/FlutedMedallions.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/FlutedMedallions.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: body = matGrain ( body , 0.5 + 0.25 * [q] / S + who , 3.6 , 0.14 )
+Scene2D/FlutedMedallions.frag	audioSwell	main: body = mix ( body , inlay * mix ( 0.45 , 1.0 , smoothstep ( 1.0 , 0.70 , abs ( [v] ) ) ) , in1 )
+Scene2D/FlutedMedallions.frag	audioSwell	main: body = mix ( body , mix ( body , inlay , 0.55 * near1 * smoothstep ( 0.34 , 0.12 , y ) ) * mix ( 1.0 , mix ( 0.45 , 1.0 , smoothstep ( 1.0 , 0.80 , abs ( [v] ) ) ) , near1 ) , in1 )
+Scene2D/FlutedMedallions.frag	audioSwell	main: body = mix ( body , white * 0.9 , smoothstep ( 1.0 , 0.86 , [d] / ( 0.075 * rho ) ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: dark *= mix ( 0.38 , 1.0 , smoothstep ( - 0.055 , 0.075 , [over] / rho ) ) * mix ( 0.60 , 1.0 , smoothstep ( 0.0 , 0.05 , away / rho ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: float c = 2.0 * b + 16.0 * ( y - 0.150 ) * ( mod ( [num] , 2.0 ) < 0.5 ? 1.0 : - 1.0 ) , v = 2.0 * fract ( c ) - 1.0 , in1 = smoothstep ( - fz , fz , e ) * smoothstep ( 0.006 , 0.026 ,
+Scene2D/FlutedMedallions.frag	audioSwell	main: float c = b + mix ( 0.5 , 1.6 , slantP ) * mix ( 3.4 , 1.15 , [burst] ) * ( 1.0 - exp ( - 4.5 * d / rho ) ) * ( mod ( num , 2.0 ) < 0.5 ? 1.0 : - 1.0 ) , s1 = sin ( 0.5 * Tau
+Scene2D/FlutedMedallions.frag	audioSwell	main: float hub = 0.055 * S , y = [r] / hub
+Scene2D/FlutedMedallions.frag	audioSwell	main: float k = floor ( late - log ( [least] / ( 0.95 * s ) ) / Grow )
+Scene2D/FlutedMedallions.frag	audioSwell	main: float k = floor ( rank + off + 0.002 ) + 1.0 , rho = 0.95 * s * exp ( Grow * ( late - [k] ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: float kd = kindOf ( k , sort ) , away = r - rimAt ( k , kd , rho , [rho] / s , atan ( v . y , v . x ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: float kd = kindOf ( k , sort ) , rho = 0.95 * s * exp ( Grow * ( late - [k] ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: float len1 = clamp ( ( [e2] - 0.42 * wide ) / ( 0.24 * rho ) , 0.0 , 1.0 ) , blade = 0.13 * wide * 4.0 * len1 * ( 1.0 - len1 ) - abs ( u ) * wide
+Scene2D/FlutedMedallions.frag	audioSwell	main: float lip = clamp ( [d] / ( 0.075 * rho ) , 0.0 , 1.0 )
+Scene2D/FlutedMedallions.frag	audioSwell	main: float lobe = 8.0 * ( atan ( [o] . y , o . x ) / Tau + 0.02 * sceneTime ) , ls = sin ( 0.5 * Tau * lobe ) , lc = cos ( 0.5 * Tau * lobe ) * sign ( ls ) , lk = smoothstep ( 0.12 , 0.45 , y
+Scene2D/FlutedMedallions.frag	audioSwell	main: float over = length ( w ) - rimAt ( k , kd , rho , [rho] / s , atan ( w . y , w . x ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: float r = max ( length ( q ) , 1e-4 ) , rho = [top] * S , a = atan ( q . y , q . x ) , n , b = fluteAt ( num , kind , a , n ) , d = rimAt ( num , kind , rho , top , a
+Scene2D/FlutedMedallions.frag	audioSwell	main: float u = 2.0 * fract ( b ) - 1.0 , wide = Tau * [r] / n * 0.5 , e1 = ( 1.0 - abs ( u ) ) * wide , e2 = d , e = ( e1 + e2 - sqrt ( ( e1 - e2 ) * ( e1 - e2 ) +
+Scene2D/FlutedMedallions.frag	audioSwell	main: float v = 2.0 * fract ( b ) - 1.0 , y = [d] / rho , fz = 1.5 * px / rho , e = y - 0.115 - 0.085 * ( 1.0 - sqrt ( max ( 1.0 - v * v , 0.0 ) ) ) , in1 = smoothstep ( - fz , fz
+Scene2D/FlutedMedallions.frag	audioSwell	main: float x = clamp ( [d] / ( rho * 0.33 ) , 0.0 , 1.0 ) , deep = 0.80 + 0.45 * clamp ( audioBassSlow , 0.0 , 1.0 )
+Scene2D/FlutedMedallions.frag	audioSwell	main: float y = [d] / rho , half1 = 0.052 * near1 , e = half1 - abs ( y - 0.150 ) , fz = 1.5 * px / rho
+Scene2D/FlutedMedallions.frag	audioSwell	main: if ( length ( w ) > rimAt ( k , kd , rho , [rho] / s , atan ( w . y , w . x ) ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: knob = glazeOf ( knob , matNormal ( back * ( [o] * - 1.7 * y * y + vec2 ( - o . y , o . x ) * lc * 0.75 * lk ) ) , 1.0 ) * mix ( 0.35 , 1.0 , smoothstep ( 1.0 , 0.80 , y ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: o = [q] / r
+Scene2D/FlutedMedallions.frag	audioSwell	main: slope += ( [side] * v * 0.62 + o * 0.95 * smoothstep ( 0.030 , 0.0 , e ) ) * near1 * in1
+Scene2D/FlutedMedallions.frag	audioSwell	main: slope += ( [side] * v * 0.95 + o * sign ( y - 0.150 ) * - 1.1 * smoothstep ( 0.018 , 0.0 , e ) ) * near1 * in1
+Scene2D/FlutedMedallions.frag	audioSwell	main: slope += ( side * sign ( [u] ) * smoothstep ( 0.2 , - 0.2 , ( e1 - e2 ) / wide ) + o * smoothstep ( - 0.2 , 0.2 , ( e1 - e2 ) / wide ) ) * - 1.2 * near1 * smoothstep ( lip , 0.0 , abs ( e -
+Scene2D/FlutedMedallions.frag	audioSwell	main: slope = - o * ( 0.10 + 1.35 * pow ( 1.0 - [x] , 2.5 ) )
+Scene2D/FlutedMedallions.frag	audioSwell	main: slope = lip < 1.0 ? - o * cos ( 3.14159265 * [lip] ) * 1.3 : o * 0.75 * ( 1.0 - x )
+Scene2D/FlutedMedallions.frag	audioSwell	main: slope = side * [c1] * 0.95 * deep - o * ( matRound ( d , 0.12 * rho ) - 0.5 * x )
+Scene2D/FlutedMedallions.frag	audioSwell	main: slope = side * [c1] * 1.05 * deep * mix ( 0.5 , 1.0 , burst ) * mix ( 1.0 , 0.55 , x ) - o * ( matRound ( d , 0.16 * rho ) * 0.95 - 0.35 * x )
+Scene2D/FlutedMedallions.frag	audioSwell	main: top = [rho] / s
+Scene2D/FlutedMedallions.frag	audioSwell	main: vec2 o = [q] / r , side = vec2 ( - o . y , o . x ) , slope
+Scene2D/FlutedMedallions.frag	audioSwell	main: vec2 v = p - c + [leanOf] ( c - mid , scale ) * rho
+Scene2D/FlutedMedallions.frag	audioSwell	main: vec2 w = v + [e] * rho
+Scene2D/FlutedMedallions.frag	audioSwell	main: vec3 clay = kind < 0.5 || ( kind > 1.5 && kind < 2.5 ) ? mix ( pool , thin , smoothstep ( 0.10 , 1.0 , high ) * smoothstep ( 0.10 , 1.0 , high ) ) : [body] * high
+Scene2D/FlutedMedallions.frag	audioSwell	main: vec3 knob = ( so < 1.5 ? hot : white * 0.9 ) * mix ( 1.0 , mix ( 0.45 , 1.0 , sqrt ( abs ( [ls] ) ) ) , lk )
+Scene2D/FlutedMedallions.frag	audioSwell	main: vec3 thin = mix ( min ( 1.50 * body , vec3 ( 1.0 ) ) , ivory , 0.17 ) , pool = mix ( [body] * body * 0.9 + 0.22 * body , ( A . b - A . r > B . b - B . r ? A : B ) * 0.60 ,
+Scene2D/FlutedMedallions.frag	audioSwell	main: w = v + [e] * rho
+Scene2D/FlutedMedallions.frag	audioSwell	rimAt: return rho * mix ( 0.73 , 1.0 , open1 ) * ( 1.0 - [long1] + long1 * sqrt ( abs ( sin ( 0.5 * Tau * b ) ) + 0.0004 ) )
+Scene2D/FlutedMedallions.frag	hueP	main: slope = side * [c1] * 0.95 * deep - o * ( matRound ( d , 0.12 * rho ) - 0.5 * x )
+Scene2D/FlutedMedallions.frag	hueP	main: slope = side * [c1] * 1.05 * deep * mix ( 0.5 , 1.0 , burst ) * mix ( 1.0 , 0.55 , x ) - o * ( matRound ( d , 0.16 * rho ) * 0.95 - 0.35 * x )
+Scene2D/FlutedMedallions.frag	hueP	main: vec3 clay = kind < 0.5 || ( kind > 1.5 && kind < 2.5 ) ? mix ( pool , thin , smoothstep ( 0.10 , 1.0 , high ) * smoothstep ( 0.10 , 1.0 , high ) ) : [body] * high
+Scene2D/FlutedMedallions.frag	hueP	main: vec3 thin = mix ( min ( 1.50 * body , vec3 ( 1.0 ) ) , ivory , 0.17 ) , pool = mix ( [body] * body * 0.9 + 0.22 * body , ( A . b - A . r > B . b - B . r ? A : B ) * 0.60 ,
+Scene2D/FlutedMedallions.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/FlutedMedallions.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/FlutedMedallions.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/ForaminiferaSpiralShells.frag	audioSwell	main: vec3 cham_col = wall * shade * [light]
 Scene2D/ForaminiferaSpiralShells.frag	audioValence	main: vec3 cham_col = [wall] * shade * light
 Scene2D/ForaminiferaSpiralShells.frag	hueP	main: vec3 cham_col = [wall] * shade * light
@@ -719,6 +975,85 @@ Scene2D/FresnelSphereLattice.frag	audioSwell	main: col += [tone] * g * flash * f
 Scene2D/FresnelSphereLattice.frag	hueP	main: col += [tone] * g * flash * fade * min ( step_len , 0.05 ) * 4.0
 Scene2D/FuturisticCityFlight.frag	audioKick	main: float glow = exp ( - miss * miss * 6.0 ) * ( 1.0 + 0.8 * clamp ( [audioKick] , 0.0 , 1.0 ) )
 Scene2D/GasGiantAtmosphere.frag	audioKick	main: float glow = exp ( - dot ( xz - cc , xz - cc ) / 60.0 ) * is_storm * [fl] * sp
+Scene2D/GillCaps.frag	audioBassSlow	main: W = flatOf ( Q + b_nod * Bowl * max ( 1.0 - dot ( [W] , W ) , 0.0 ) , b_nod )
+Scene2D/GillCaps.frag	audioBassSlow	main: float at = ( length ( f ) - R * ( open < 0.0 ? 1.0 : [roundOf] ( f , who ) ) ) * cell , over = length ( f2 ) / R - 0.96
+Scene2D/GillCaps.frag	audioBassSlow	main: float crown = 0.40 + 0.035 * ( 1.0 - x * x ) , out1 = smoothstep ( crown - aa , crown + aa , aw ) , wide = smoothstep ( 4.0 , 10.0 , Tau / many * max ( [r] , 0.3 ) / q1 )
+Scene2D/GillCaps.frag	audioBassSlow	main: float cut = 0.80 + 0.35 * clamp ( audioBassSlow , 0.0 , 1.0 ) , big = smoothstep ( 2.0 , 6.0 , [pitch] / q1 ) , a = 9.0 , sg = 1.0 , crest = 0.0 , deep = 0.0 , bank = 0.0
+Scene2D/GillCaps.frag	audioBassSlow	main: float folds = 15.0 , tw = folds * ( twist + 0.9 * b_open * ( 1.0 - [r] ) ) , sc = cos ( tw ) , rv = mix ( 0.955 , 0.36 - 0.07 * clamp ( audioSwell , 0.0 , 1.0 ) , b_open ) * ( 1.0 + mix ( 0.010 , 0.080
+Scene2D/GillCaps.frag	audioBassSlow	main: float hem = smoothstep ( 0.052 + q1 , 0.052 - q1 , rv - r ) , f = [r] / max ( rv , 1e-3 )
+Scene2D/GillCaps.frag	audioBassSlow	main: float many = depth == 2 ? 16.0 : 24.0 , x = fract ( atan ( [axis] . y , axis . x ) * many / Tau + b_who ) * 2.0 - 1.0 , aa = q1 / max ( z , 0.2 )
+Scene2D/GillCaps.frag	audioBassSlow	main: float n0 = depth == 2 ? 8.0 : 11.0 + floor ( 6.0 * manyP + 4.0 * fract ( b_who * 17.0 ) ) , many = 4.0 * n0 , sway = 0.45 * sin ( 3.0 * [th] - 0.7 * sceneTime - 0.3 * audioAdvance + 9.0 * b_who ) * r
+Scene2D/GillCaps.frag	audioBassSlow	main: float r = length ( Q ) , z = sqrt ( max ( 1.0 - [r] * r , 0.0 ) ) , lean = sqrt ( 1.0 - 0.49 * dot ( b_nod , b_nod ) ) , aw = acos ( clamp ( dot ( vec3 ( Q , z ) , vec3 ( 0.7 * b_nod
+Scene2D/GillCaps.frag	audioBassSlow	main: float r = max ( length ( W ) , 1e-4 ) , th = atan ( [W] . y , W . x ) , twist = th + Tau * b_who
+Scene2D/GillCaps.frag	audioBassSlow	main: float rim0 = roundOf ( flat0 , b_who ) , x0 = length ( flat0 ) / [rim0]
+Scene2D/GillCaps.frag	audioBassSlow	main: float thick = min ( 0.0135 , 0.24 * pitch ) * mix ( 0.35 , 1.0 , [hi] ) , way = a * pitch , t1 = smoothstep ( thick + q1 , thick - q1 , way ) , d0 = clamp ( ( way - thick ) / max ( room * pitch - thick ,
+Scene2D/GillCaps.frag	audioBassSlow	main: if ( length ( f ) < R * ( open < 0.0 ? 1.0 : [roundOf] ( f , who ) ) )
+Scene2D/GillCaps.frag	audioBassSlow	main: slope += et * [bank] * cut * 1.25 * big
+Scene2D/GillCaps.frag	audioBassSlow	main: slope = - [Q] / sqrt ( max ( 1.0 - 0.95 * r * r , 0.045 ) ) * 0.92 - ta * x / sqrt ( max ( 1.0 - 0.88 * x * x , 0.12 ) ) * 0.75 * out1 * wide
+Scene2D/GillCaps.frag	audioBassSlow	main: slope = [er] * 1.05 * r - b_nod
+Scene2D/GillCaps.frag	audioBassSlow	main: slope = mix ( slope , - [K] * 0.95 / sqrt ( max ( 1.0 - 0.90 * min ( kd * kd , 1.0 ) , 0.09 ) ) , on )
+Scene2D/GillCaps.frag	audioBassSlow	main: vec2 Q = [b_q] / b_r , slope
+Scene2D/GillCaps.frag	audioBassSlow	main: vec2 axis = Q - 0.7 * b_nod * [z] , ea = normalize ( axis + 1e-5 ) , ta = vec2 ( - ea . y , ea . x )
+Scene2D/GillCaps.frag	audioBassSlow	main: vec2 er = [W] / r , et = vec2 ( - er . y , er . x ) , lamp_w = flatOf ( vec2 ( - 0.6 , 0.8 ) , b_nod )
+Scene2D/GillCaps.frag	audioBassSlow	main: vec2 pleat = - er * ( 0.25 + 0.8 * smoothstep ( 0.86 , 1.0 , [f] ) ) + et * 0.95 * sin ( tw ) * smoothstep ( 0.08 , 0.5 , f )
+Scene2D/GillCaps.frag	audioSwell	main: W = flatOf ( Q + b_nod * Bowl * max ( 1.0 - dot ( [W] , W ) , 0.0 ) , b_nod )
+Scene2D/GillCaps.frag	audioSwell	main: float at = ( length ( f ) - R * ( open < 0.0 ? 1.0 : [roundOf] ( f , who ) ) ) * cell , over = length ( f2 ) / R - 0.96
+Scene2D/GillCaps.frag	audioSwell	main: float crown = 0.40 + 0.035 * ( 1.0 - x * x ) , out1 = smoothstep ( crown - aa , crown + aa , aw ) , wide = smoothstep ( 4.0 , 10.0 , Tau / many * max ( [r] , 0.3 ) / q1 )
+Scene2D/GillCaps.frag	audioSwell	main: float cut = 0.80 + 0.35 * clamp ( audioBassSlow , 0.0 , 1.0 ) , big = smoothstep ( 2.0 , 6.0 , [pitch] / q1 ) , a = 9.0 , sg = 1.0 , crest = 0.0 , deep = 0.0 , bank = 0.0
+Scene2D/GillCaps.frag	audioSwell	main: float folds = 15.0 , tw = folds * ( twist + 0.9 * b_open * ( 1.0 - [r] ) ) , sc = cos ( tw ) , rv = mix ( 0.955 , 0.36 - 0.07 * clamp ( audioSwell , 0.0 , 1.0 ) , b_open ) * ( 1.0 + mix ( 0.010 , 0.080
+Scene2D/GillCaps.frag	audioSwell	main: float hem = smoothstep ( 0.052 + q1 , 0.052 - q1 , rv - r ) , f = [r] / max ( rv , 1e-3 )
+Scene2D/GillCaps.frag	audioSwell	main: float many = depth == 2 ? 16.0 : 24.0 , x = fract ( atan ( [axis] . y , axis . x ) * many / Tau + b_who ) * 2.0 - 1.0 , aa = q1 / max ( z , 0.2 )
+Scene2D/GillCaps.frag	audioSwell	main: float n0 = depth == 2 ? 8.0 : 11.0 + floor ( 6.0 * manyP + 4.0 * fract ( b_who * 17.0 ) ) , many = 4.0 * n0 , sway = 0.45 * sin ( 3.0 * [th] - 0.7 * sceneTime - 0.3 * audioAdvance + 9.0 * b_who ) * r
+Scene2D/GillCaps.frag	audioSwell	main: float r = length ( Q ) , z = sqrt ( max ( 1.0 - [r] * r , 0.0 ) ) , lean = sqrt ( 1.0 - 0.49 * dot ( b_nod , b_nod ) ) , aw = acos ( clamp ( dot ( vec3 ( Q , z ) , vec3 ( 0.7 * b_nod
+Scene2D/GillCaps.frag	audioSwell	main: float r = max ( length ( W ) , 1e-4 ) , th = atan ( [W] . y , W . x ) , twist = th + Tau * b_who
+Scene2D/GillCaps.frag	audioSwell	main: float rim0 = roundOf ( flat0 , b_who ) , x0 = length ( flat0 ) / [rim0]
+Scene2D/GillCaps.frag	audioSwell	main: float thick = min ( 0.0135 , 0.24 * pitch ) * mix ( 0.35 , 1.0 , [hi] ) , way = a * pitch , t1 = smoothstep ( thick + q1 , thick - q1 , way ) , d0 = clamp ( ( way - thick ) / max ( room * pitch - thick ,
+Scene2D/GillCaps.frag	audioSwell	main: if ( length ( f ) < R * ( open < 0.0 ? 1.0 : [roundOf] ( f , who ) ) )
+Scene2D/GillCaps.frag	audioSwell	main: slope += et * [bank] * cut * 1.25 * big
+Scene2D/GillCaps.frag	audioSwell	main: slope = - [Q] / sqrt ( max ( 1.0 - 0.95 * r * r , 0.045 ) ) * 0.92 - ta * x / sqrt ( max ( 1.0 - 0.88 * x * x , 0.12 ) ) * 0.75 * out1 * wide
+Scene2D/GillCaps.frag	audioSwell	main: slope = [er] * 1.05 * r - b_nod
+Scene2D/GillCaps.frag	audioSwell	main: slope = mix ( slope , - [K] * 0.95 / sqrt ( max ( 1.0 - 0.90 * min ( kd * kd , 1.0 ) , 0.09 ) ) , on )
+Scene2D/GillCaps.frag	audioSwell	main: vec2 Q = [b_q] / b_r , slope
+Scene2D/GillCaps.frag	audioSwell	main: vec2 axis = Q - 0.7 * b_nod * [z] , ea = normalize ( axis + 1e-5 ) , ta = vec2 ( - ea . y , ea . x )
+Scene2D/GillCaps.frag	audioSwell	main: vec2 er = [W] / r , et = vec2 ( - er . y , er . x ) , lamp_w = flatOf ( vec2 ( - 0.6 , 0.8 ) , b_nod )
+Scene2D/GillCaps.frag	audioSwell	main: vec2 pleat = - er * ( 0.25 + 0.8 * smoothstep ( 0.86 , 1.0 , [f] ) ) + et * 0.95 * sin ( tw ) * smoothstep ( 0.08 , 0.5 , f )
+Scene2D/GimbalField.frag	audioBassSlow	main: float R = 1.0 - Step1 * float ( k ) - 0.5 * Wall , w = gBelt * ( 1.0 - 0.09 * float ( k ) ) , e = dot ( P , Lamp ) , h = [e] * e - dot ( P , P ) + R * R
+Scene2D/GimbalField.frag	audioBassSlow	main: float b = 0.036 , half1 = w - b , across = clamp ( abs ( [s] ) / half1 , 0.0 , 1.0 ) , m = which == 0 ? 18.0 : which == 1 ? 14.0 : which == 2 ? 12.0 : which == 3 ? 8.0 : 6.0
+Scene2D/GimbalField.frag	audioBassSlow	main: float fig = ( which & 1 ) == 0 ? ( open - [tri] - across ) * 0.5 * cell * half1 / length ( vec2 ( 0.5 * cell , half1 ) ) : ( s / half1 * 0.8 + 1.0 - 2.0 * tri ) * 0.35 * cell * half1 / length ( vec2
+Scene2D/GimbalField.frag	audioBassSlow	main: float turn_at = atan ( dot ( [P] , e2 ) , dot ( P , e1 ) ) , role = which == 0 ? 1.0 : which == 1 ? 4.0 : which == 2 ? 2.0 : which == 3 ? 1.0 : 4.0
+Scene2D/GimbalField.frag	audioBassSlow	main: float u = [turn_at] * m / 6.2831853 , tri = abs ( fract ( u ) - 0.5 ) * 2.0 , cell = 6.2831853 * ( 1.0 - Step1 * float ( which ) ) / m
+Scene2D/GimbalField.frag	audioBassSlow	main: float wave = sin ( 46.0 * r ) , petal = [f] * r - 0.80 * sec * r * sqrt ( max ( 1.0 - pow ( abs ( 2.0 * clamp ( ( r - 0.30 ) / 0.54 , 0.0 , 1.0 ) - 1.0 ) , 2.0 ) , 0.0 ) )
+Scene2D/GimbalField.frag	audioBassSlow	main: float zc = ( [sg] * w - dot ( q , c . xy ) ) / ( abs ( c . z ) < 1e-4 ? 1e-4 : c . z ) , e = rr + zc * zc
+Scene2D/GimbalField.frag	audioBassSlow	main: gap = mix ( gap , matGloss ( palOf ( 3.0 ) , vec3 ( d , sqrt ( max ( R * R - [e] * e , 1e-5 ) ) ) / R , 0.06 ) , smoothstep ( pw , - pw , e - R ) )
+Scene2D/GimbalField.frag	audioBassSlow	main: gap = mix ( gap , matMetal ( vec3 ( 1.0 , 0.76 , 0.36 ) , matNormal ( [d] / max ( e , 1e-4 ) * clamp ( ( e - 0.125 ) * 26.0 , - 0.9 , 0.9 ) ) , 0.12 ) , smoothstep ( pw , - pw , abs ( e - 0.125
+Scene2D/GimbalField.frag	audioBassSlow	main: if ( [sg] * c . z > 0.0 && e >= ri * ri && e <= ro * ro )
+Scene2D/GimbalField.frag	audioBassSlow	main: m = [sg] * c
+Scene2D/GimbalField.frag	audioBassSlow	main: n = normalize ( n + 0.55 * [sg] * c * matRound ( rim , max ( 0.036 , 2.5 * px ) ) )
+Scene2D/GimbalField.frag	audioBassSlow	main: n = normalize ( n + 0.8 * o * [matRound] ( d , 0.022 ) + 0.55 * P / e * ( e - ro + 0.5 * Wall ) / ( 0.5 * Wall ) )
+Scene2D/GimbalField.frag	audioBassSlow	main: vec2 uv = 0.5 + vec2 ( who , fract ( 7.7 * who ) ) + 0.34 * r * vec2 ( cos ( [f] ) , sin ( f ) )
+Scene2D/GimbalField.frag	audioBassSlow	main: vec3 o = [P] / e * ( e > ro - 0.5 * Wall ? 1.0 : - 1.0 )
+Scene2D/GimbalField.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/GimbalField.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/GimbalField.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/GimbalField.frag	audioSwell	main: float fig = ( which & 1 ) == 0 ? ( [open] - tri - across ) * 0.5 * cell * half1 / length ( vec2 ( 0.5 * cell , half1 ) ) : ( s / half1 * 0.8 + 1.0 - 2.0 * tri ) * 0.35 * cell * half1 / length ( vec2
+Scene2D/GimbalField.frag	hueP	main: float R = 1.0 - Step1 * float ( k ) - 0.5 * Wall , w = gBelt * ( 1.0 - 0.09 * float ( k ) ) , e = dot ( P , Lamp ) , h = [e] * e - dot ( P , P ) + R * R
+Scene2D/GimbalField.frag	hueP	main: float b = 0.036 , half1 = w - b , across = clamp ( abs ( [s] ) / half1 , 0.0 , 1.0 ) , m = which == 0 ? 18.0 : which == 1 ? 14.0 : which == 2 ? 12.0 : which == 3 ? 8.0 : 6.0
+Scene2D/GimbalField.frag	hueP	main: float fig = ( which & 1 ) == 0 ? ( open - [tri] - across ) * 0.5 * cell * half1 / length ( vec2 ( 0.5 * cell , half1 ) ) : ( s / half1 * 0.8 + 1.0 - 2.0 * tri ) * 0.35 * cell * half1 / length ( vec2
+Scene2D/GimbalField.frag	hueP	main: float turn_at = atan ( dot ( [P] , e2 ) , dot ( P , e1 ) ) , role = which == 0 ? 1.0 : which == 1 ? 4.0 : which == 2 ? 2.0 : which == 3 ? 1.0 : 4.0
+Scene2D/GimbalField.frag	hueP	main: float u = [turn_at] * m / 6.2831853 , tri = abs ( fract ( u ) - 0.5 ) * 2.0 , cell = 6.2831853 * ( 1.0 - Step1 * float ( which ) ) / m
+Scene2D/GimbalField.frag	hueP	main: float wave = sin ( 46.0 * r ) , petal = [f] * r - 0.80 * sec * r * sqrt ( max ( 1.0 - pow ( abs ( 2.0 * clamp ( ( r - 0.30 ) / 0.54 , 0.0 , 1.0 ) - 1.0 ) , 2.0 ) , 0.0 ) )
+Scene2D/GimbalField.frag	hueP	main: float zc = ( [sg] * w - dot ( q , c . xy ) ) / ( abs ( c . z ) < 1e-4 ? 1e-4 : c . z ) , e = rr + zc * zc
+Scene2D/GimbalField.frag	hueP	main: gap = mix ( gap , matGloss ( palOf ( 3.0 ) , vec3 ( d , sqrt ( max ( R * R - [e] * e , 1e-5 ) ) ) / R , 0.06 ) , smoothstep ( pw , - pw , e - R ) )
+Scene2D/GimbalField.frag	hueP	main: gap = mix ( gap , matMetal ( vec3 ( 1.0 , 0.76 , 0.36 ) , matNormal ( [d] / max ( e , 1e-4 ) * clamp ( ( e - 0.125 ) * 26.0 , - 0.9 , 0.9 ) ) , 0.12 ) , smoothstep ( pw , - pw , abs ( e - 0.125
+Scene2D/GimbalField.frag	hueP	main: if ( [sg] * c . z > 0.0 && e >= ri * ri && e <= ro * ro )
+Scene2D/GimbalField.frag	hueP	main: m = [sg] * c
+Scene2D/GimbalField.frag	hueP	main: n = normalize ( n + 0.55 * [sg] * c * matRound ( rim , max ( 0.036 , 2.5 * px ) ) )
+Scene2D/GimbalField.frag	hueP	main: n = normalize ( n + 0.8 * o * [matRound] ( d , 0.022 ) + 0.55 * P / e * ( e - ro + 0.5 * Wall ) / ( 0.5 * Wall ) )
+Scene2D/GimbalField.frag	hueP	main: vec2 uv = 0.5 + vec2 ( who , fract ( 7.7 * who ) ) + 0.34 * r * vec2 ( cos ( [f] ) , sin ( f ) )
+Scene2D/GimbalField.frag	hueP	main: vec3 o = [P] / e * ( e > ro - 0.5 * Wall ? 1.0 : - 1.0 )
+Scene2D/GimbalField.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/GimbalField.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/GimbalField.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/GirihStrapwork.frag	audioKick	main: vec3 band = mix ( tone , vec3 ( 1.0 , 0.95 , 0.85 ) , 0.55 ) * ( s . y > 0.5 ? 1.25 : 0.85 ) * ( 0.8 + 0.5 * clamp ( [audioKick] , 0.0 , 1.0 ) )
 Scene2D/GirihStrapwork.frag	audioValence	main: vec3 band = mix ( [tone] , vec3 ( 1.0 , 0.95 , 0.85 ) , 0.55 ) * ( s . y > 0.5 ? 1.25 : 0.85 ) * ( 0.8 + 0.5 * clamp ( audioKick , 0.0 , 1.0 ) )
 Scene2D/GlacierCrevasseDescent.frag	audioHigh	main: ice += vec3 ( 0.8 , 0.95 , 1.0 ) * glint * ( 0.2 + 1.2 * clamp ( [audioHigh] * 2.0 , 0.0 , 1.0 ) ) * sky
@@ -726,6 +1061,41 @@ Scene2D/GlacierCrevasseDescent.frag	audioSubBass	main: ice += imgPalette ( hue *
 Scene2D/GlacierCrevasseDescent.frag	audioSwell	main: float sky = exp ( - depth * 0.09 ) * ( 0.8 + 0.6 * clamp ( [audioSwell] , 0.0 , 1.0 ) )
 Scene2D/GlacierCrevasseDescent.frag	audioValence	main: ice += [imgPalette] ( hue * 0.159 + 0.5 ) * exp ( - max ( 4.0 - depth , 0.0 ) * 0.4 ) * 0.35 * clamp ( audioSubBass , 0.0 , 1.0 )
 Scene2D/GlacierCrevasseDescent.frag	hueP	main: ice += [imgPalette] ( hue * 0.159 + 0.5 ) * exp ( - max ( 4.0 - depth , 0.0 ) * 0.4 ) * 0.35 * clamp ( audioSubBass , 0.0 , 1.0 )
+Scene2D/GlassBlisters.frag	audioBassSlow	main: col += through * mix ( ( [body] + shine ) * rim_dark * bright , far1 , mist )
+Scene2D/GlassBlisters.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/GlassBlisters.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/GlassBlisters.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/GlassBlisters.frag	audioSwell	main: body = mix ( body , ( 0.75 * [matRoom] ( normalize ( vec3 ( o * br , 0.7 ) ) , 0.15 ) + 0.42 ) * light * ( 1.0 - 0.5 * br * br * br ) , smoothstep ( 1.0 + 8.0 * fuzz , 1.0 - 8.0 * fuzz , br ) )
+Scene2D/GlassBlisters.frag	audioSwell	main: body = mix ( body , tint * ( 0.20 + 1.5 * [leave] * leave ) , coat )
+Scene2D/GlassBlisters.frag	audioSwell	main: body = tint * ( 0.30 + 0.95 * max ( dot ( [n] , vec3 ( - Lamp . xy , 0.55 ) ) , 0.0 ) ) + tint * 0.75 * lens * amp * ( 0.35 + leave )
+Scene2D/GlassBlisters.frag	audioSwell	main: col += [through] * mix ( ( body + shine ) * rim_dark * bright , far1 , mist )
+Scene2D/GlassBlisters.frag	audioSwell	main: col += [through] * mix ( shine * rim_dark * bright + tint * bow * ( 0.22 + 0.75 * leave * leave ) * bright , far1 , mist )
+Scene2D/GlassBlisters.frag	audioSwell	main: col += through * far1 * mix ( 0.75 , 1.0 , [shade] )
+Scene2D/GlassBlisters.frag	audioSwell	main: float R = [hit] . z * s , fuzz = px / R
+Scene2D/GlassBlisters.frag	audioSwell	main: float bend = 1.0 + 0.35 * clamp ( audioSwell , 0.0 , 1.0 ) + 2.6 * [x] * x * x * x
+Scene2D/GlassBlisters.frag	audioSwell	main: float c = num * [ang] / Tau + wind * log ( rin + 0.015 ) * 1.4 - dir * 0.17 * t , m = mod ( floor ( c ) , num ) , y = fract ( c ) , fz = fuzz * num / ( Tau * max ( rin , 0.02 )
+Scene2D/GlassBlisters.frag	audioSwell	main: float num = 12.0 + 4.0 * floor ( own . y * 2.999 ) , c = num * [ang] / Tau + 1.6 * x * ( own . x < 0.5 ? 1.0 : - 1.0 ) , y = fract ( c ) - 0.5 , amp = smoothstep ( 0.10 , 0.45 , x )
+Scene2D/GlassBlisters.frag	audioSwell	main: float rin = [x] * ( 0.62 + 0.38 * x * x * x ) , num = 6.0 + 2.0 * floor ( ribsP * 1.999 ) + 2.0 * floor ( own . y * 2.999 ) , wind = mix ( 0.9 , 2.2 , own . y ) * ( own . x < 0.5
+Scene2D/GlassBlisters.frag	audioSwell	main: float th1 = smoothstep ( 0.16 , 0.34 , R ) , ty = [fuzz] * num / ( Tau * max ( x , 0.05 ) )
+Scene2D/GlassBlisters.frag	audioSwell	main: float x = min ( length ( w ) , 1.0 ) , z = sqrt ( max ( 1.0 - [x] * x , 0.0 ) ) , ang = atan ( w . y , w . x )
+Scene2D/GlassBlisters.frag	audioSwell	main: n = normalize ( n + vec3 ( side * sin ( Tau * [y] ) * 0.38 * amp , 0.0 ) )
+Scene2D/GlassBlisters.frag	audioSwell	main: p = p - [v] * R * ( 1.0 + bend )
+Scene2D/GlassBlisters.frag	audioSwell	main: px *= 1.0 + bend + 10.4 * [x] * x * x * x
+Scene2D/GlassBlisters.frag	audioSwell	main: shine = [matRoom] ( n , 0.05 ) * ( 0.06 + 0.50 * pow ( 1.0 - clamp ( n . z , 0.0 , 1.0 ) , 2.2 ) ) * 1.10 * rim_tint
+Scene2D/GlassBlisters.frag	audioSwell	main: through *= pale * mix ( 1.0 , 0.18 , smoothstep ( 0.80 , 0.99 , [x] ) ) * rim_dark * ( 1.0 - mist ) * 0.96
+Scene2D/GlassBlisters.frag	audioSwell	main: vec2 P = rot2 ( th ) * [p] / s , base = floor ( P - 0.5 )
+Scene2D/GlassBlisters.frag	audioSwell	main: vec2 o = [v] / max ( x , 1e-4 )
+Scene2D/GlassBlisters.frag	audioSwell	main: vec2 w = ( [P] - hit . xy ) / hit . z , v = rot2 ( - th ) * w
+Scene2D/GlassBlisters.frag	audioSwell	main: vec3 pale = mix ( vec3 ( 1.0 ) , tint * 1.5 + 0.10 , 0.45 + 0.40 * [x] * x )
+Scene2D/GlassBlisters.frag	audioSwell	main: vec3 shine = [matRoom] ( n , 0.0 ) * f * 1.25 * rim_tint
+Scene2D/GlassBlisters.frag	hueP	main: body = mix ( body , ( 0.75 * matRoom ( normalize ( vec3 ( o * br , 0.7 ) ) , 0.15 ) + 0.42 ) * [light] * ( 1.0 - 0.5 * br * br * br ) , smoothstep ( 1.0 + 8.0 * fuzz , 1.0 - 8.0 * fuzz , br ) )
+Scene2D/GlassBlisters.frag	hueP	main: col += [through] * mix ( ( body + shine ) * rim_dark * bright , far1 , mist )
+Scene2D/GlassBlisters.frag	hueP	main: col += [through] * mix ( shine * rim_dark * bright + tint * bow * ( 0.22 + 0.75 * leave * leave ) * bright , far1 , mist )
+Scene2D/GlassBlisters.frag	hueP	main: col += through * [far1] * mix ( 0.75 , 1.0 , shade )
+Scene2D/GlassBlisters.frag	hueP	main: vec3 one = odd < 0.5 ? tint : mix ( light , hot , 0.16 ) * 0.94 , dark1 = odd < 0.5 ? [tint] * tint * 0.6 : mate * 0.55
+Scene2D/GlassBlisters.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/GlassBlisters.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/GlassBlisters.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/GlassHarmonicaRims.frag	audioSwell	main: col += famLight ( fh , pc / 11.0 , 0.3 + 0.6 * note ) * [g] * fade * ( 0.12 + 1.6 * note )
 Scene2D/GlassHarmonicaRims.frag	audioSwell	main: float g = exp ( - pow ( d / w , 2.0 ) ) + 0.25 * [sheen] * exp ( - d / ( 6.0 * w ) )
 Scene2D/GlassHarmonicaRims.frag	hueP	main: col += [famLight] ( fh , pc / 11.0 , 0.3 + 0.6 * note ) * g * fade * ( 0.12 + 1.6 * note )
@@ -743,6 +1113,13 @@ Scene2D/GlassLab.frag	audioSectionPrev	main: col = max ( col / max ( [ws] , 1e-3
 Scene2D/GlassLab.frag	audioSectionPrev	main: finish ( col * [gLabShade] )
 Scene2D/GlassMarbleCascade.frag	audioKick	main: g += pow ( max ( 1.0 - length ( hl ) * 2.4 , 0.0 ) , 3.0 ) * ( 0.6 + 0.6 * clamp ( [audioKick] , 0.0 , 1.0 ) )
 Scene2D/GlassMarbleCascade.frag	audioValence	main: g += pow ( 1.0 - z , 4.0 ) * 0.25 * mix ( [tone] , vec3 ( 1.0 ) , 0.5 )
+Scene2D/GlassMarquise.frag	audioBassSlow	main: c = matGloss ( ground , matNormal ( out1 * ( - away * [matRound] ( d - Hem , 0.10 ) * 0.8 + vec2 ( - 0.55 * ( x - 0.5 ) , - 0.5 * y ) ) ) , 0.08 )
+Scene2D/GlassMarquise.frag	audioBassSlow	main: c = mix ( c , matMetal ( Gold , matNormal ( out1 * off * ( 0.004 + [e] ) * 80.0 ) , 0.3 ) , smoothstep ( px1 , - px1 , set1 ) )
+Scene2D/GlassMarquise.frag	audioBassSlow	main: float x = q . x / len , y = q . y / [wid]
+Scene2D/GlassMarquise.frag	audioBassSlow	main: vec2 slope = - away * [matRound] ( d - Hem , 0.10 ) * 0.8 + vec2 ( - 0.5 * ( x - 0.5 ) , - 0.4 * y - 2.0 * f * fine * 0.55 )
+Scene2D/GlassMarquise.frag	audioBassSlow	main: vec2 slope = - grow * f * 2.2 * fine + vec2 ( - 0.4 * ( x - 0.6 ) , - sign ( q . y ) * ( 0.35 + 1.3 * exp ( - abs ( y ) * 14.0 ) ) ) - away * [matRound] ( d , 0.07 ) * 0.8
+Scene2D/GlassMarquise.frag	audioBassSlow	main: vec3 drop = matGloss ( T3 , matNormal ( out1 * dv * vec2 ( 0.6 , 1.0 ) * - 1.3 * dot ( dv , dv ) / ( [rd] * rd * rd ) ) , 0.05 ) * ( 0.45 + 0.55 * smoothstep ( 0.0 , - 0.4 * rd , dd ) )
+Scene2D/GlassMarquise.frag	audioBassSlow	main: vec3 hem = matMetal ( Gold , matNormal ( out1 * away * ( 0.5 * Hem - [d] ) / Hem * mix ( 0.8 , 2.4 , smoothstep ( 3.0 * px1 , 9.0 * px1 , Hem ) ) ) , 0.25 )
 Scene2D/GlitchMatrixHypercube.frag	audioSwell	main: float glyph_rand = hash21 ( vec2 ( matrix_uv . x , floor ( glitched_st . y * 35.0 - time * [stream_spd] * 7.0 ) ) )
 Scene2D/GlitchMatrixHypercube.frag	audioSwell	main: float stream_y = fract ( matrix_uv . y + time * [stream_spd] * 0.2 )
 Scene2D/GoldenSpiralNebula.frag	hueP	main: col += [famLight] ( fh , 0.2 , 0.2 ) * spiralDust ( lp , arms , pitch , sink , grain , dust , 0.0 )
@@ -769,6 +1146,13 @@ Scene2D/GravityLensingZoom.frag	audioValence	main: col += [imgPalette] ( hue * 0
 Scene2D/GravityLensingZoom.frag	audioValence	main: col += [imgPalette] ( hue * 0.159 + 0.9 ) * ring_glow * ( 1.2 + 2.0 * audioBass )
 Scene2D/GravityLensingZoom.frag	hueP	main: col += [imgPalette] ( hue * 0.159 + 0.5 ) * arc_glow * ( 0.8 + 2.0 * audioKick )
 Scene2D/GravityLensingZoom.frag	hueP	main: col += [imgPalette] ( hue * 0.159 + 0.9 ) * ring_glow * ( 1.2 + 2.0 * audioBass )
+Scene2D/GrowingWhorls.frag	audioBassSlow	main: vec3 n = matNormal ( back * mix ( [slope] , hem + 0.3 * cord_s , lip_here ) ) , nc = matNormal ( back * mix ( cord_s , hem , lip_here ) ) , lit
+Scene2D/GrowingWhorls.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/GrowingWhorls.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/GrowingWhorls.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/GrowingWhorls.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/GrowingWhorls.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/GrowingWhorls.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/GyroidIntersectionLines.frag	audioCentroid	main: col += [famLight] ( fh , clamp ( t / 10.0 , 0.0 , 1.0 ) , 0.15 + 0.5 * warm * core ) * ( core * 0.5 + halo * 0.12 ) * fade
 Scene2D/GyroidIntersectionLines.frag	audioSwell	main: col += [famLight] ( fh , clamp ( t / 10.0 , 0.0 , 1.0 ) , 0.15 + 0.5 * warm * core ) * ( core * 0.5 + halo * 0.12 ) * fade
 Scene2D/GyroidIntersectionLines.frag	audioSwell	main: float core = exp ( - pow ( d / ( [width] / sc ) , 2.0 ) )
@@ -800,6 +1184,32 @@ Scene2D/HilbertConduit3D.frag	audioSectionPrev	main: col += ( famLight ( fh , fr
 Scene2D/HilbertConduit3D.frag	audioSwell	main: col += ( famLight ( fh , fract ( g_f / 300.0 ) , 0.15 + 0.5 * pulse ) * gf * w_f * ( 0.6 + pulse_amp * pulse ) + famLight ( fh , fract ( g_c / 40.0 + 0.5 ) , 0.1 ) * gc * w_c * 0.7 ) * [glow] * fade *
 Scene2D/HilbertConduit3D.frag	hueP	main: col += ( [famLight] ( fh , fract ( g_f / 300.0 ) , 0.15 + 0.5 * pulse ) * gf * w_f * ( 0.6 + pulse_amp * pulse ) + famLight ( fh , fract ( g_c / 40.0 + 0.5 ) , 0.1 ) * gc * w_c * 0.7 ) * glow * fade *
 Scene2D/HistogramTerrainFlight.frag	audioSwell	main: vec3 ground = gc * ( 0.3 + 0.9 * lam ) * ( 0.6 + 0.6 * clamp ( pos . y / ( [amp] + 0.3 ) , 0.0 , 1.0 ) )
+Scene2D/HoleDive.frag	audioBassSlow	main: float bm = 0.5 * ( b2 + b3 ) , bh = 0.5 * ( b3 - b2 ) , y = ( x - bm ) / bh , count = fluted ? 40.0 : 28.0 , tall = bh * [web] / zoom
+Scene2D/HoleDive.frag	audioBassSlow	main: float web = mix ( 0.56 , 0.060 , pow ( a , 0.40 ) ) + ( mix ( - 0.03 , 0.05 , webP ) + 0.05 * clamp ( [audioBassSlow] , 0.0 , 1.0 ) - 0.05 * clamp ( audioSwell , 0.0 , 1.0 ) ) * ( 1.0 - a )
+Scene2D/HoleDive.frag	audioBassSlow	main: float x = clamp ( [e] / max ( web , 0.02 ) , 0.0 , 1.0 ) , u = 1.0 - x , pu = px / max ( web , 0.02 )
+Scene2D/HoleDive.frag	audioBassSlow	main: vec2 runs = vec2 ( - to_web . y , to_web . x ) , carved = fluted ? runs * - [f] * ( 0.35 + 0.75 * f * f ) * 1.15 - to_web * 0.9 * y * y * y * y * y : kind < 0.5 ? - ( runs * f +
+Scene2D/HoleDive.frag	audioBassSlow	main: vec2 slope = to_web * ( 0.95 * [u] / sqrt ( max ( 1.0 - 0.86 * u * u , 0.02 ) ) + 0.35 * smoothstep ( 0.30 , 0.0 , step1 ) * smoothstep ( 0.040 , 0.012 , pu ) ) * smoothstep ( 0.0 , 0.16 , max ( d , 0.0 ) +
+Scene2D/HoleDive.frag	audioSwell	main: float bm = 0.5 * ( b2 + b3 ) , bh = 0.5 * ( b3 - b2 ) , y = ( x - bm ) / bh , count = fluted ? 40.0 : 28.0 , tall = bh * [web] / zoom
+Scene2D/HoleDive.frag	audioSwell	main: float web = mix ( 0.56 , 0.060 , pow ( a , 0.40 ) ) + ( mix ( - 0.03 , 0.05 , webP ) + 0.05 * clamp ( audioBassSlow , 0.0 , 1.0 ) - 0.05 * clamp ( [audioSwell] , 0.0 , 1.0 ) ) * ( 1.0 - a )
+Scene2D/HoleDive.frag	audioSwell	main: float x = clamp ( [e] / max ( web , 0.02 ) , 0.0 , 1.0 ) , u = 1.0 - x , pu = px / max ( web , 0.02 )
+Scene2D/HoleDive.frag	audioSwell	main: vec2 runs = vec2 ( - to_web . y , to_web . x ) , carved = fluted ? runs * - [f] * ( 0.35 + 0.75 * f * f ) * 1.15 - to_web * 0.9 * y * y * y * y * y : kind < 0.5 ? - ( runs * f +
+Scene2D/HoleDive.frag	audioSwell	main: vec2 slope = to_web * ( 0.95 * [u] / sqrt ( max ( 1.0 - 0.86 * u * u , 0.02 ) ) + 0.35 * smoothstep ( 0.30 , 0.0 , step1 ) * smoothstep ( 0.040 , 0.012 , pu ) ) * smoothstep ( 0.0 , 0.16 , max ( d , 0.0 ) +
+Scene2D/HoneyWells.frag	audioBassSlow	main: vec2 drop = - ( e2 * ( 1.5 + 0.5 * [bass] * sin ( 1.7 * sceneTime + 9.0 * hash21 ( floor ( hexMid ( X2 ) * 4.0 + 0.5 ) + 40.0 * who ) ) ) + g2 * 0.9 * h2 * h2 * h2 * h2 * h2 )
+Scene2D/HoneyWells.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/HoneyWells.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/HoneyWells.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/HoneyWells.frag	audioSwell	main: float w_lit = max ( dot ( cmul ( wn , turn ) , vec2 ( - 0.6 , 0.8 ) ) , 0.0 ) * smoothstep ( - 0.10 , 0.12 , [to_lamp] - 0.62 * lw )
+Scene2D/HoneyWells.frag	audioSwell	main: honey = cleanGloss ( honey * mix ( 0.62 , 1.0 , [lit] ) , nq , mix ( 0.03 , 0.45 , ridge * sub ) )
+Scene2D/HoneyWells.frag	audioSwell	main: vec2 curl = gq * 0.9 * exp ( - max ( [edge] , 0.0 ) / 0.040 ) - q * 0.75 + cmul ( small2 , vec2 ( Tilt . x , - Tilt . y ) ) * sub
+Scene2D/HoneyWells.frag	audioSwell	main: vec2 drop = - ( e2 * ( 1.5 + 0.5 * bass * sin ( 1.7 * sceneTime + 9.0 * [hash21] ( floor ( hexMid ( X2 ) * 4.0 + 0.5 ) + 40.0 * who ) ) ) + g2 * 0.9 * h2 * h2 * h2 * h2 * h2 )
+Scene2D/HoneyWells.frag	audioSwell	main: vec2 small2 = mix ( drop , g2 * 0.62 * [x2] / sqrt ( max ( 1.25 - x2 * x2 , 0.25 ) ) , ridge )
+Scene2D/HoneyWells.frag	audioSwell	main: vec3 wall = mix ( wax , pow ( own , vec3 ( 1.25 ) ) , 0.25 + 0.75 * smoothstep ( 0.0 , 0.16 , lw / [D] ) ) * ( 0.44 + 0.85 * w_lit + 0.16 * ( rows - 0.5 ) * fine )
+Scene2D/HoneyWells.frag	hueP	main: vec3 mirror = mix ( [wax] , own , 0.6 ) * ( 0.25 + 0.6 * max ( dot ( cmul ( wn , turn ) , vec2 ( - 0.6 , 0.8 ) ) , 0.0 ) )
+Scene2D/HoneyWells.frag	hueP	main: vec3 wall = mix ( [wax] , pow ( own , vec3 ( 1.25 ) ) , 0.25 + 0.75 * smoothstep ( 0.0 , 0.16 , lw / D ) ) * ( 0.44 + 0.85 * w_lit + 0.16 * ( rows - 0.5 ) * fine )
+Scene2D/HoneyWells.frag	hueP	main: wall += [own] * 0.60 * exp ( - max ( D - lw , 0.0 ) / 0.14 ) + 0.25 * wax * exp ( - lw / 0.05 )
+Scene2D/HoneyWells.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/HoneyWells.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/HoneyWells.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/HornGearBraid.frag	audioBassSlow	main: [across] [ i ] = - hand * ( r - 1.0 ) / max ( w , 1e-3 )
 Scene2D/HornGearBraid.frag	audioBassSlow	main: [ages] [ i ] = outs [ i ] < 0.0 ? age : 9.0
 Scene2D/HornGearBraid.frag	audioBassSlow	main: [kinds] [ i ] = fam
@@ -943,6 +1353,15 @@ Scene2D/HyperWarpTunnel.frag	audioSwell	main: float streak = ( core * [sh] * das
 Scene2D/HyperWarpTunnel.frag	audioValence	main: col += [streak_col] * streak * ( 0.55 + 0.55 * audioHigh )
 Scene2D/HyperWarpTunnel.frag	twistP	main: float core = exp ( - ( [d_s] * d_s ) / ( 0.0065 * 0.0065 ) )
 Scene2D/HyperWarpTunnel.frag	twistP	main: float streak = ( core * [sh] * dash + 0.22 * tail ) * depth_fade
+Scene2D/HyperbolicPlait.frag	audioBassSlow	lay: gSlope = mix ( gSlope , [gAx] * sl . x + gAy * sl . y , on )
+Scene2D/HyperbolicPlait.frag	audioBassSlow	main: band ( k , d * side , along * side * odd , w , [pace] * ( 2.4 * t ) , px , tilt )
+Scene2D/HyperbolicPlait.frag	audioBassSlow	main: vec3 col = mix ( matGloss ( tone , n , 0.12 ) * 1.12 , Gold * 1.30 * luma ( matMetal ( vec3 ( 1.0 ) , n , 0.30 ) ) , gMetal ) * [gShade]
+Scene2D/HyperbolicPlait.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/HyperbolicPlait.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/HyperbolicPlait.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/HyperbolicPlait.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/HyperbolicPlait.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/HyperbolicPlait.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/HyperbolicPoincareTunnel.frag	audioKick	main: float core_flare = exp ( - r * 4.0 ) * ( 0.5 + 2.5 * [audioKick] )
 Scene2D/HyperbolicPoincareTunnel.frag	audioSwell	main: angle = atan ( [p] . y , p . x )
 Scene2D/HyperbolicPoincareTunnel.frag	audioSwell	main: float z = ( 1.0 / ( r + 0.05 ) ) * ( 0.8 + 0.3 * [audioSwell] ) + ( time * 0.7 * spd + audioAdvance * 0.35 )
@@ -984,6 +1403,13 @@ Scene2D/IrisPortalSequence.frag	audioSwell	main: col += famLight ( fh , 0.6 , 0.
 Scene2D/IrisPortalSequence.frag	audioSwell	main: col = blade * exp ( - 0.08 * dz ) + famLight ( fh , 0.65 , 0.6 ) * edge * 0.6 * [glow] * exp ( - 0.06 * dz )
 Scene2D/IrisPortalSequence.frag	hueP	main: col += [famLight] ( fh , 0.6 , 0.5 ) * exp ( - pow ( dist / ( 2.0 * px + 0.004 ) , 2.0 ) ) * 0.5 * glow * exp ( - 0.06 * dz )
 Scene2D/IrisPortalSequence.frag	hueP	main: col = [blade] * exp ( - 0.08 * dz ) + famLight ( fh , 0.65 , 0.6 ) * edge * 0.6 * glow * exp ( - 0.06 * dz )
+Scene2D/IrisWells.frag	audioBassSlow	blades: vec2 slope = 0.60 * [arch] * out0 * ( 1.0 - 2.4 * clamp ( e0 / max ( e0 + e1 , 1e-3 ) , 0.0 , 1.0 ) )
+Scene2D/IrisWells.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/IrisWells.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/IrisWells.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/IrisWells.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/IrisWells.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/IrisWells.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/JupiterJunoSwirls.frag	audioSwell	main: d = vec2 ( [ca] * d . x - sa * d . y , sa * d . x + ca * d . y )
 Scene2D/JupiterJunoSwirls.frag	audioSwell	main: float ang = - 3.5 * exp ( - dot ( od , od ) / 0.012 ) * smoothstep ( - 1.6 , - 1.3 , [oc] . x ) * ( 1.0 - smoothstep ( 1.5 , 1.8 , oc . x ) )
 Scene2D/JupiterJunoSwirls.frag	audioSwell	main: float ang = 5.0 * exp ( - r2 / ( storm * storm ) ) + flow * 2.0 * exp ( - [r2] / ( storm * storm ) )
@@ -1223,6 +1649,45 @@ Scene2D/LongScan.frag	hueP	main: col += ( ( j & 1 ) == 1 ? [warm] : cool ) * out
 Scene2D/LongScan.frag	hueP	main: col += [tone] * on * ( cloud * glow + lines * 0.55 * smoothstep ( 0.02 , 0.10 , size ) )
 Scene2D/LongScan.frag	hueP	main: col += [tone] * on * come * stroke ( g . x , 0.0022 , px ) * 0.55
 Scene2D/LongScan.frag	hueP	main: col += mix ( [tone] , vec3 ( 1.0 ) , 0.6 ) * on * ( spot * 1.1 + flash * exp ( - d1 * d1 / 0.0022 ) * ( 0.7 + 0.6 * audioKick ) )
+Scene2D/LoopedBraids.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/LoopedBraids.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/LoopedBraids.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/LoopedBraids.frag	audioSwell	dress: gSlope += [gAx] * - 0.35 * fat * v * smoothstep ( - px , px , e )
+Scene2D/LoopedBraids.frag	audioSwell	lay: gSlope = mix ( gSlope , [gAx] * sl . x + gAy * sl . y , on )
+Scene2D/LoopedBraids.frag	audioSwell	main: dress ( what , [best] . x / w , along / w + 3.0 * h , px / w , c1 , c2 , fat )
+Scene2D/LoopedBraids.frag	audioSwell	main: dx = ( xx - [A] * sin ( u ) - ( y - yy ) * sl ) / sqrt ( 1.0 + sl * sl )
+Scene2D/LoopedBraids.frag	audioSwell	main: dx = xx - A * sin ( [u] )
+Scene2D/LoopedBraids.frag	audioSwell	main: float c = Pi * float ( d ) / dn , u = th - 0.5 * Pi + c - half1 , ye = ( [u] - floor ( u / ( 2.0 * half1 ) + 0.5 ) * 2.0 * half1 ) / k , re = 0.62 * w
+Scene2D/LoopedBraids.frag	audioSwell	main: float cw = 0.090 , cx = abs ( c ) - ( 0.5 * Gap - cw ) , sg = c < 0.0 ? - 1.0 : 1.0 , tw = fract ( z . y * 2.7 + 0.45 * [cx] / cw * sg ) - 0.5
+Scene2D/LoopedBraids.frag	audioSwell	main: float ph = 2.0 * Pi * float ( i ) / dn , u = th + ph , dx = xx - A * sin ( [u] ) , sl = A * k * cos ( u ) , yy = y + dx * sl / ( 1.0 + sl * sl )
+Scene2D/LoopedBraids.frag	audioSwell	main: float ph = 2.0 * Pi * float ( j ) / dn , u = th + ph , dx = xx - A * sin ( [u] ) , sl = A * k * cos ( u ) , yy = y + 0.8 * dx * sl / ( 1.0 + sl * sl )
+Scene2D/LoopedBraids.frag	audioSwell	main: float s2 = 1.0 + [best] . z * best . z , A2 = A0 * k , root = sqrt ( 1.0 + A2 * A2 ) , c0 = 0.25 * ( 1.0 + 2.0 * sqrt ( 1.0 + 0.5 * A2 * A2 ) + root ) , along = c0 * best . y
+Scene2D/LoopedBraids.frag	audioSwell	main: float sg = xx < 0.0 ? - 1.0 : 1.0 , half1 = Pi / dn , at = th - 0.5 * Pi - ( sg < 0.0 ? Pi : 0.0 ) - half1 , yn = ( [at] - floor ( at / ( 2.0 * half1 ) + 0.5 ) * 2.0 * half1 )
+Scene2D/LoopedBraids.frag	audioSwell	main: float slack = mix ( 0.07 , 0.13 , looseP ) * ( 0.8 + 0.4 * swell ) , A = A0 * ( 1.0 + [slack] * sin ( 0.42 * y - 0.95 * t + 3.0 * h ) ) , th = k * y
+Scene2D/LoopedBraids.frag	audioSwell	main: gAx = back * vec2 ( [ay] . y , - ay . x )
+Scene2D/LoopedBraids.frag	audioSwell	main: gAy = back * [ay]
+Scene2D/LoopedBraids.frag	audioSwell	main: gSlope += gAy * 0.42 * cos ( 2.0 * [best] . w ) * in1
+Scene2D/LoopedBraids.frag	audioSwell	main: gSlope = [gAx] * 0.7 * c
+Scene2D/LoopedBraids.frag	audioSwell	main: lay ( 1.25 * re - l , px , Gold , 1.0 , [q] / max ( l , 1e-4 ) * - 1.2 * clamp ( ( l - 1.125 * re ) / ( 0.125 * re ) , - 1.0 , 1.0 ) , 0.3 * re )
+Scene2D/LoopedBraids.frag	audioSwell	main: lay ( R * 1.30 - length ( a ) , px , Gold , 1.0 , [a] / max ( length ( a ) , 1e-4 ) * - 1.2 * clamp ( ( length ( a ) - 1.15 * R ) / ( 0.15 * R ) , - 1.0 , 1.0 ) , 0.3 * R
+Scene2D/LoopedBraids.frag	audioSwell	main: lay ( cw - abs ( cx ) , px , Gold , 1.0 , vec2 ( - 1.1 * [sg] * cx / sqrt ( max ( cw * cw - cx * cx , 0.12 * cw * cw ) ) + 0.5 * tw , - 1.5 * tw ) , 0.05 )
+Scene2D/LoopedBraids.frag	audioSwell	main: sl = [A] * k * cos ( u )
+Scene2D/LoopedBraids.frag	audioSwell	main: u = k * [yy] + ph
+Scene2D/LoopedBraids.frag	audioSwell	main: vec2 a = vec2 ( xx - [sg] * ( A + 0.55 * w ) , yn )
+Scene2D/LoopedBraids.frag	audioSwell	main: vec2 ay = vec2 ( [best] . z , 1.0 ) / sqrt ( s2 )
+Scene2D/LoopedBraids.frag	audioSwell	main: vec2 o = vec2 ( xx - A * sin ( [u] ) , y - yy ) , nrm = vec2 ( 1.0 , - sl ) / sqrt ( 1.0 + sl * sl )
+Scene2D/LoopedBraids.frag	audioSwell	main: vec2 q = vec2 ( xx - A * cos ( [c] ) * cos ( half1 ) , ye )
+Scene2D/LoopedBraids.frag	audioSwell	main: vec3 col = mix ( matGloss ( tone , nn , 0.12 ) * 1.14 , matMetal ( Gold , nn , 0.35 ) , gMetal ) * [gShade]
+Scene2D/LoopedBraids.frag	audioSwell	main: yy -= ( ( [yy] - y ) - dx * sl ) / ( 1.0 + sl * sl + dx * A * k * k * sin ( u ) )
+Scene2D/LoopedBraids.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/LoopedBraids.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/LoopedBraids.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
+Scene2D/LoxodromeBasket.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/LoxodromeBasket.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/LoxodromeBasket.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/LoxodromeBasket.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/LoxodromeBasket.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/LoxodromeBasket.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/LuminoReflectorScreen.frag	audioSwell	main: col += famLight ( fh , 0.5 , 0.7 ) * refl * 0.12 * ( 0.5 + clamp ( [audioSwell] , 0.0 , 1.0 ) )
 Scene2D/LuminoReflectorScreen.frag	hueP	main: col += [famLight] ( fh , 0.5 , 0.7 ) * refl * 0.12 * ( 0.5 + clamp ( audioSwell , 0.0 , 1.0 ) )
 Scene2D/MachConeRipples.frag	audioOnset	main: col += famLight ( fh , 0.2 + 0.3 * fs , 0.3 ) * ( exp ( - pow ( d / 0.006 , 2.0 ) ) + 0.12 * exp ( - d / 0.02 ) ) * fade * ( 1.0 + 1.5 * [flare] * ( 1.0 - smoothstep ( 2.0 , 3.0 , old )
@@ -1285,6 +1750,23 @@ Scene2D/MilkDyeBurst.frag	audioSpread	main: float ang = atan ( [d] . y , d . x )
 Scene2D/MilkDyeBurst.frag	audioSpread	main: float push = [reach] * pulse * fing * r / ( r * r + 0.05 ) * 0.35
 Scene2D/MilkDyeBurst.frag	audioSpread	main: streak_acc += pulse * [fing] * exp ( - r * 2.0 )
 Scene2D/MilkDyeBurst.frag	audioSpread	main: x -= [d] / r * push
+Scene2D/MirroredRegalia.frag	audioBassSlow	main: put ( lit , matGloss ( id < 0.5 ? c3 : id < 1.5 ? c4 * 0.92 : c2 , norm1 ( - way * ( 1.3 + 0.4 * [bass] ) * l * l * l ) , 0.06 ) * ( 0.5 + 0.5 * smoothstep ( 1.0 , 0.75 , l ) ) ,
+Scene2D/MirroredRegalia.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/MirroredRegalia.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/MirroredRegalia.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/MirroredRegalia.frag	audioSwell	main: col *= shadeOf ( min ( ( 0.40 * L * pow ( max ( 4.0 * [ms] * ( 1.0 - ms ) , 0.0 ) , 0.65 ) * ( 1.15 - 0.4 * ms ) - abs ( length ( vs ) * sin ( fs ) ) ) * 0.85 , L - us ) ,
+Scene2D/MirroredRegalia.frag	audioSwell	main: col = mix ( bed , col , smoothstep ( - px , px , dc ) ) * ( 0.45 + 0.55 * smoothstep ( - 0.001 , 0.010 , abs ( [dc] ) ) )
+Scene2D/MirroredRegalia.frag	audioSwell	main: float kk = floor ( th / sec + 0.5 ) , f = th - kk * sec , u = r * cos ( f ) , z = r * sin ( f ) , m = clamp ( u / [L] , 0.0 , 1.0 )
+Scene2D/MirroredRegalia.frag	audioSwell	main: float ts = atan ( vs . y , vs . x ) - turn , fs = ts - floor ( ts / sec + 0.5 ) * sec , us = length ( vs ) * cos ( fs ) , ms = clamp ( us / [L] , 0.0 , 1.0 )
+Scene2D/MirroredRegalia.frag	audioSwell	main: float turn = ( k == 0 ? 1.0 : - 1.0 ) * spin + ( k == 0 ? 0.0 : 0.3926991 ) , L = [r_rose] * ( k == 0 ? 1.0 : 0.70 ) , sec = Tau / 8.0
+Scene2D/MirroredRegalia.frag	audioSwell	main: float wide = 0.40 * L * pow ( max ( 4.0 * [m] * ( 1.0 - m ) , 0.0 ) , 0.65 ) * ( 1.15 - 0.4 * m ) * ( 0.85 + 0.2 * swell )
+Scene2D/MirroredRegalia.frag	audioSwell	main: lit = mix ( lit , matMetal ( Gold , norm1 ( ay * sg * - 1.0 * ( [d] - rim ) / rim * smoothstep ( 0.8 , 2.5 , rim / px ) ) , 0.3 ) , smoothstep ( px , - px , abs ( d - rim ) - rim ) )
+Scene2D/MirroredRegalia.frag	audioSwell	main: vec3 col = matGloss ( base1 , norm1 ( ( si * [up] . x + o * up . y ) * - 1.0 ) , 0.20 ) * inner
+Scene2D/MirroredRegalia.frag	audioSwell	main: vec3 tone = ( k == 0 ? c2 : c1 ) * ( 0.78 + 0.35 * [m] ) , lit = matGloss ( tone , norm1 ( ax * ( 0.4 * vf * sv - 0.35 ) + ay * sg * ( 0.95 * exp ( - abs ( z ) / 0.010 ) - 0.95
+Scene2D/MirroredRegalia.frag	hueP	main: vec3 stone = matGloss ( [c3] * ( table ? 0.80 : 0.58 + 0.80 * abs ( fract ( 2.0 * f / sec ) - 0.5 ) ) , n , 0.03 ) + c3 * 0.30 * pow ( max ( dot ( - o * e1 , normalize ( lamp_f ) ) , 0.0 ) ,
+Scene2D/MirroredRegalia.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/MirroredRegalia.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/MirroredRegalia.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/MorphingMetricCells.frag	audioBassSlow	main: col *= 1.0 + [high] * dot ( up , lamp ) * lip * ( 0.8 - 1.3 * odd )
 Scene2D/MorphingMetricCells.frag	audioSwell	main: col *= 1.0 + 0.5 * [bev] * dot ( wn , lamp )
 Scene2D/MorphingMetricCells.frag	audioSwell	main: col *= 1.0 + high * dot ( up , lamp ) * [lip] * ( 0.8 - 1.3 * odd )
@@ -1373,6 +1855,18 @@ Scene2D/OortCloudDrift.frag	audioValence	main: col += [ice] * body * ( 0.5 + 0.5
 Scene2D/OortCloudDrift.frag	audioValence	main: col += [imgPalette] ( hue * 0.159 + 0.1 ) * tail * onset * family * 1.4
 Scene2D/OortCloudDrift.frag	hueP	main: col += [ice] * body * ( 0.5 + 0.5 * audioHigh ) * ( 0.6 + 0.4 * float ( layer ) ) * 0.9
 Scene2D/OortCloudDrift.frag	hueP	main: col += [imgPalette] ( hue * 0.159 + 0.1 ) * tail * onset * family * 1.4
+Scene2D/PaperLanterns.frag	audioBassSlow	main: n . xy = back * [n] . xy
+Scene2D/PaperLanterns.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/PaperLanterns.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/PaperLanterns.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/PaperLanterns.frag	audioSwell	main: lit = mix ( lit , glow * ( 0.16 + ( 0.85 + 0.45 * clamp ( [audioSwell] , 0.0 , 1.0 ) ) * inside * ( 0.45 + 0.75 * body0 ) ) , deep * show * 0.68 )
+Scene2D/PaperLanterns.frag	hueP	main: lit = [paper] * ( 0.25 + 1.00 * dif )
+Scene2D/PaperLanterns.frag	hueP	main: lit = mix ( [leaf_c] * ( 0.22 + 0.62 * max ( dot ( b_p / max ( r , 1e-3 ) , lamp ) , 0.0 ) ) , lit , open )
+Scene2D/PaperLanterns.frag	hueP	main: lit = mix ( lit , [glow] * ( 0.16 + ( 0.85 + 0.45 * clamp ( audioSwell , 0.0 , 1.0 ) ) * inside * ( 0.45 + 0.75 * body0 ) ) , deep * show * 0.68 )
+Scene2D/PaperLanterns.frag	hueP	main: lit = mix ( lit , mix ( [paper] , deeper ( palOf ( 4.0 ) ) , 0.55 ) * ( 0.30 + 0.95 * body0 ) , line * ( 0.35 + 0.65 * show ) * 0.85 )
+Scene2D/PaperLanterns.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/PaperLanterns.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/PaperLanterns.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/PapercutArchTunnel.frag	audioSectionId	main: col += ( 1.0 - [cover] ) * sh . rgb * fade
 Scene2D/PapercutArchTunnel.frag	audioSectionId	main: cover += ( 1.0 - [cover] ) * sh . a * smoothstep ( 0.0 , 0.3 , dz ) * far
 Scene2D/PapercutArchTunnel.frag	audioSectionPrev	main: col += ( 1.0 - [cover] ) * sh . rgb * fade
@@ -1407,6 +1901,15 @@ Scene2D/ParticleLifeClusters.frag	audioSwell	main: col += nc * exp ( - r * 14.0 
 Scene2D/ParticleLifeClusters.frag	audioSwell	main: float glow = smoothstep ( pr , pr * 0.3 , dd ) * 1.3 + exp ( - dd / ( pr * 2.5 ) ) * 0.25 * ( 0.6 + 0.8 * [swell] )
 Scene2D/ParticleLifeClusters.frag	hueP	main: col += [nc] * exp ( - r * 14.0 ) * 0.6 * ( 0.6 + 0.6 * swell )
 Scene2D/ParticleLifeClusters.frag	hueP	main: col += [sc] * glow * tw * ( 0.8 + 0.6 * hi )
+Scene2D/PassementerieKnots.frag	audioBassSlow	plait: vec2 sl = - across * [fat] * x / sqrt ( max ( 1.0 - 0.87 * x * x , 0.10 ) ) + along * 0.22 * cos ( 2.0 * top_g )
+Scene2D/PassementerieKnots.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/PassementerieKnots.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/PassementerieKnots.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/PassementerieKnots.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/PassementerieKnots.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/PassementerieKnots.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
+Scene2D/PearlingSteel.frag	audioBassSlow	main: else [slope] -= o * 0.10 * wave * fine
+Scene2D/PearlingSteel.frag	audioBassSlow	main: vec2 slope = - o * [dish] * ( l - 0.45 ) - rock
 Scene2D/PeelingGlobes.frag	audioBassSlow	main: best_n = normalize ( h . x / b * [u] + h . y / b * v + h . z / a * n )
 Scene2D/PeelingGlobes.frag	audioBassSlow	main: best_n = vec3 ( q , z ) / [core]
 Scene2D/PeelingGlobes.frag	audioBassSlow	main: col += [tint] * 0.30 * pow ( max ( dot ( n , half1 ) , 0.0 ) , 30.0 )
@@ -1480,6 +1983,59 @@ Scene2D/PlasmaBubbleFoam.frag	audioSwell	main: col += famLight ( vh , 0.5 , 0.35
 Scene2D/PlasmaBubbleFoam.frag	audioSwell	main: edge = min ( edge , ( [pd] - best ) / ( 2.0 * sep ) )
 Scene2D/PlasmaBubbleFoam.frag	audioSwell	main: vec2 s = cell + 0.5 + 0.35 * vec2 ( sin ( drift * ( 1.0 + [h1] ) + 6.0 * h1 ) , cos ( drift * ( 0.8 + h2 ) + 6.0 * h2 ) )
 Scene2D/PlasmaBubbleFoam.frag	hueP	main: col += [famLight] ( vh , 0.5 , 0.35 ) * skin * ( 0.6 + 0.6 * sw )
+Scene2D/PliqueAJour.frag	audioBassSlow	main: float size = ( sort < 0.5 ? 0.170 : sort < 1.5 ? 0.115 : 0.150 ) * smoothstep ( 0.25 , 0.60 , hw + ( sort > 1.5 ? 0.3 : 0.0 ) ) * ( 0.70 + 0.16 * [bass] + 0.50 * wake ) / sqrt ( max ( big , 0.3 ) ) ,
+Scene2D/PliqueAJour.frag	audioBassSlow	main: vec3 gem = matGloss ( swap ? T3 : mix ( T3 , T4 , 0.12 ) , matNormal ( jw * - 1.4 * pow ( max ( [jd] + size , 0.0 ) / size , 2.0 ) ) , 0.05 ) * ( 0.5 + 0.5 * smoothstep ( 0.0 , - 0.4 * size , jd
+Scene2D/PliqueAJour.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/PliqueAJour.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/PliqueAJour.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/PliqueAJour.frag	audioSwell	main: [else] glass = pane < 6.4 ? A * ( pane > 6.1 ? 0.62 : 1.0 ) : pane > 6.6 ? T3 * 0.95 : B
+Scene2D/PliqueAJour.frag	audioSwell	main: [else] if ( pane < 1.5 )
+Scene2D/PliqueAJour.frag	audioSwell	main: [else] if ( pane < 2.5 )
+Scene2D/PliqueAJour.frag	audioSwell	main: [else] if ( pane < 5.0 )
+Scene2D/PliqueAJour.frag	audioSwell	main: [else] if ( pane < 6.0 )
+Scene2D/PliqueAJour.frag	audioSwell	main: [else] if ( x > b )
+Scene2D/PliqueAJour.frag	audioSwell	main: col += matRoom ( n1 , 0.05 ) * ( 0.10 + 0.55 * pow ( 1.0 - n1 . z , 1.3 ) ) + glass * 0.30 * max ( dot ( [n1] . xy , vec2 ( - 0.55 , 0.80 ) ) , 0.0 )
+Scene2D/PliqueAJour.frag	audioSwell	main: col = mix ( col , goldOf ( matNormal ( [jw] * jd * - 55.0 ) ) , smoothstep ( px , - px , set1 ) )
+Scene2D/PliqueAJour.frag	audioSwell	main: float bars = 8.0 , an = atan ( ly * 0.62 , [lx] ) / ( 2.0 * Pi ) * bars , k = fract ( an ) - 0.5 , arm = length ( vec2 ( lx , ly * 0.62 ) ) / big
+Scene2D/PliqueAJour.frag	audioSwell	main: float da = 0.5 * sg * [open1] * rate * cos ( ph + d0 ) , db = - 0.5 * sg * open1 * rate * cos ( ph + d1 ) , dmid = 0.5 * ( da + db )
+Scene2D/PliqueAJour.frag	audioSwell	main: float l_e = length ( s_e ) , d_e = ( [hw] - abs ( lx ) ) / l_e
+Scene2D/PliqueAJour.frag	audioSwell	main: float lam = 1.0 - ( hw - abs ( lx ) ) / [half0] , dl = l_e / half0 , sort = mod ( i + 2.0 * cell + 300.0 , 3.0 ) , pane = 0.0
+Scene2D/PliqueAJour.frag	audioSwell	main: float n = floor ( row ) + float ( k ) , sh = 0.5 * mod ( n + 400.0 , 2.0 ) , q = an / ( 2.0 * Pi ) * many + sh , c = floor ( q + 0.5 ) , dq = ( [q] - c ) * 2.0 * Pi
+Scene2D/PliqueAJour.frag	audioSwell	main: float rho = max ( length ( e ) , 1e-3 ) , an = atan ( [e] . x , e . y ) , many = 9.0 , row = rho / 0.44 - 2.4 * clock
+Scene2D/PliqueAJour.frag	audioSwell	main: float rings = veinsP < 0.5 ? 2.0 : 3.0 , bend = 0.72 * wake , u = rings * [lam] * ( 1.0 - bend + bend * lam * lam ) - 2.0 * clock , n = floor ( u ) , f = u - n , du = rings * ( 1.0 - bend
+Scene2D/PliqueAJour.frag	audioSwell	main: float room = [hw] / big , fine_w = 0.026 * smoothstep ( 0.13 , 0.30 , room ) + 1e-4
+Scene2D/PliqueAJour.frag	audioSwell	main: float size = ( sort < 0.5 ? 0.170 : sort < 1.5 ? 0.115 : 0.150 ) * smoothstep ( 0.25 , 0.60 , [hw] + ( sort > 1.5 ? 0.3 : 0.0 ) ) * ( 0.70 + 0.16 * bass + 0.50 * wake ) / sqrt ( max ( big , 0.3 ) ) ,
+Scene2D/PliqueAJour.frag	audioSwell	main: float veins = veinsP < 0.6 ? 2.0 : 3.0 , level = mix ( 0.26 , 0.80 , wake ) , u = abs ( [lx] ) / hw , vp = v * veins + 1.05 * u - 2.4 * clock , n = floor ( vp ) , f = vp - n
+Scene2D/PliqueAJour.frag	audioSwell	main: vec2 g_e = vec2 ( - sx , dhw + [sx] * dmid ) , s_e = vec2 ( dot ( jx , g_e ) , dot ( jy , g_e ) )
+Scene2D/PliqueAJour.frag	audioSwell	main: vec2 gl = - [s_e] / l_e
+Scene2D/PliqueAJour.frag	audioSwell	main: vec2 gv = vec2 ( 1.05 * [sx] / hw , veins / along - 1.05 * sx * dmid / hw ) , sv = vec2 ( dot ( jx , gv ) , dot ( jy , gv ) )
+Scene2D/PliqueAJour.frag	audioSwell	main: vec2 jq = vec2 ( [lx] , ly + ( sort > 1.5 ? 0.66 * along : 0.0 ) ) / big
+Scene2D/PliqueAJour.frag	audioSwell	main: vec2 sr = vec2 ( jx . x - [dmid] * jx . y , jy . x - dmid * jy . y )
+Scene2D/PliqueAJour.frag	audioSwell	main: vec2 z = - normalize ( vec2 ( dq , over ) + 1e-4 ) , oe = [e] / rho , g = vec2 ( oe . y , - oe . x ) * z . x + oe * z . y
+Scene2D/PliqueAJour.frag	audioSwell	main: vec3 col = pow ( max ( [glass] , 0.0 ) , vec3 ( 1.0 + 0.8 * thick ) ) * lamp * ( 1.20 - 0.35 * thick )
+Scene2D/PliqueAJour.frag	audioSwell	main: vec3 gem = matGloss ( swap ? T3 : mix ( T3 , T4 , 0.12 ) , matNormal ( [jw] * - 1.4 * pow ( max ( jd + size , 0.0 ) / size , 2.0 ) ) , 0.05 ) * ( 0.5 + 0.5 * smoothstep ( 0.0 , - 0.4 * size , jd
+Scene2D/PliqueAJour.frag	audioSwell	main: vec3 gold = goldOf ( normalize ( vec3 ( way * [s1] , sqrt ( 1.0 - s1 * s1 ) ) ) )
+Scene2D/PliqueAJour.frag	audioSwell	main: vec3 n1 = matNormal ( way * - 1.15 * exp ( - [gap] / 0.060 ) + vec2 ( 0.05 , - 0.05 ) )
+Scene2D/PliqueAJour.frag	audioSwell	main: veined = smoothstep ( 0.07 , 0.27 , ( [hw] - ( 1.0 - level ) * half0 ) / big )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( ( 0.5 - abs ( [k] ) ) * 2.0 * Pi / bars * arm , fine_w , normalize ( vec2 ( dot ( jx , sd ) , dot ( jy , sd ) ) + 1e-5 ) * - sign ( k ) )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( ( 1.0 - [f] ) / du , fine_w , - gl )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( ( 1.0 - [f] ) / lv , vein_w , - sv / lv )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( [f] / du , fine_w , gl )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( [f] / lv , vein_w , sv / lv )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( abs ( [d] ) / big , fine_w , d > 0.0 ? s2 : - s2 )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( abs ( [lam] - level ) / dl , fine_w , gl * sign ( lam - level ) )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( abs ( [lx] ) / length ( sr ) , fine_w * 1.25 , normalize ( sr ) * sx )
+Scene2D/PliqueAJour.frag	audioSwell	main: wireAt ( d_e , W1 , [s_e] / l_e )
+Scene2D/PliqueAJour.frag	hueP	main: [else] glass = pane < 6.4 ? A * ( pane > 6.1 ? 0.62 : 1.0 ) : pane > 6.6 ? T3 * 0.95 : B
+Scene2D/PliqueAJour.frag	hueP	main: [else] if ( pane < 1.5 )
+Scene2D/PliqueAJour.frag	hueP	main: [else] if ( pane < 2.5 )
+Scene2D/PliqueAJour.frag	hueP	main: [else] if ( pane < 5.0 )
+Scene2D/PliqueAJour.frag	hueP	main: [else] if ( pane < 6.0 )
+Scene2D/PliqueAJour.frag	hueP	main: [else] if ( x > b )
+Scene2D/PliqueAJour.frag	hueP	main: vec3 col = pow ( max ( [glass] , 0.0 ) , vec3 ( 1.0 + 0.8 * thick ) ) * lamp * ( 1.20 - 0.35 * thick )
+Scene2D/PliqueAJour.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/PliqueAJour.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/PliqueAJour.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/PoiFlowerPatterns.frag	hueP	main: col += [famLight] ( fh , 0.2 + 0.6 * hc , 0.3 ) * ( g + hd ) * w
 Scene2D/PointillistDots.frag	audioSpread	main: float gen = floor ( rep * ( 0.3 + 0.4 * [h] ) + h )
 Scene2D/PointillistDots.frag	audioSpread	main: float life = fract ( rep * ( 0.3 + 0.4 * [h] ) + h )
@@ -1531,6 +2087,13 @@ Scene2D/PursuitCurveWhirls.frag	audioSwell	main: col += famLight ( fh , 0.5 , 0.
 Scene2D/PursuitCurveWhirls.frag	hueP	main: col += [famLight] ( fh , 0.5 , 0.6 ) * lines * glow
 Scene2D/PursuitCurveWhirls.frag	hueP	main: vec3 col = [famCol] ( fh , 0.35 + 0.3 * shade ) * ( 0.04 + 0.08 * shade )
 Scene2D/PyrosomeInterior.frag	hueP	main: vec3 col = [famLight] ( fh , 0.3 + 0.4 * hz , 0.3 + 0.5 * wave ) * zooid * lit * fade
+Scene2D/QuartzBurst.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/QuartzBurst.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/QuartzBurst.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/QuartzBurst.frag	audioSwell	main: seen += left * ( b == 2 ? 1.0 : through ) * skyOf ( normalize ( v + 0.26 * here ) , T2 ) * exp ( ink_of * clamp ( [dye] * path , 0.36 , 1.2 ) )
+Scene2D/QuartzBurst.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/QuartzBurst.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/QuartzBurst.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/RadiolarianSwarm.frag	audioValence	main: vec3 g = [cg] * max ( glass_f , glass_b * ( 1.0 - glass_f ) ) + cg * pow ( 1.0 - z , 3.0 ) * 0.6
 Scene2D/RainOnWindowCity.frag	audioHighSlow	main: float drop_on = step ( 0.35 , hash21 ( vec2 ( col , floor ( t * [speed] + hash21 ( vec2 ( col , 2.0 ) ) ) + 5.0 ) ) )
 Scene2D/RainOnWindowCity.frag	audioHighSlow	main: float ph = fract ( t * [speed] + hash21 ( vec2 ( col , 2.0 ) ) )
@@ -1570,6 +2133,28 @@ Scene2D/RecursiveHexagonHoneycombZoom.frag	audioValence	main: vec3 c = [honey_c]
 Scene2D/RecursiveHexagonHoneycombZoom.frag	hueP	main: c += [honey_c] * 0.25 * glw * exp ( - r * 3.0 )
 Scene2D/RecursiveHexagonHoneycombZoom.frag	hueP	main: vec3 c = [honey_c] * ( 0.55 + 0.6 * ( 1.0 - r * r ) ) * ( 0.8 + 0.3 * glw )
 Scene2D/RecursiveRectSubdivision.frag	audioSpread	main: vec2 local = ( g - [lo] ) / max ( hi - lo , 1e-3 )
+Scene2D/RejoiningLanes.frag	audioBassSlow	main: [else] col = mix ( col , ore ( normalize ( vec3 ( 1.02 * g , sqrt ( max ( 1.05 - dot ( g , g ) , 0.05 ) ) ) ) , 0.15 ) , smoothstep ( px , - px , r - gem ) )
+Scene2D/RejoiningLanes.frag	audioBassSlow	main: [else] if ( hub || odd < 0.5 )
+Scene2D/RejoiningLanes.frag	audioBassSlow	main: col = mix ( col , trough * [lit] , smoothstep ( px , - px , ae - Off ) * on )
+Scene2D/RejoiningLanes.frag	audioBassSlow	main: float rs = r / [gem] , gore = atan ( q . y , q . x ) * 12.0 / 6.2831853 + ( hub ? 1.5 * rs * rs : 0.0 ) , gk = floor ( gore ) , gx = 2.0 * ( gore - gk ) - 1.0
+Scene2D/RejoiningLanes.frag	audioBassSlow	main: g += back * ( unspin * vec2 ( - q . y , q . x ) ) / max ( r , 1e-3 ) * 0.45 * [gx] * smoothstep ( 0.1 , 0.4 , rs )
+Scene2D/RejoiningLanes.frag	audioBassSlow	main: lit *= 0.35 + 0.65 * smoothstep ( - 0.05 , 0.09 , length ( q0 + lamp * [gem] * 0.55 ) - gem - 0.03 )
+Scene2D/RejoiningLanes.frag	audioBassSlow	main: vec2 g = back * q0 / [gem]
+Scene2D/RejoiningLanes.frag	audioBassSlow	main: vec3 collar = ore ( matNormal ( - ( back * er ) * 2.0 * clamp ( ( r - [gem] ) / 0.036 , - 1.0 , 1.0 ) ) , 0.18 )
+Scene2D/RejoiningLanes.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/RejoiningLanes.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/RejoiningLanes.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/RejoiningLanes.frag	audioSwell	main: [else] col = mix ( col , ore ( normalize ( vec3 ( 1.02 * g , sqrt ( max ( 1.05 - dot ( g , g ) , 0.05 ) ) ) ) , 0.15 ) , smoothstep ( px , - px , r - gem ) )
+Scene2D/RejoiningLanes.frag	audioSwell	main: [else] if ( hub || odd < 0.5 )
+Scene2D/RejoiningLanes.frag	audioSwell	main: col = mix ( col , trough * [lit] , smoothstep ( px , - px , ae - Off ) * on )
+Scene2D/RejoiningLanes.frag	audioSwell	main: float high = 0.045 + [arch] * mid * ( 2.0 - mid ) + 0.04 * ( 1.0 - x * x )
+Scene2D/RejoiningLanes.frag	audioSwell	main: vec2 q1 = spin * ( q0 + lamp * [high] * 1.25 )
+Scene2D/RejoiningLanes.frag	hueP	main: [else] col = mix ( col , ore ( normalize ( vec3 ( 1.02 * g , sqrt ( max ( 1.05 - dot ( g , g ) , 0.05 ) ) ) ) , 0.15 ) , smoothstep ( px , - px , r - gem ) )
+Scene2D/RejoiningLanes.frag	hueP	main: [else] if ( hub || odd < 0.5 )
+Scene2D/RejoiningLanes.frag	hueP	main: col = mix ( col , [tube] * mix ( 0.25 , 1.0 , free ) , smoothstep ( px , - px , ae - Tube ) * on )
+Scene2D/RejoiningLanes.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/RejoiningLanes.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/RejoiningLanes.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/ReschTucks.frag	audioBassSlow	main: tuck *= exp ( - 0.65 * low * [deep] / r )
 Scene2D/ReschTucks.frag	audioSwell	main: col = mix ( photo , tint * ( 0.16 + 1.2 * [luma] ( photo ) ) , 0.58 ) * ( lid < 0.5 ? 0.85 : 1.0 )
 Scene2D/ReschTucks.frag	audioSwell	main: float det = [u] . x * v . y - u . y * v . x
@@ -1580,6 +2165,21 @@ Scene2D/ReschTucks.frag	audioSwell	main: vec2 q = rot2 ( up * th ) * ( [cdiv] ( 
 Scene2D/ReschTucks.frag	audioSwell	main: vec3 n_b = normalize ( vec3 ( - 0.55 * best_lean + 1.1 * best_n * [edge] , 1.0 ) )
 Scene2D/ReschTucks.frag	audioSwell	sheetMap: return [gMean] * z + cdiv ( e1 - e2 , ik )
 Scene2D/ResinGeodePour.frag	audioSpread	main: float edge = exp ( - min ( [fb] , 1.0 - fb ) / ( px + 0.02 ) )
+Scene2D/RingMail.frag	audioBassSlow	main: base = mix ( base , second , smoothstep ( - pb , pb , f - 0.34 ) * smoothstep ( 3.0 * px , 8.0 * px , [gFat] / rate ) )
+Scene2D/RingMail.frag	audioBassSlow	main: bed = mix ( bed , matGloss ( mix ( T3 , T2 , 0.25 ) , matNormal ( - 0.95 * face * smoothstep ( 0.13 - [e] , 0.13 + e , ls ) ) , 0.55 ) , smoothstep ( e , - e , ls - 0.31 ) )
+Scene2D/RingMail.frag	audioBassSlow	main: col *= mix ( 1.0 , smoothstep ( 0.80 , 1.75 , length ( heart - vec2 ( 0.12 , - 0.16 ) * hub ) / [hub] ) , 0.80 )
+Scene2D/RingMail.frag	audioBassSlow	main: col = mix ( col , 0.36 * T1 + 0.20 * T2 + 0.10 * T0 , smoothstep ( 2.6 * px , 1.0 * px , [gFat] / rate ) )
+Scene2D/RingMail.frag	audioBassSlow	main: col = mix ( col , mix ( bed , ring , smoothstep ( - e , e , lh / [hub] - 0.48 ) ) , smoothstep ( e , - e , lh / hub - 1.0 ) )
+Scene2D/RingMail.frag	audioBassSlow	main: float class1 = mod ( 2.0 * [who] + bj , 4.0 ) , spin = ( class1 < 1.5 ? 1.0 : - 1.0 ) * 0.9 * t
+Scene2D/RingMail.frag	audioBassSlow	main: float hub = clamp ( 3.3 * px * length ( c ) / gFat , 0.030 , 0.060 ) , lh = length ( heart ) , x4 = ( lh / [hub] - 0.74 ) / 0.26
+Scene2D/RingMail.frag	audioBassSlow	main: float lean = mod ( j , 2.0 ) < 0.5 ? gLean : - gLean , h = [lean] * rel . y
+Scene2D/RingMail.frag	audioBassSlow	main: float lean = mod ( j , 2.0 ) < 0.5 ? gLean : - gLean , h = [lean] * rel . y + sqrt ( max ( gFat * gFat - ( gFat - d ) * ( gFat - d ) , 0.0 ) )
+Scene2D/RingMail.frag	audioBassSlow	main: float who = tg . x , bj = tg . y , bd = tg . z , l = length ( rel ) , x = clamp ( ( l - Ring ) / [gFat] , - 1.0 , 1.0 ) , lean = mod ( bj , 2.0 ) < 0.5 ? gLean : - gLean
+Scene2D/RingMail.frag	audioBassSlow	main: ring = matGloss ( ring , matNormal ( - o * [x5] / sqrt ( max ( 1.0 - x5 * x5 , 0.14 ) ) ) , 0.42 ) * ( 0.45 + 0.55 * smoothstep ( 1.0 , 0.70 , abs ( x5 ) ) )
+Scene2D/RingMail.frag	audioBassSlow	main: vec2 o = heart / max ( lh , 1e-5 ) , ax = vec2 ( cos ( 0.35 * t ) , sin ( 0.35 * t ) ) , lo = vec2 ( dot ( heart , ax ) , ax . x * heart . y - ax . y * heart . x ) / [hub]
+Scene2D/RingMail.frag	audioBassSlow	main: vec2 sl = - o * [x] / sqrt ( max ( 1.0 - x * x , 0.14 ) ) + vec2 ( 0.0 , 0.30 * lean )
+Scene2D/RingMail.frag	audioSwell	main: float lean = mod ( j , 2.0 ) < 0.5 ? gLean : - gLean , h = [lean] * rel . y
+Scene2D/RingMail.frag	audioSwell	main: float lean = mod ( j , 2.0 ) < 0.5 ? gLean : - gLean , h = [lean] * rel . y + sqrt ( max ( gFat * gFat - ( gFat - d ) * ( gFat - d ) , 0.0 ) )
 Scene2D/RollingCubes.frag	audioSwell	main: col *= ( 0.42 + 0.06 * max ( normal . z , 0.0 ) ) * [air] + 0.95 * facing * lit
 Scene2D/RollingCubes.frag	audioSwell	main: col = [skin] ( 0.2 * at . xy , 2.6 , famCol ( fract ( fh + 0.26 ) , 0.3 ) , 0.75 ) * ( 0.5 + 0.35 * lit )
 Scene2D/RollingCubes.frag	hueP	main: col = [skin] ( 0.2 * at . xy , 2.6 , famCol ( fract ( fh + 0.26 ) , 0.3 ) , 0.75 ) * ( 0.5 + 0.35 * lit )
@@ -1611,6 +2211,36 @@ Scene2D/RuinMarble.frag	audioSwell	main: float lo = u - faultAt ( i , 99.0 ) , h
 Scene2D/RuledSurfaceStrings.frag	audioSwell	main: float g_h = 1.0 / ( 1.0 + pow ( max ( h_a - w , 0.0 ) * 40.0 , 2.0 ) ) + [dense] / ( 1.0 + pow ( max ( h_b - w , 0.0 ) * 40.0 , 2.0 ) )
 Scene2D/RuledSurfaceStrings.frag	audioSwell	main: float g_s = 1.0 / ( 1.0 + pow ( max ( s_a - w , 0.0 ) * 40.0 , 2.0 ) ) + [dense] / ( 1.0 + pow ( max ( s_b - w , 0.0 ) * 40.0 , 2.0 ) )
 Scene2D/RuledSurfaceStrings.frag	hueP	main: col += [famLight] ( fh , 0.2 + 0.6 * hc , 0.15 ) * g * fade * 0.06
+Scene2D/RunningMouldings.frag	audioBassSlow	beads: lay ( R - l , px , r < 1.5 ? palOf ( 4.0 ) : palOf ( 3.0 ) , r < 1.5 ? - 1.0 : 0.0 , - a / sqrt ( max ( [R] * R - l * l , 0.1 * R * R ) ) , 0.5 * w )
+Scene2D/RunningMouldings.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/RunningMouldings.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/RunningMouldings.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/RunningMouldings.frag	audioSwell	eggs: lay ( R0 - 0.03 * w - l , px , one , 0.0 , - [a] / sqrt ( max ( R0 * R0 - l * l , 0.10 * R0 * R0 ) ) * 0.95 , 0.12 * w )
+Scene2D/RunningMouldings.frag	audioSwell	eggs: lay ( h - abs ( l - m ) , px , mix ( palOf ( 4.0 ) , one , 0.12 ) , 0.0 , - [o] * 1.3 * ( l - m ) / h , 0.10 * w )
+Scene2D/RunningMouldings.frag	audioSwell	eggs: vec2 a = vec2 ( x * 0.86 , y * egg / [open] )
+Scene2D/RunningMouldings.frag	audioSwell	eggs: vec2 o = [a] / max ( l , 1e-4 )
+Scene2D/RunningMouldings.frag	audioSwell	laurel: a = vec2 ( a . x * cos ( [lean] ) - a . y * sin ( lean ) , a . x * sin ( lean ) + a . y * cos ( lean ) )
+Scene2D/RunningMouldings.frag	audioSwell	laurel: float wide = w * 0.40 * [open] * pow ( max ( 4.0 * v * ( 1.0 - v ) , 0.0 ) , 0.62 ) * ( 1.2 - 0.45 * v ) , d = ( wide - abs ( a . x ) ) * 0.8
+Scene2D/RunningMouldings.frag	audioSwell	laurel: float y = [a] . x / max ( wide , 1e-4 ) , rib = exp ( - abs ( a . x ) / w * 22.0 )
+Scene2D/RunningMouldings.frag	audioSwell	laurel: vec2 sl = vec2 ( - 0.55 * y + 0.75 * sign ( [a] . x ) * rib - 0.8 * x , - 0.55 * ( v - 0.25 ) )
+Scene2D/RunningMouldings.frag	audioSwell	laurel: vec3 tone = ( mod ( n + 900.0 , 3.0 ) < 0.5 ? two : one ) * ( 0.72 + 0.4 * v ) * ( 1.0 - 0.16 * seen * smoothstep ( 0.5 , 1.0 , [vein] ) )
+Scene2D/RunningMouldings.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/RunningMouldings.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/RunningMouldings.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
+Scene2D/RunningSpirals.frag	audioBassSlow	main: gSlope = vec2 ( - 0.85 * [fat] * y / sqrt ( max ( 1.0 - 0.9 * y * y , 0.12 ) ) , 0.0 ) + vec2 ( - 0.45 , - 0.80 ) * f1 * ( 0.6 + 0.4 * f1 * f1 ) * seen
+Scene2D/RunningSpirals.frag	audioBassSlow	main: gSlope = vec2 ( - [fat] * ( 0.50 * y + ( 0.75 * f1 + 0.35 * f1 * f1 * f1 ) * k1 * ( 1.0 - 0.45 * more ) + 0.7 * f2 * k2 ) , 0.0 )
+Scene2D/RunningSpirals.frag	audioBassSlow	main: vec3 nn = matNormal ( back * ( way * [gSlope] . x + run * gSlope . y ) * mix ( 0.5 , 1.0 , seen ) ) , lac = matGloss ( gTone , nn , 0.12 ) * 1.10
+Scene2D/RunningSpirals.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/RunningSpirals.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/RunningSpirals.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/RunningSpirals.frag	hueP	main: [else] gTone = who < 0.5 ? palOf ( 3.0 ) : palOf ( 1.0 ) * 1.1
+Scene2D/RunningSpirals.frag	hueP	main: [else] if ( kind == 1 )
+Scene2D/RunningSpirals.frag	hueP	main: [else] if ( kind == 2 )
+Scene2D/RunningSpirals.frag	hueP	main: [else] if ( kind == 3 && who < 0.5 )
+Scene2D/RunningSpirals.frag	hueP	main: [else] if ( kind == 3 )
+Scene2D/RunningSpirals.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/RunningSpirals.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/RunningSpirals.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/SchmidtArrangement.frag	audioBassSlow	bowlFloor: float rim = min ( 0.09 * size , 0.022 ) * ( 0.35 + 0.8 * clamp ( rimP , 0.0 , 1.0 ) + 0.7 * clamp ( [audioBassSlow] , 0.0 , 1.0 ) )
 Scene2D/SchmidtArrangement.frag	audioMidSlow	bowlFloor: float wind = ( odd > 0.5 ? 1.0 : - 1.0 ) * ( 0.11 * sceneTime + ( 0.5 + 1.6 * clamp ( [audioMidSlow] , 0.0 , 1.0 ) ) * ( 1.0 - min ( r * r , 1.0 ) ) )
 Scene2D/SchmidtArrangement.frag	audioMidSlow	bowlFloor: photo = mix ( photo , richOf ( own + 0.36 * exp2 ( k1 ) * [s] , lod ) , f )
@@ -1736,6 +2366,7 @@ Scene2D/SpinNetworkGlow.frag	audioSwell	main: float core = exp ( - pow ( d / ( 2
 Scene2D/SpinNetworkGlow.frag	hueP	main: col += ( [famLight] ( fh , 0.2 + 0.6 * hm , 0.1 ) * g * edge_l + famLight ( fh , 0.6 , 0.6 ) * core * pk * flare * 2.0 ) * fade * 0.08
 Scene2D/SpiralArmKaleido.frag	audioKick	mirrorPlay: q = ( 1.0 - 0.24 * clamp ( [audioKick] , 0.0 , 1.0 ) * heart ) * ( cos ( t ) * q + sin ( t ) * vec2 ( - q . y , q . x ) )
 Scene2D/SpiralArmKaleido.frag	audioSnare	mirrorPlay: q = ( 1.0 - 0.24 * clamp ( audioKick , 0.0 , 1.0 ) * [heart] ) * ( cos ( t ) * q + sin ( t ) * vec2 ( - q . y , q . x ) )
+Scene2D/SpiralPress.frag	audioBassSlow	main: vec2 slope = - outw * 0.75 * matRound ( inside , 0.15 ) + out0 * ( matRound ( e_in , bow ) - matRound ( e_out , bow ) ) * [fat] * ( reed ? 1.0 - 0.55 * shown : 1.0 )
 Scene2D/SpiralStairWell.frag	audioKick	main: col += gc * rail * ( 0.6 + ( 0.8 + 1.5 * [kick] ) * lamp_at )
 Scene2D/SpiralStairWell.frag	audioSpread	main: col += gc * rail * ( 0.6 + ( 0.8 + 1.5 * kick ) * [lamp_at] )
 Scene2D/SpiralStairWell.frag	audioSpread	main: float rail = exp ( - abs ( [rho] - ri * 1.04 ) / ( 0.012 * z_s + 0.003 ) )
@@ -1759,6 +2390,38 @@ Scene2D/StarNestKaliFlight.frag	audioSwell	main: v += [famLight] ( fh , layer , 
 Scene2D/StarNestKaliFlight.frag	audioSwell	main: v = ( [v] * v * 2.2 + v * 0.35 ) * gain
 Scene2D/StarNestKaliFlight.frag	hueP	main: v += [famLight] ( fh , layer , 0.05 + 0.45 * warm * f ) * f * f * f * w
 Scene2D/StarNestKaliFlight.frag	hueP	main: v = ( [v] * v * 2.2 + v * 0.35 ) * gain
+Scene2D/StarStraps.frag	audioBassSlow	main: col = mix ( col , lacquer ( panel , pn ) * ( 1.0 + 0.5 * [edge] ) , smoothstep ( - px , px , a2 ) )
+Scene2D/StarStraps.frag	audioBassSlow	main: float ds = over ? d_o : d_u , y = ds / [half1]
+Scene2D/StarStraps.frag	audioBassSlow	main: nn = matNormal ( back * [wy] * - ( 0.18 * y + 0.85 * matRound ( 1.0 - y , 0.26 ) - 0.5 * near0 * smoothstep ( 0.08 , 0.0 , abs ( y - 0.54 ) ) ) )
+Scene2D/StarStraps.frag	audioBassSlow	main: vec3 pn = matNormal ( back * fall * - ( 0.16 + 0.42 * [second] + 0.75 * first ) ) , panel = mix ( c1 , c3 , 0.10 ) * ( 1.30 - 0.25 * first )
+Scene2D/StarStraps.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/StarStraps.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/StarStraps.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/StarStraps.frag	audioSwell	main: along_o = a0s / [s0]
+Scene2D/StarStraps.frag	audioSwell	main: along_u = a1s / max ( dot ( [X] - m1 , v1 ) , 1e-4 )
+Scene2D/StarStraps.frag	audioSwell	main: bool before = [X] . x * q . y - X . y * q . x < 0.0
+Scene2D/StarStraps.frag	audioSwell	main: bool first = side * [own] > 0.0
+Scene2D/StarStraps.frag	audioSwell	main: col = mix ( col , lacquer ( panel , pn ) * ( 1.0 + 0.5 * [edge] ) , smoothstep ( - px , px , a2 ) )
+Scene2D/StarStraps.frag	audioSwell	main: float side = ( q . x - X . x ) * [bis] . y - ( q . y - X . y ) * bis . x , own = ( m0 . x - X . x ) * bis . y - ( m0 . y - X . y ) * bis . x
+Scene2D/StarStraps.frag	audioSwell	main: near_o = 1.0 - smoothstep ( 0.3 , 0.7 , abs ( a0s ) / [s0] )
+Scene2D/StarStraps.frag	audioSwell	main: nn = matNormal ( back * [wy] * - ( 0.18 * y + 0.85 * matRound ( 1.0 - y , 0.26 ) - 0.5 * near0 * smoothstep ( 0.08 , 0.0 , abs ( y - 0.54 ) ) ) )
+Scene2D/StarStraps.frag	audioSwell	main: vec3 bowl = matGloss ( mix ( c0 , c1 , 0.45 ) , matNormal ( oo * 1.2 * [e1] * e1 ) , 0.30 ) * ( 0.30 + 0.70 * smoothstep ( 0.35 , - 0.9 , dot ( oo , Lamp ) * e1 ) )
+Scene2D/StarStraps.frag	audioSwell	main: vec3 pn = matNormal ( back * [fall] * - ( 0.16 + 0.42 * second + 0.75 * first ) ) , panel = mix ( c1 , c3 , 0.10 ) * ( 1.30 - 0.25 * first )
+Scene2D/StarStraps.frag	hueP	main: along_o = a0s / [s0]
+Scene2D/StarStraps.frag	hueP	main: along_u = a1s / max ( dot ( [X] - m1 , v1 ) , 1e-4 )
+Scene2D/StarStraps.frag	hueP	main: bool before = [X] . x * q . y - X . y * q . x < 0.0
+Scene2D/StarStraps.frag	hueP	main: bool first = side * [own] > 0.0
+Scene2D/StarStraps.frag	hueP	main: col = mix ( col , lacquer ( panel , pn ) * ( 1.0 + 0.5 * [edge] ) , smoothstep ( - px , px , a2 ) )
+Scene2D/StarStraps.frag	hueP	main: float an = atan ( [q] . y , q . x )
+Scene2D/StarStraps.frag	hueP	main: float r = length ( q ) , step1 = 2.0 * Pi / n , ang = atan ( [q] . y , q . x ) - a0 , k0 = floor ( ang / step1 )
+Scene2D/StarStraps.frag	hueP	main: float side = ( q . x - X . x ) * [bis] . y - ( q . y - X . y ) * bis . x , own = ( m0 . x - X . x ) * bis . y - ( m0 . y - X . y ) * bis . x
+Scene2D/StarStraps.frag	hueP	main: near_o = 1.0 - smoothstep ( 0.3 , 0.7 , abs ( a0s ) / [s0] )
+Scene2D/StarStraps.frag	hueP	main: nn = matNormal ( back * [wy] * - ( 0.18 * y + 0.85 * matRound ( 1.0 - y , 0.26 ) - 0.5 * near0 * smoothstep ( 0.08 , 0.0 , abs ( y - 0.54 ) ) ) )
+Scene2D/StarStraps.frag	hueP	main: vec3 bowl = matGloss ( mix ( c0 , c1 , 0.45 ) , matNormal ( oo * 1.2 * [e1] * e1 ) , 0.30 ) * ( 0.30 + 0.70 * smoothstep ( 0.35 , - 0.9 , dot ( oo , Lamp ) * e1 ) )
+Scene2D/StarStraps.frag	hueP	main: vec3 pn = matNormal ( back * [fall] * - ( 0.16 + 0.42 * second + 0.75 * first ) ) , panel = mix ( c1 , c3 , 0.10 ) * ( 1.30 - 0.25 * first )
+Scene2D/StarStraps.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/StarStraps.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/StarStraps.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/StellatedStarFlight.frag	audioRolloff	main: col += ( famLight ( fh , 0.2 + 0.6 * hc , 0.15 ) * ge * 0.1 + [famLight] ( fh , 0.8 , 0.3 + 0.6 * warm ) * gc * 0.08 ) * fade
 Scene2D/StellatedStarFlight.frag	audioSwell	main: col += ( [famLight] ( fh , 0.2 + 0.6 * hc , 0.15 ) * ge * 0.1 + famLight ( fh , 0.8 , 0.3 + 0.6 * warm ) * gc * 0.08 ) * fade
 Scene2D/StellatedStarFlight.frag	audioSwell	main: float de = starEdges ( q / [sc] , tipR , m ) * sc - 0.02
@@ -1999,6 +2662,27 @@ Scene2D/TheCore.frag	twistP	main: col = [col] / ( 1.0 + 0.3 * col )
 Scene2D/TheCore.frag	twistP	main: r . xy = fract ( r . xy * [rotm] ( ang ) ) - 0.5
 Scene2D/ThinSectionPolarized.frag	audioSpread	main: float ph = luma ( imgLod ( ( ( id + 0.5 - warp - drift ) / [sc] + drift / sc0 ) * 0.6 + 0.5 , 5.0 ) ) + 0.06 * ( luma ( imgLod ( uvp , 3.0 ) ) - 0.5 )
 Scene2D/ThinSectionPolarized.frag	audioSpread	main: vec2 uvp = ( ( q - drift ) / [sc] + drift / sc0 ) * 0.6 + 0.5
+Scene2D/TileAmphitheatre.frag	audioBassSlow	main: col *= mix ( [amb] * lit * 1.15 , vec3 ( lit ) , lit )
+Scene2D/TileAmphitheatre.frag	audioBassSlow	main: float light1 = smoothstep ( 0.45 , 0.80 , min ( [base] . r , min ( base . g , base . b ) ) / max ( base . r , max ( base . g , base . b ) ) )
+Scene2D/TileAmphitheatre.frag	audioBassSlow	main: float q = clamp ( 1.0 - ( y + 0.5 ) / [nose] , 0.0 , 1.0 )
+Scene2D/TileAmphitheatre.frag	audioBassSlow	main: s += gu * ( 1.5 * [q] * q - 0.85 * y )
+Scene2D/TileAmphitheatre.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/TileAmphitheatre.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/TileAmphitheatre.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: col *= mix ( 1.0 , 0.25 + 0.75 * smoothstep ( 0.0 , 1.0 , min ( [dx] , dy ) / max ( 0.020 * side , 1.3 * px ) ) , seen )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: col *= mix ( [amb] * lit * 1.15 , vec3 ( lit ) , lit )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: float dx = ( 0.5 - abs ( x ) ) / lv , dy = ( 0.5 - abs ( [y] ) ) / ly , side = min ( 1.0 / lv , 1.0 / ly ) , seen = smoothstep ( 6.0 * px , 18.0 * px , side )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: float light1 = smoothstep ( 0.45 , 0.80 , min ( [base] . r , min ( base . g , base . b ) ) / max ( base . r , max ( base . g , base . b ) ) )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: float y = wall ? f / [rise] - 0.5 : ( f - rise ) / ( 1.0 - rise ) - 0.5 , ly = lu / ( wall ? rise : 1.0 - rise )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: s += gu * ( 1.5 * [q] * q - 0.85 * y )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: s -= sign ( x ) * gv * matRound ( dx , edge ) * 0.7 + sign ( [y] ) * gu * matRound ( dy , edge ) * 0.7 * ( wall && y > 0.0 ? 0.0 : 1.0 )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: vec2 o = normalize ( vec2 ( sign ( x ) * 0.80 * lv , sign ( [y] ) * 0.62 * ly ) + 1e-5 )
+Scene2D/TileAmphitheatre.frag	audioSwell	main: vec3 col = glazeOf ( base * [tone] , matNormal ( s ) , amb , pow ( 1.0 - level , 3.0 ) )
+Scene2D/TileAmphitheatre.frag	hueP	main: col *= mix ( [amb] * lit * 1.15 , vec3 ( lit ) , lit )
+Scene2D/TileAmphitheatre.frag	hueP	main: float light1 = smoothstep ( 0.45 , 0.80 , min ( [base] . r , min ( base . g , base . b ) ) / max ( base . r , max ( base . g , base . b ) ) )
+Scene2D/TileAmphitheatre.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/TileAmphitheatre.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/TileAmphitheatre.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/Tonnetz.frag	audioAmbient	main: col = [col] / ( 1.0 + col * 0.30 )
 Scene2D/Tonnetz.frag	audioBeat	main: col = [col] / ( 1.0 + col * 0.30 )
 Scene2D/Tonnetz.frag	audioHarmChange	main: col = [col] / ( 1.0 + col * 0.30 )
@@ -2027,7 +2711,48 @@ Scene2D/TrencadisWaves.frag	audioSwell	main: n = normalize ( n + vec3 ( 1.1 * to
 Scene2D/TrencadisWaves.frag	audioSwell	main: toward = [d] / sqrt ( l )
 Scene2D/TrencadisWaves.frag	audioSwell	main: vec3 photo = richOf ( own + [rot2] ( 6.2831853 * fract ( who * 5.3 ) ) * ( s - mid ) * 0.7 * broad / 0.5 , 2.1 )
 Scene2D/TruchetMaze.frag	audioSwell	main: float px_l = px / [w] * ( L == 0 ? 0.5 : 1.0 ) * 1.2
+Scene2D/TumblingCupolas.frag	audioBassSlow	main: col += ( part == 2 ? 0.30 : 1.0 ) * ( 0.24 + 0.14 * swell ) * lamp * free * mix ( vec3 ( 0.35 ) , other , 0.75 ) * ( 0.55 + 0.45 * dot ( [n] , - u ) )
+Scene2D/TumblingCupolas.frag	audioBassSlow	main: col = lamp * ( 0.98 - 0.50 * edge + 0.20 * swell ) * mix ( 1.0 , 0.62 + 0.62 * smoothstep ( 0.12 , 0.46 , abs ( [x] ) ) , on )
+Scene2D/TumblingCupolas.frag	audioBassSlow	main: col = mix ( 0.55 * night , col , 0.86 ) * [shade]
+Scene2D/TumblingCupolas.frag	audioBassSlow	main: float x = fract ( 10.0 * ( net . x + 0.9 * net . y ) + 0.4 * spin ) - 0.5 , on = smoothstep ( 0.30 , 0.10 , 10.0 * pw / ( Pi2 * R * max ( sqrt ( 1.0 - dot ( [n] , ax ) * dot ( n ,
+Scene2D/TumblingCupolas.frag	audioBassSlow	main: n = normalize ( - c + P / [e] * ( e > ro - 0.5 * Thick ? 1.0 : - 1.0 ) * 0.9 * smoothstep ( 0.03 , 0.0 , d ) )
+Scene2D/TumblingCupolas.frag	audioBassSlow	main: n = normalize ( n - ( round1 * g . x + upw * g . y ) * 1.15 * [wall] * on + ( round1 * f . x + upw * f . y ) * 0.9 * smoothstep ( 0.23 , 0.26 , d ) * on )
+Scene2D/TumblingCupolas.frag	audioBassSlow	main: n = normalize ( n - ( round1 * g . x + upw * g . y ) * 1.2 * [wall] * on )
+Scene2D/TumblingCupolas.frag	audioBassSlow	main: vec2 net = netOf ( n * sign ( dot ( [n] , ax ) + 1e-5 ) , ax , sd )
+Scene2D/TumblingCupolas.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/TumblingCupolas.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/TumblingCupolas.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/TumblingCupolas.frag	audioSwell	main: col += ( part == 2 ? 0.30 : 1.0 ) * ( 0.24 + 0.14 * [swell] ) * lamp * free * mix ( vec3 ( 0.35 ) , other , 0.75 ) * ( 0.55 + 0.45 * dot ( n , - u ) )
+Scene2D/TumblingCupolas.frag	audioSwell	main: col = lamp * ( 0.98 - 0.50 * edge + 0.20 * swell ) * mix ( 1.0 , 0.62 + 0.62 * smoothstep ( 0.12 , 0.46 , abs ( [x] ) ) , on )
+Scene2D/TumblingCupolas.frag	audioSwell	main: col = mix ( 0.55 * night , col , 0.86 ) * [shade]
+Scene2D/TumblingCupolas.frag	audioSwell	main: float x = fract ( 10.0 * ( net . x + 0.9 * net . y ) + 0.4 * spin ) - 0.5 , on = smoothstep ( 0.30 , 0.10 , 10.0 * pw / ( Pi2 * R * max ( sqrt ( 1.0 - dot ( [n] , ax ) * dot ( n ,
+Scene2D/TumblingCupolas.frag	audioSwell	main: n = normalize ( - c + P / [e] * ( e > ro - 0.5 * Thick ? 1.0 : - 1.0 ) * 0.9 * smoothstep ( 0.03 , 0.0 , d ) )
+Scene2D/TumblingCupolas.frag	audioSwell	main: n = normalize ( n - ( round1 * g . x + upw * g . y ) * 1.15 * [wall] * on + ( round1 * f . x + upw * f . y ) * 0.9 * smoothstep ( 0.23 , 0.26 , d ) * on )
+Scene2D/TumblingCupolas.frag	audioSwell	main: n = normalize ( n - ( round1 * g . x + upw * g . y ) * 1.2 * [wall] * on )
+Scene2D/TumblingCupolas.frag	audioSwell	main: vec2 net = netOf ( n * sign ( dot ( [n] , ax ) + 1e-5 ) , ax , sd )
+Scene2D/TumblingCupolas.frag	hueP	main: col += ( part == 2 ? 0.30 : 1.0 ) * ( 0.24 + 0.14 * swell ) * [lamp] * free * mix ( vec3 ( 0.35 ) , other , 0.75 ) * ( 0.55 + 0.45 * dot ( n , - u ) )
+Scene2D/TumblingCupolas.frag	hueP	main: col = [lamp] * ( 0.98 - 0.50 * edge + 0.20 * swell ) * mix ( 1.0 , 0.62 + 0.62 * smoothstep ( 0.12 , 0.46 , abs ( x ) ) , on )
+Scene2D/TumblingCupolas.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/TumblingCupolas.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/TumblingCupolas.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/Tunnel.frag	audioSwell	look: vec2 uv_zoomed = vec2 ( uv . x - ( throat / r ) * ( 1.0 - 1.0 / zoom ) , ( uv . y - 0.5 ) / [zoom] + 0.5 )
+Scene2D/TurkeyTailTiers.frag	audioBassSlow	main: slope = mix ( slope , way * ( 0.10 + 1.25 * lx / sqrt ( max ( 1.0 - 0.86 * lx * lx , 0.1 ) ) ) - side * 0.35 * [ruf] * roll , lip )
+Scene2D/TurkeyTailTiers.frag	audioBassSlow	main: vec2 slope = way * ( 0.30 - ( y - 0.5 ) * 1.15 * show * ( 1.0 - lip ) ) - side * ( 0.44 * [ruf] * roll + 0.62 * fine * hair )
+Scene2D/TurkeyTailTiers.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/TurkeyTailTiers.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/TurkeyTailTiers.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/TurkeyTailTiers.frag	audioSwell	main: float glow = ( 0.036 + 0.018 * clamp ( [audioSwell] , 0.0 , 1.0 ) ) * ( 1.0 + 0.55 * b_f . w ) , lip = smoothstep ( glow + q1 , glow - q1 , rim ) , show = smoothstep ( 3.0 , 8.0 , wide / q1 )
+Scene2D/TurkeyTailTiers.frag	audioSwell	main: float lx = clamp ( rim / [glow] , 0.0 , 1.0 ) * 2.0 - 1.0
+Scene2D/TurkeyTailTiers.frag	audioSwell	main: float many = 72.0 , hair = 2.0 * fract ( ( many * th + 2.0 * sin ( 3.0 * F + 9.0 * b_who ) ) / Tau ) - 1.0 , fine = smoothstep ( 5.0 , 11.0 , Tau * l / many / q1 ) * smoothstep ( 0.0 , 0.18 , min (
+Scene2D/TurkeyTailTiers.frag	audioSwell	main: lit *= mix ( 1.0 , 0.42 + 0.58 * smoothstep ( 0.0 , min ( 0.020 , 0.4 * wide ) , edge ) , show * ( 1.0 - [lip] ) ) * ( 1.0 - 0.42 * fine * smoothstep ( 0.55 , 1.0 , abs ( hair ) ) )
+Scene2D/TurkeyTailTiers.frag	audioSwell	main: slope = mix ( slope , way * ( 0.10 + 1.25 * [lx] / sqrt ( max ( 1.0 - 0.86 * lx * lx , 0.1 ) ) ) - side * 0.35 * ruf * roll , lip )
+Scene2D/TurkeyTailTiers.frag	audioSwell	main: vec2 slope = way * ( 0.30 - ( y - 0.5 ) * 1.15 * show * ( 1.0 - [lip] ) ) - side * ( 0.44 * ruf * roll + 0.62 * fine * hair )
+Scene2D/TurkeyTailTiers.frag	hueP	main: [else] if ( u < 0.46 )
+Scene2D/TurkeyTailTiers.frag	hueP	main: [else] if ( u < 0.74 )
+Scene2D/TurkeyTailTiers.frag	hueP	main: [else] if ( u < 0.82 )
+Scene2D/TurkeyTailTiers.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/TurkeyTailTiers.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/TurkeyTailTiers.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/TurntableNest.frag	audioSwell	main: light *= 1.0 + 1.1 * [high] * dot ( z / max ( r , 1e-4 ) , lamp ) * exp ( - pow ( in1 / bev , 2.0 ) )
 Scene2D/TusiCouples.frag	audioBassSlow	main: c *= 1.0 + 0.8 * dot ( [up] , lamp ) * exp ( - pow ( in2 / 0.03 , 2.0 ) )
 Scene2D/TusiCouples.frag	audioBassSlow	main: c *= 1.0 + 0.9 * dot ( [up] , light ) * exp ( - pow ( stud_d / 0.035 , 2.0 ) )
@@ -2049,6 +2774,38 @@ Scene2D/TwinPhotoLab.frag	audioSectionPrev	twinConnect: float w = exp ( - [r] * 
 Scene2D/TwinPhotoLab.frag	audioSectionPrev	twinConnect: vec2 uv2 = uv + ( [rot2] ( lv ( vi , 2.0 , 1.2 , 3.8 ) * w * st ) * d - d ) * lv ( vi , 3.0 , 0.5 , 1.1 )
 Scene2D/TwinPhotoLab.frag	audioSectionPrev	twinLook: col += w * [twinConnect] ( k . x , kv . x , uv , q , t , sc , st )
 Scene2D/TwinPhotoLab.frag	audioSectionPrev	twinLook: return clamp ( col + bias * ( [b] - a ) , 0.0 , 1.6 )
+Scene2D/TwinRamps.frag	audioBassSlow	main: [else] before = m
+Scene2D/TwinRamps.frag	audioBassSlow	main: [else] hi = at
+Scene2D/TwinRamps.frag	audioBassSlow	main: [else] if ( cliff )
+Scene2D/TwinRamps.frag	audioBassSlow	main: [else] if ( look == 1 && dot ( abs ( col - seen ) , vec3 ( 1.0 ) ) < 0.07 )
+Scene2D/TwinRamps.frag	audioBassSlow	main: [else] if ( look == 1 )
+Scene2D/TwinRamps.frag	audioBassSlow	main: [else] if ( riser )
+Scene2D/TwinRamps.frag	audioBassSlow	main: base *= 1.0 - 0.42 * fine * smoothstep ( 0.13 , 0.17 , y ) * ( 0.5 + 0.5 * cos ( 9.0 * atan ( [d] . y , d . x ) ) )
+Scene2D/TwinRamps.frag	audioBassSlow	main: cliff = ! pillar && ( fu > 1.0 - wall1 || ( under > 0.012 && ( under > 0.13 || ( 1.0 - wall1 - [fu] ) / gu < s1 / ( Steps * gq ) ) ) )
+Scene2D/TwinRamps.frag	audioBassSlow	main: col += mix ( [base] , vec3 ( 1.0 , 0.95 , 0.86 ) , 0.14 ) * 0.72 * fan * min ( 2.0 * dif , 1.0 ) * shade
+Scene2D/TwinRamps.frag	audioBassSlow	main: col += vec3 ( 1.0 , 0.95 , 0.86 ) * 0.35 * pow ( max ( dot ( [normal] , half0 ) , 0.0 ) , 40.0 ) * min ( 3.0 * dif , 1.0 ) * shade
+Scene2D/TwinRamps.frag	audioBassSlow	main: fan = [a4] * a4 * a4 * plaza
+Scene2D/TwinRamps.frag	audioBassSlow	main: float along = dot ( vec3 ( [dq] / gq , 0.0 ) , half0 ) , a2 = 1.0 - along * along , a4 = a2 * a2
+Scene2D/TwinRamps.frag	audioBassSlow	main: float bank = ( 1.0 - smoothstep ( 2.0 , 5.0 , steep ) ) * smoothstep ( 0.20 , 0.80 , length ( du ) ) , y4 = 4.0 * y , off = ( 0.5 - abs ( fract ( [y4] ) - 0.5 ) ) * 0.25 * wall1 / gu
+Scene2D/TwinRamps.frag	audioBassSlow	main: float mean = meanAt ( v ) , wall1 = gWall , q = climbAt ( v ) - gTurn , u = q - mean , wide = inside / ( Focus * resolution . y ) , storey = p . z / [gStorey]
+Scene2D/TwinRamps.frag	audioBassSlow	main: float nose = [s1] / ( Steps * gq ) , foot = ( 1.0 - Riser - s1 ) / ( Steps * gq ) , open = ( 1.0 - wall1 - fu ) / gu , back = fu / gu
+Scene2D/TwinRamps.frag	audioBassSlow	main: float rim = axis / [core] . x , pr = wide / core . x
+Scene2D/TwinRamps.frag	audioBassSlow	main: float steep = [gStorey] / wall1 * length ( du ) , y = clamp ( under , 0.0 , 1.0 ) , x = abs ( s1 - 0.5 ) , ax = wide * Steps * gq , ay = wide / gStorey , fine = smoothstep ( 0.16 , 0.06 , ax ) * smoothstep ( 1.5
+Scene2D/TwinRamps.frag	audioBassSlow	main: normal = normalize ( vec3 ( - [dq] / gq * 0.42 * plaza * crisp * matRound ( nose , max ( 0.010 , 2.2 * wide ) ) + du / gu * 0.70 * firm * matRound ( open , 0.007 ) , 1.0 ) )
+Scene2D/TwinRamps.frag	audioBassSlow	main: normal = normalize ( vec3 ( - dq * [gStorey] / Riser , 1.0 ) )
+Scene2D/TwinRamps.frag	audioBassSlow	main: normal = normalize ( vec3 ( du * [gStorey] / wall1 , 1.0 ) )
+Scene2D/TwinRamps.frag	audioBassSlow	main: vec3 col = [base] * shade * ( tint * ( 0.49 + 0.15 * normal . z ) * sky + vec3 ( 1.0 , 0.96 , 0.88 ) * 1.10 * dif ) + 0.030 * both * sky
+Scene2D/TwinRamps.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/TwinRamps.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/TwinRamps.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/TwinRamps.frag	audioSwell	main: col += mix ( base , vec3 ( 1.0 , 0.95 , 0.86 ) , 0.14 ) * 0.72 * fan * min ( 2.0 * [dif] , 1.0 ) * shade
+Scene2D/TwinRamps.frag	audioSwell	main: else if ( look == 1 && dot ( abs ( [col] - seen ) , vec3 ( 1.0 ) ) < 0.07 )
+Scene2D/TwinRamps.frag	hueP	main: col += mix ( [base] , vec3 ( 1.0 , 0.95 , 0.86 ) , 0.14 ) * 0.72 * fan * min ( 2.0 * dif , 1.0 ) * shade
+Scene2D/TwinRamps.frag	hueP	main: else if ( look == 1 && dot ( abs ( [col] - seen ) , vec3 ( 1.0 ) ) < 0.07 )
+Scene2D/TwinRamps.frag	hueP	main: vec3 col = [base] * shade * ( tint * ( 0.49 + 0.15 * normal . z ) * sky + vec3 ( 1.0 , 0.96 , 0.88 ) * 1.10 * dif ) + 0.030 * both * sky
+Scene2D/TwinRamps.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/TwinRamps.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/TwinRamps.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/TwistLab.frag	audioSectionId	main: dsum += [gLabW] [ i ] * d
 Scene2D/TwistLab.frag	audioSectionId	main: photoDepthOut ( dsum / max ( [ws] , 1e-3 ) )
 Scene2D/TwistLab.frag	audioSectionPrev	main: dsum += [gLabW] [ i ] * d
@@ -2079,6 +2836,31 @@ Scene2D/WallpaperGroupCycle.frag	audioHigh	main: float glow = exp ( - max ( seam
 Scene2D/WallpaperGroupCycle.frag	audioMode	main: col = col * 1.15 + [seam_c] * glow
 Scene2D/WallpaperGroupCycle.frag	audioValence	main: col = col * 1.15 + [seam_c] * glow
 Scene2D/WallpaperGroupCycle.frag	hueP	main: col = col * 1.15 + [seam_c] * glow
+Scene2D/WanderingCoffers.frag	audioBassSlow	lookOf: float depth1 = min ( ( 0.26 + 0.12 * clamp ( [audioBassSlow] , 0.0 , 1.0 ) ) / max ( lu , lv ) , 0.055 )
+Scene2D/WanderingCoffers.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/WanderingCoffers.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/WanderingCoffers.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: col = mix ( col , haze , hit ? 1.0 - exp ( - Fog * [s] * s ) : 1.0 )
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: edge = min ( edge , [g0] / ( 3.7 * max ( s0 , 0.05 ) * px / Lens ) )
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: float m = sqrt ( dot ( f , f ) ) , R = 2.0 * [m] / ( 1.0 + m * m ) , L = log ( max ( m , 1e-6 ) ) , th = atan ( f . y , f . x ) , bay = bayOf ( q . xz ,
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: s = lo + ( [s] - lo ) * g_lo / max ( g_lo - g , 1e-7 )
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: vec2 g_l = vec2 ( d . x , - d . y ) , g_t = vec2 ( d . y , d . x ) , gxz = - [R] * tanh ( L ) * g_l + Neck * sinh ( y ) * y / bay * grad
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: vec3 ex = ( gRt + rd * dot ( gRt , [n] ) / ndv ) * s * px / Lens , ey = ( gUp + rd * dot ( gUp , n ) / ndv ) * s * px / Lens
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: vec3 grain = matGrain ( vec3 ( 1.0 ) , 0.5 + 0.21 * q . xz , 3.2 , 0.40 ) , du = [tu] / lu , dv = tv / lv
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: vec3 n = normalize ( vec3 ( gxz . x , - Neck * sinh ( [y] ) / ( gHigh * bay ) * ( q . y < 0.0 ? - 1.0 : 1.0 ) , gxz . y ) + 1e-6 )
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: vec3 on = depth1 * ( rd / [ndv] + n )
+Scene2D/WanderingCoffers.frag	audioSwell	lookOf: vec3 tu = gu - [n] * dot ( gu , n ) , tv = gv - n * dot ( gv , n )
+Scene2D/WanderingCoffers.frag	hueP	cofferAt: [else] deep = mix ( gGround , gGlass , 0.60 ) * ( 0.30 + 0.60 * max ( dot ( n , gLamp ) , 0.0 ) ) + glass * glow * 0.22 * mix ( 0.3 , 1.0 , open1 )
+Scene2D/WanderingCoffers.frag	hueP	cofferAt: [else] face_u *= mix ( 0.30 , 1.0 , smoothstep ( 0.9 , 2.3 , abs ( x . y ) ) )
+Scene2D/WanderingCoffers.frag	hueP	cofferAt: deep = ( mix ( [rib] * 0.4 , glass , 0.75 ) * glow * ( 0.16 + 0.85 * at * at ) * mix ( 0.35 , 1.0 , open1 ) + ( axis < 0.5 ? gRibU : gRibV ) * 0.10 ) * max ( 0.85 + 0.40 * dot ( side , gLamp )
+Scene2D/WanderingCoffers.frag	hueP	cofferAt: deep = [pane] * glow * mix ( 0.38 , 1.18 , pow ( bowl , 0.60 ) ) * 1.62
+Scene2D/WanderingCoffers.frag	hueP	cofferAt: skin = mix ( lip * ( 0.45 + 0.9 * lit ) + [glass] * glow * 0.25 , skin , smoothstep ( 0.070 - fz , 0.070 + fz , leaf ) )
+Scene2D/WanderingCoffers.frag	hueP	cofferAt: vec3 skin = own * lit * 1.15 + [glass] * glow * 0.20
+Scene2D/WanderingCoffers.frag	hueP	lookOf: [else] s = Far
+Scene2D/WanderingCoffers.frag	hueP	lookOf: vec3 mean1 = ( gRibU + gRibV ) * 0.13 + mix ( [gGlass] , gAmber , 0.25 ) * glow * 0.40
+Scene2D/WanderingCoffers.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/WanderingCoffers.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/WanderingCoffers.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/WatchGlassWetShow.frag	hueP	main: col += [famLight] ( fh , 0.6 , 0.8 ) * bubbles * 0.25
 Scene2D/WaterJetArchway.frag	audioBeatPhase	main: col += spray * exp ( - dot ( lp , lp ) / 0.004 ) * [land_on] * fade * 0.8
 Scene2D/WaterJetArchway.frag	audioBeatPhase	main: col += water * exp ( - dist / ( 4.0 * wpx ) ) * [on] * fade * 0.12
@@ -2086,6 +2868,24 @@ Scene2D/WaterJetArchway.frag	audioBeatPhase	main: col += water * exp ( - pow ( d
 Scene2D/WaterJetArchway.frag	hueP	main: col += [spray] * exp ( - dot ( lp , lp ) / 0.004 ) * land_on * fade * 0.8
 Scene2D/WaterJetArchway.frag	hueP	main: col += [water] * exp ( - dist / ( 4.0 * wpx ) ) * on * fade * 0.12
 Scene2D/WaterJetArchway.frag	hueP	main: col += [water] * exp ( - pow ( dist / wpx , 2.0 ) ) * on * sparkle * fade * 1.2
+Scene2D/WhiplashVines.frag	audioBassSlow	main: gSlope = vec2 ( - [fat] * ( 0.35 * y + ( 0.75 * f1 + 0.35 * f1 * f1 * f1 ) * k1 * ( 1.0 - 0.45 * more ) + 0.7 * f2 * k2 ) , 0.0 )
+Scene2D/WhiplashVines.frag	audioBassSlow	main: vec2 sl = way * [gSlope] . x + run * gSlope . y
+Scene2D/WhiplashVines.frag	audioBassSlow	main: vec3 n2v = matNormal ( back * ( way2 * [gSlope] . x + run2 * gSlope . y ) )
+Scene2D/WhiplashVines.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/WhiplashVines.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/WhiplashVines.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/WhiplashVines.frag	audioSwell	main: float full = [half2] * unit2 , hem = min ( 0.0080 * scale / 0.75 , 0.12 * full ) , roll = min ( 0.024 , 0.24 * full ) , x2 = yy / half2 / 0.68
+Scene2D/WhiplashVines.frag	audioSwell	main: float half2 = 0.165 + 0.035 * swell , d2 = ( [half2] - abs ( yy ) ) * unit2 , away = max ( dot ( way2 * sg , rot2 ( turn ) * vec2 ( 0.6 , - 0.8 ) ) , 0.0 )
+Scene2D/WhiplashVines.frag	audioSwell	main: float in1 = d2 - 2.0 * hem - roll , r1 = clamp ( 1.0 - 2.0 * ( [d2] - 2.0 * hem ) / roll , - 1.0 , 1.0 )
+Scene2D/WhiplashVines.frag	audioSwell	main: lay ( - in1 , px , body , 0.0 , vec2 ( sg * - 1.05 * [r1] , 0.0 ) , 0.010 )
+Scene2D/WhiplashVines.frag	audioSwell	main: lay ( 2.0 * hem - d2 , px , Gold , 1.0 , vec2 ( sg * - 1.3 * clamp ( ( [hem] - d2 ) / hem , - 1.0 , 1.0 ) , 0.0 ) , 0.006 )
+Scene2D/WhiplashVines.frag	audioSwell	main: lay ( hem - abs ( in1 ) , px , Gold , 1.0 , vec2 ( sg * - 1.2 * clamp ( - [in1] / hem , - 1.0 , 1.0 ) , 0.0 ) , 0.010 )
+Scene2D/WhiplashVines.frag	audioSwell	main: vec2 sl = way * [gSlope] . x + run * gSlope . y
+Scene2D/WhiplashVines.frag	audioSwell	main: vec3 n2v = matNormal ( back * ( way2 * [gSlope] . x + run2 * gSlope . y ) )
+Scene2D/WhiplashVines.frag	audioSwell	main: vec3 top = mix ( matGloss ( matGrain ( gTone , 0.5 + 0.6 * p , 3.0 , 0.2 ) , n2v , 0.12 ) * 1.08 , matMetal ( Gold , n2v , 0.45 ) , gMetal ) * [gShade]
+Scene2D/WhiplashVines.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/WhiplashVines.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/WhiplashVines.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/WignerCats.frag	audioMidSlow	main: c *= 1.0 + 0.3 * exp ( - [own] / 0.02 ) * ( 0.7 + 0.5 * sun )
 Scene2D/WignerCats.frag	audioMidSlow	main: c *= 1.0 - ( 0.3 + 0.35 * clamp ( audioSwell , 0.0 , 1.0 ) ) * exp ( - [over] / 0.05 ) * ( 0.75 - 0.25 * sun )
 Scene2D/WignerCats.frag	audioMidSlow	main: float amp = [ripples] * smoothstep ( 1.62 , 1.15 , far1 ) * ( exp ( - e ) - 0.0067 )
@@ -2140,6 +2940,16 @@ Scene2D/WindingRings.frag	audioSwell	main: plate *= 0.72 + 0.22 * spoke + 0.55 *
 Scene2D/WindingRings.frag	audioSwell	main: vec2 nrm = coiled || ! straight ? [q] / max ( r , 1e-4 ) : vec2 ( cos ( at ) , sin ( at ) )
 Scene2D/WindingRings.frag	audioSwell	main: vec2 o = [rot2] ( face ) * q / core
 Scene2D/WindingRings.frag	audioSwell	sheetMap: return [gMean] * z + cdiv ( e1 - e2 , vec2 ( - gK . y , gK . x ) )
+Scene2D/WindingTerraces.frag	audioBassSlow	main: vec2 q = vec2 ( x , y ) , tilt = up * [high]
+Scene2D/WindingTerraces.frag	audioLevel	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/WindingTerraces.frag	audioLevel	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/WindingTerraces.frag	audioLevel	matFinish: vec3 t = matShade ( max ( col , 0.0 ) * ( 0.94 + 0.1 * [audioLevel] ) )
+Scene2D/WindingTerraces.frag	audioSwell	main: lit += ( ( 3.4 * stone + 0.12 ) * beam + 0.50 * fire * exp ( - 7.0 * y ) ) * [glow] * ( 0.35 + 0.65 * open ) * ( smoothstep ( - soft , soft , in0 ) * exp ( - 2.1 * y ) * ( 0.55 + 0.45 *
+Scene2D/WindingTerraces.frag	hueP	main: lit += ( ( 3.4 * [stone] + 0.12 ) * beam + 0.50 * fire * exp ( - 7.0 * y ) ) * glow * ( 0.35 + 0.65 * open ) * ( smoothstep ( - soft , soft , in0 ) * exp ( - 2.1 * y ) * ( 0.55 + 0.45 *
+Scene2D/WindingTerraces.frag	hueP	main: lit += 0.42 * [trim] * smoothstep ( 0.055 , 0.02 , 2.0 * f ) * ( 0.45 + 0.55 * dot ( up , Lamp ) ) * show
+Scene2D/WindingTerraces.frag	hueP	matFinish: fragColor = vec4 ( clamp ( [t] / ( 1.0 + 0.4 * over ) , 0.0 , 1.0 ) , 1.0 )
+Scene2D/WindingTerraces.frag	hueP	matFinish: t = mix ( t , vec3 ( luma ( t ) ) , 0.35 * [over] / ( 0.3 + over ) )
+Scene2D/WindingTerraces.frag	hueP	matShade: return col * mix ( vec3 ( 1.0 ) , min ( [round1] / max ( luma ( round1 ) , 0.02 ) , 2.6 ) , 0.34 * pale * smoothstep ( 0.02 , 0.16 , hi ) * ( 1.0 - smoothstep ( 0.42 , 0.82 , hi ) ) )
 Scene2D/WiperFields.frag	audioSwell	main: blade_side = s / [wide]
 Scene2D/WiperFields.frag	hueP	main: vec3 nut = [famLight] ( fract ( fh + 0.46 ) , 0.4 , 0.35 ) * ( 0.6 + 0.55 * dot ( cap_v / 0.085 , lamp ) )
 Scene2D/ZipperSeams.frag	audioBassSlow	main: vec2 slope = vec2 ( [plump] * ( 0.35 * ( 2.0 * share - 1.0 ) - fold ) , 0.0 )

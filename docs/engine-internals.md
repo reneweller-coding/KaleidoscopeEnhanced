@@ -373,8 +373,9 @@ Audio is captured via WASAPI loopback (`AudioAnalyzer`) and analysed in real tim
   counterpart of the projM rig — formulas named `rig2Roll` (radians),
   `rig2Zoom` (>0 = closer), `rig2X`/`rig2Y` (pan) plus host-integrated
   `rig2…V` rates.  `RenderPipeline` runs the scene's finished frame through
-  `Engine/Rig2D.frag` (rotate/zoom/pan with seamless mirror-folded edges)
-  before the combine consumes it — an extra fullscreen pass ONLY while a
+  `Engine/Rig2D.frag` (rotate/zoom/pan; since 29.12.2026 the frame is enlarged by
+  as much as its turn and its shift would open at the edges, chapter (157); what
+  still lies outside is mirror-folded) before the combine consumes it — an extra fullscreen pass ONLY while a
   formula is active, zero cost otherwise, and skipped on eye-packed stereo
   frames on principle.  All presets ship subtle defaults (roll sway on the
   integrated phase + `rig2Zoom = 0.05*swell`); the editor shows the eight
@@ -5505,7 +5506,8 @@ rotation phase what a long show gathers).
   SpiralPhoto 28 .. 60 turns (40 .. 100 was finer than a pixel at 720p: grey moire); TextureIronFilings coarser
   filings, darker ink and a lamp's pool of light on the paper. The paper stays grey-ish: a frame that is mostly bright
   is pulled down by the present pass (`pow( c * 0.78, 1.25 )`, the auto exposure down to 0.72) -- by design (until
-  28.12.2026: the picture's own contrast, chapter (153), gives such a frame its range back).
+  28.12.2026: the picture's own contrast, chapter (153), gives such a frame its range back; since 29.12.2026 scenes
+  that light bodies of their own are left out of it, chapter (157)).
 - **Dark in quiet music.** The screening WAV alternates loud (drums, bass) and quiet (bed and lead at -12 dB) every
   4 s, so a scene's darkest and brightest frame tell how far it falls without drums. 36 scenes fell under a quarter
   and under 0.04; rendered again, five did so in both seeds. The causes: a floor too low under an audio term.
@@ -20055,3 +20057,111 @@ AztecDominoDrift).  A mirror world has a heart round the picture's middle that k
 (`mirrorPlay()` in `Engine/PhotoWorlds.frag`), in some worlds more than in others: whoever reads the world round (0.5,
 0.5) at every repeat, or magnifies it, blinks with the beat and may not see it in one film (GosperRiver, 1.23; 0.03
 since it reads beside the middle, finer and with more tint).
+
+
+## 29.12.2026 (157): forty planes that had to earn an eight
+
+The second half of the bet: fifty more, and each of them worth 8 of 10. Nobody can mark their own work, so a blind jury did:
+two readers without a history, each looking only at numbered sheets (one large and five small pictures of the scene with one
+photo and rhythmic music, the same again with another photo and calm music), told what is loved here and what has been thrown
+out before, one going up through the numbers and one going down. A scene's mark is that of its weaker half plus at most half
+a point; it stays if the two marks have a mean of 8. Older scenes and accepted ones went in among the new ones as anchors,
+unnamed. In the eighth and last round 61 new scenes stood among 45 older ones drawn by lot from 2,099: 40 of the 61 reached 8
+(mean 8.1), none of the 45 did (mean 3.9, the best 5.5). Fifty was the bet, and it was not reached. The 21 others are not in
+the project. The scenes stand in [scenes-material-2026-12-29.md](scenes-material-2026-12-29.md) with their marks, the trick
+that carries each and what the music does in it.
+
+**Things instead of a photo's skin.**  The first round had a mean of 6.7.  What held it back was named again and
+again: the photo smeared over every surface as a blotchy skin.  `Tools/scenegen/mat_lib.glsl` ends that.  A scene draws
+bodies, says how steeply their surface falls (`matNormal()` takes the slope, which falls outward), and gives them a
+substance: glazed, metal, satin, film.  The colours come from fifteen palettes made to go together, `palOf( role )`: the
+dark ground, the main colour, the second, the accent, the light one; the knob `schemeP` chooses, the harmony turns them a
+little.  The photo is what the bodies are made of and what shines in them: `matRoom()` shows its mirror world as the room
+that is seen in a gloss, `matGrain()` its light and shade as a faint grain.  `matFinish()` closes the scene.
+
+In seven of the fifteen palettes main and second colour were neighbours (red and orange, two greens, two blues), and since
+large areas take these two, whole pictures came out in one hue.  Two makers cured it in their scenes with the same swap;
+it now stands in the table itself: the second colour is always of another hue, and the neighbour is the accent.
+
+A palette's worth can be measured: every half of a sheet is matched to its palette and its mark set against the other
+half of the same scene.  Over 574 halves the worst was green with coral pink, 0.3 below the mean; both jurors wrote
+"Christmas" under six different scenes.  Three of the fifteen are new since then: emerald, violet and apricot; night blue,
+vermilion and turquoise; sea green, gold and royal blue.  One scene had met the two green and red ones in both its halves and
+got 7; nothing was wrong with the scene.
+
+**A white thing's shade is not grey.**  For twelve of 28 scenes below the mark a juror named the pale parts: cream petals,
+beige beams, chalky struts.  Lit they were ivory, in the shade a dirty grey.  `matShade()` in `matFinish()` gives what is
+nearly without colour, and neither black nor fully lit, a third of the main colour's hue, as the light thrown back by its
+surroundings would.  The shade of gold and yellow goes to copper there, as a painter has it, not to a muddy olive.  Other
+colours and full light are left as they are.  (What is meant to be grey, stone for instance, turns pink through and through by
+this; such a thing needs a second substance beside it.)
+
+**The end stage took their light away.**  Four things made for photos did harm to lit bodies.  (a) The time echo laid a
+larger, half-transparent twin over the picture; loaded models were already spared, `EffectShader::showsSolidBodies()` now
+includes scenes that call `matFinish()`.  (b) The tone-down `pow( c * 0.78, 1.25 )` deepens pale photos; it brought a
+white bead to 164 of 255 and the mean picture to 60.  It stays off lit scenes now (`clearTone`, a weight that runs through
+the cross-fade like the scene grade's): means of 81 to 104, no step at the fades.  (c) `Engine/Rig2D.frag` turns 2,218
+scenes by up to 2 degrees and filled the corners with the picture's mirror image, up to 17 of 960 pixels: pointed lenses
+and kinked rims along the border.  The frame is enlarged by what the turn and the shift open, `|cos| + |sin|` and twice the
+shift, so no edge shows itself.  (d) The automatic exposure draws every picture's median to 0.34, by a factor from 0.72 to 1.8;
+a picture that is meant to be bright was darkened as a whole, and white pearls and straps ended as grey (98 % of the pixels
+below 160 of 255).  A lit scene is never darkened by more than 0.92 (`minGain` in `Engine/CfxHistogram.comp`): whites at
+200 and above, nothing burnt out, scenes that were not darkened before unchanged to the digit.
+
+**The cinema bars show only in earnest.**  They creep in during a build-up and tear open on the drop.  A slight build-up
+left them standing at a hundredth of the height, with an edge softer than the bar itself: a dark smear along the border
+that a juror took for a fault of six scenes (all of them the second in their film, at the same place of the music).  Below
+a fifth of a build-up there are none now, and their edge is two pixels wide.
+
+**A skin does not dance.**  The photo's worlds (`Engine/PhotoWorlds.frag`) play with the drums: the kick draws their middle
+in by up to 24 %, the snare twists it by 0.34.  In a kaleidoscope that is the beat; on a stone that wears a small piece of the
+world as its skin the whole stone changed its colour within one frame.  Scenes that wear the world so are marked in
+`Engine/photo_worlds.tsv` (fifth column), their world wanders on and does not hear kick, snare and hi-hat
+(`LiveChamber::drawWorlds`).  Same scenes, same music, same dice, tiles that broke in one frame: 797 to 178, 336 to
+52, 284 to 10, 98 to 3.
+
+**What changes in one frame only.**  Measures over the whole picture do not see a ruby that pops in.  The check looks at
+tiles of 20 x 20 pixels at 640 x 360 and 30 frames a second: a tile whose change in one frame is above 6 of 255 and more
+than four times that of the frame before and the frame after is broken.  It found a shell whose outermost turn shot round
+in two frames, petals that changed places in their pile, an envelope's flap that changed its colour half way round, and the
+innermost storey of windows in windows that was there from one frame to the next.  Two cures cover nearly all: what is new
+grows out of something plain that was already there (between about 8 and 24 pixels), and the order in a pile is fixed by
+something the thing keeps, never by its present place.
+
+**Arrays that are written at a running index are dear.**  `v[ n++ ] = x` in a loop cost 4 to 12 ms at 1080p in a rich
+shader, although the arithmetic around it was cheap; the same scene with the loop's result kept in plain variables took 1
+to 2 ms.  The kaleidoscope and chain labs, which also hold their steps in arrays, are not touched by it (1.1 to 1.9 ms).
+
+**Looks that go together.**  A ray march with four looks a pixel walked the same empty way four times.  Now one step
+function goes ahead with a cone wide enough for all four, and each look walks only its last steps; where the first two agree
+within 0.035 the other two are left out.  2.97 ms became 1.91, the picture is the same (42 dB).
+
+**Ten seconds before the first picture.**  A shader that costs 1.1 ms a frame can stop the programme for ten seconds: the
+driver makes the real code only at the first draw, and it writes loops out that have a known length.  Seven walls with four
+openings of four leaves, all of it twice for two looks, were some thousand copies of the same cut.  The cost of a frame does not
+show it, the time between a scene's call and its first picture does (`[sweep]` and `[shown]` in the log).  Cure: the loops begin at
+`min(int(sceneTime), 0)`, which is always 0 but which the compiler cannot know, and the two looks are a loop as well.  10.6 s
+became 0.8, the picture and the cost are the same.  Two more scenes had lost a second each that way.
+
+**What a short film cannot see.**  `EvertingRings` slanted the pattern on its tubes with the swell and multiplied the slant with
+the whole way the tube had rolled.  In twelve seconds that is a gentle lean; after an evening every swell would have whipped the
+pattern round.  No juror and no film showed it, `Tools/check_knob_clock.py` and `Tools/check_clock_music.py` did.  The swell leans
+the tube's own angle now, the way rolled keeps one pace.  It was the only real one among the new findings; the rest are light on a
+moving body and stand in the baselines.
+
+**What the marks say.**  The best have three to nine large forms with one or two sizes far below them, two clear colours
+and a rare third, one lamp from one side over the whole picture, shadows, and a motion whose rule one can feel but not read
+off.  Marks were lost to pearls and gold cords on everything, to heaps of like bodies, to one hue in all parts, to white
+surfaces that turn grey, and to round things with a dot in the middle: they are eyes, whatever they were meant to be.
+
+Marks are relative. The same scenes got 0.75 more among ordinary ones than among their equals, and a pile that gets better
+every round is a scale that slips: 43 scenes without one changed line fell from 7.90 to 7.38 between the sixth round and the
+seventh. So a scene's mark is the mean of all blind marks since its last change, which was written down before the round that
+decided. By that count 29 scenes stood after the seventh round. Three palettes were exchanged then, so every scene had
+changed, and an eighth round was laid down in writing before anyone saw it: two new jurors, the older scenes drawn by lot as
+company, only its own marks count, no second try. It is the milder of the two counts, for the reason given above; 25 scenes
+stand by both.
+
+The 63 planes of chapter 156 went before a fresh pair as well: a mean of 5.9, none above 7.5, while seven of the new scenes laid
+in among them got 8.6.  What separates the two is the substance: there the photo is the skin, here it is a room seen in a
+gloss.

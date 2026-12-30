@@ -127,21 +127,22 @@ const LiveChamber::ViewS *LiveChamber::worldView( const char *frag )
     static const std::unordered_map<std::string, ViewS> Views = []
     {
         std::unordered_map<std::string, ViewS> v;
-        // scene, heights shown, stretched, second photo (2: a world only in its place)
+        // scene, heights shown, stretched, second photo (2: a world only in its place), quiet
         std::ifstream in( "../Engine/photo_worlds.tsv" );
         std::string   line;
         while ( std::getline( in, line ) )
         {
             const size_t tab = line.find( '\t' );
             ViewS        w;
-            int          stretched = 0, second = 0;
+            int          stretched = 0, second = 0, quiet = 0;
             if ( line.empty() || line[0] == '#' || tab == std::string::npos
-                 || sscanf( line.c_str() + tab, "%f %d %d", &w.shown, &stretched, &second ) < 2 )
+                 || sscanf( line.c_str() + tab, "%f %d %d %d", &w.shown, &stretched, &second, &quiet ) < 2 )
                 continue;
             w.shown = std::clamp( w.shown, 0.2f, 3.f );
             w.stretched = stretched != 0;
             w.second = second != 0;
             w.first = second != 2;
+            w.quiet = quiet != 0;
             v[line.substr( 0, tab )] = w;
         }
         return v;
@@ -272,6 +273,15 @@ void LiveChamber::drawWorlds( SlotS &s, float time, float photos, const AudioFea
     GLint view[4] = { 0, 0, 0, 0 }, had[4] = { 0, 0, 0, 0 };
     glGetIntegerv( GL_VIEWPORT, view );
     const float up = 1.f / s.view.shown;
+    // A world that is the skin of things keeps still under the drums: enlarged on a stone, its swelling on the kick made
+    // the whole stone change its colour within one frame (measured 29.12.2026: hundreds of tiles a film, now a few).
+    AudioFeatures calm;
+    if ( s.view.quiet )
+    {
+        calm = audio;
+        calm.kickVis = calm.snareVis = calm.hatVis = 0.f;
+    }
+    const AudioFeatures &heard = s.view.quiet ? calm : audio;
     const float wide = static_cast<float>( view[2] ) / static_cast<float>( std::max( view[3], 1 ) );
     for ( int j = s.view.first ? 0 : 1; j < ( s.two ? 2 : 1 ); ++j )
     {
@@ -305,7 +315,7 @@ void LiveChamber::drawWorlds( SlotS &s, float time, float photos, const AudioFea
         std::copy( at, at + 4, EffectShader::M_WorldAt );
         EffectShader::M_PhotoLives = j == 1 ? 1.f : 0.f; // (the surroundings at hand are the photos', not the second
                                                          // one's)
-        g.own->drawSized( size, size, time, fade, audio );
+        g.own->drawSized( size, size, time, fade, heard );
         EffectShader::M_PhotoLives = 0.f;
         glActiveTexture( GL_TEXTURE2 );
         glBindTexture( GL_TEXTURE_2D, g.tex );

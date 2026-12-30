@@ -180,6 +180,7 @@ public:
         m_usesMandelbrot = -1;
         m_usesSceneLod = -1;
         m_usesSceneDepth = -1;
+        m_solidBodies = -1;
         m_usesFrameParts = -1;
     }
     /**  The fragment shader file (for background builds).
@@ -1069,6 +1070,25 @@ public:
      * Read from the source file once and cached; reset on recompile.
      **/
     bool usesSceneDepth();
+    /**  Whether this flat scene lights bodies of its own with the material library (Tools/scenegen/mat_lib.glsl).
+     *
+     * @return
+     *   True for a scene whose source calls matFinish() (read once, then cached).
+     *
+     * Its light is its own and it has no pale photo to deepen: Present.frag leaves the tone-down off it (clearTone).
+     * Reset on recompile.
+     **/
+    bool litMaterial();
+    /**  Whether this scene shows solid bodies: a loaded model, or things of a lit material
+     * (Tools/scenegen/mat_lib.glsl).
+     *
+     * @return
+     *   True for a mesh scene and for one with litMaterial().
+     *
+     * The host damps the time echo over these (RenderPipeline::m_solidUp): a sharp-edged body has no larger,
+     * half-transparent twin, so the echo reads as dirt on the picture.
+     **/
+    bool showsSolidBodies();
     /**  Whether this transition moves the parts of the two scenes (the group `motif`).
      *
      * @return
@@ -1426,7 +1446,8 @@ protected:
     int m_usesBake = -1; ///< Cached usesBake() result (-1 = not yet queried): the per-scene baked-field texture,
                          ///< `texBake`.
     int              m_usesSceneLod = -1;   ///< Cached usesSceneLod() result (-1 = not yet read from the source file).
-    int m_usesSceneDepth = -1;     ///< Cached usesSceneDepth() result (-1 = not yet read from the source file).
+    int m_usesSceneDepth = -1; ///< Cached usesSceneDepth() result (-1 = not yet read from the source file).
+    int              m_solidBodies = -1;    ///< Cached litMaterial() result (-1 = not yet read from the source file).
     int m_usesFrameParts = -1;     ///< Cached usesFrameParts() result (-1 = not yet read from the source file).
     std::vector<int> m_gradeModes; ///< Grades this entry may wear (1 faded, 2 grey, 3 sepia), from the preset attribute
                                    ///< grade="...".

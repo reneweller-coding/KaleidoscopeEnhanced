@@ -43,9 +43,9 @@ uniform float audioPhase;     ///< Rotation phase driven by the music (integrate
 uniform float audioSwell;     ///< Slow loudness envelope, 0..1 (seconds).
 uniform float audioBassSlow;  ///< The low band over about a second, 0..1: geometry may follow it (rule V7d).
 
-uniform float laneP;  ///< Lane knob: how wide the rakes are.
-uniform float toothP; ///< Tooth knob: how far apart their teeth.
-uniform float turnP;  ///< Turn knob: where they come from.
+uniform float laneP;  ///< Lane knob: how wide the rakes are, 0..1.
+uniform float toothP; ///< Tooth knob: how far apart their teeth, 0..1.
+uniform float turnP;  ///< Turn knob: where they come from, 0..1.
 uniform float hueP;   ///< Hue knob (radians), usually the music's chroma hue plus a rolled offset.
 
 /**  Pseudo-random number 0..1 from a 2D point.
@@ -295,7 +295,7 @@ void main()
     vec2        p = screenP(), drift = vec2( 0.011, 0.008 ) * sceneTime, q = p + drift;
     float       lane = 0.3 + 0.16 * clamp( laneP, 0.0, 1.0 );
     float       teeth = 7.0 - floor( 2.99 * clamp( toothP, 0.0, 1.0 ) );
-    float       beat = 0.12 * sceneTime + 0.16 * audioAdvance + 0.06 * audioPhase;
+    float       beat = 0.085 * sceneTime + 0.14 * audioAdvance + 0.06 * audioPhase;
     float       px = 1.0 / resolution.y;
     float       fh = famHue();
     float       set_no = floor( beat );

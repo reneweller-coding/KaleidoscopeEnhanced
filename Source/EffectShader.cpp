@@ -2586,6 +2586,25 @@ bool EffectShader::usesSceneDepth()
     return m_usesSceneDepth == 1;
 }
 
+bool EffectShader::litMaterial()
+{
+    if ( m_solidBodies < 0 )
+    {
+        m_solidBodies = 0;
+        if ( !m_fragmentShaderFilename.empty() )
+        {
+            const std::string src = textFileRead( m_fragmentShaderFilename.c_str() );
+            m_solidBodies = src.find( "matFinish(" ) != std::string::npos ? 1 : 0;
+        }
+    }
+    return m_solidBodies == 1;
+}
+
+bool EffectShader::showsSolidBodies()
+{
+    return isMeshScene() || litMaterial();
+}
+
 bool EffectShader::usesFrameParts()
 {
     if ( m_usesFrameParts < 0 )

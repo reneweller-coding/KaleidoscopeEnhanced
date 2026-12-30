@@ -167,6 +167,7 @@ void PresentPass::setup( int renderW, int renderH,
         m_presentRewindUni = glGetUniformLocation( m_presentProgId, "rewind" );
         m_presentEchoUni = glGetUniformLocation( m_presentProgId, "echo" );
         m_presentBreathUni = glGetUniformLocation( m_presentProgId, "breath" );
+        m_presentClearUni = glGetUniformLocation( m_presentProgId, "clearTone" );
         m_presentGradeUni = glGetUniformLocation( m_presentProgId, "sceneGrade" );
         m_presentDropUni = glGetUniformLocation( m_presentProgId, "audioDrop" );
         m_presentLetterUni = glGetUniformLocation( m_presentProgId, "letterbox" );
@@ -890,6 +891,8 @@ void PresentPass::run( const Inputs &in )
         // below 1 for them, which is the point of an exposure rather than a
         // brightness knob.
         glUniform1f( glGetUniformLocation( m_autoExpProg, "maxGain" ), 1.8f );
+        // Of the scene that is measured, i.e. the incoming one in a fade; the gain glides there with the fade.
+        glUniform1f( glGetUniformLocation( m_autoExpProg, "minGain" ), in.litMeasured ? 0.92f : 0.f );
         // 0.9/s while a scene stands; 4.5/s while the scheduler cross-fades.
         // The exposure has to arrive WITH the fade, not after it: adapting at
         // 0.9/s a pinned-dark gain of 1.8 takes over a second to reach a bright
@@ -1160,6 +1163,8 @@ void PresentPass::run( const Inputs &in )
                          m_histReady ? historyLayerBack( in.echoDelay ) : 0.f );
         if ( m_presentBreathUni >= 0 )
             glUniform1f( m_presentBreathUni, in.breath );
+        if ( m_presentClearUni >= 0 )
+            glUniform1f( m_presentClearUni, in.clearTone );
         if ( m_presentGradeUni >= 0 )
             glUniform4f( m_presentGradeUni, in.gradeModeA, in.gradeAmtA, in.gradeModeB, in.gradeAmtB );
         if ( m_presentDropUni >= 0 )

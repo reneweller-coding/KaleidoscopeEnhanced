@@ -1,7 +1,8 @@
 # The scenes that show the photo for the most part as it is: they get one of its worlds instead
 # (Source/LiveChamber.h, Engine/PhotoWorlds.frag).  Written by Tools/scene_look.py from their pictures and from
 # Tools/photo_worlds_by_eye.tsv.
-# scene, how many of the photo's heights the screen shows, 1: stretched over the frame, 1: reads the second photo too, 2: a world only there
+# scene, how many of the photo's heights the screen shows, 1: stretched over the frame, 1: reads the second photo too, 2: a world only there, 1: worn as the
+# skin of things: no drum makes it swell or twist
 ABCFlowEddySlices	0.85	0	0
 AbneyShiftHueDrift	0.85	0	0
 AccentProfileRing	0.78	0	0
@@ -10,6 +11,7 @@ ActiveBrownianClusters	1.00	0	0
 AdamSevenPassReveal	0.85	0	0
 AfKlintSpirals	0.60	0	0
 AfterimageField	0.50	0	0
+AgateChambers	1.30	0	0	1
 AiryBeamCurves	0.70	0	0
 AiryPixelResolution	0.78	0	0
 AizawaAttractorSphereVortex	0.50	0	0
@@ -30,9 +32,9 @@ AuroraAustralisCurtainSwell	1.00	1	0
 AuroraBorealisCurtainFlight	0.35	0	0
 AutostereogramDepthDrift	0.80	0	0
 AxelrodCultureDomains	0.70	0	0
-AztecDominoDrift	1.30	0	0
+AztecDominoDrift	1.30	0	0	1
 AzulejoPanelDrift	2.00	0	0
-BallLatticeSlice	1.30	0	0
+BallLatticeSlice	1.30	0	0	1
 BallisticGrapheneElectronFocussing	1.00	1	0
 BandLab	0.85	0	0
 BarCanonLayers	0.85	0	0
@@ -55,11 +57,12 @@ BilateralDreamGrid	0.50	0	0
 BillboardCity	1.00	1	0
 BioCellularInfiniteZoom	2.00	0	0
 BioluminescentDeepSeaCombJelly	0.70	0	0
+BismuthHoppers	1.30	0	0	1
 BistableLabyrinths	0.70	0	0
 BitDepthPosterBands	0.85	0	0
 BitPlaneGrayCascade	0.78	0	0
 BlackbodyTemperatureField	0.50	0	0
-BlaschkeDiscs	1.30	0	0
+BlaschkeDiscs	1.30	0	0	1
 BlazeZigzagRadial	0.78	0	0
 BlinkingVortexStirring	0.78	0	0
 BlueNoiseDissolve	0.78	0	0
@@ -67,22 +70,22 @@ BoogieWoogieGrid	0.62	0	0
 BookPagesTunnel	0.70	0	0
 BorromeanRingsOrbit	1.00	0	0
 BoseEinsteinGiantVortexTurbulence	1.00	1	0
-BoustrophedonBelts	1.30	0	0
+BoustrophedonBelts	1.30	0	0	1
 BraidedPhotoBands	0.50	0	0
 BranchLab	0.50	0	0
-BranchedRiver	1.30	0	0
+BranchedRiver	1.30	0	0	1
 BrazilNutConvectionRolls	2.00	0	0
 BreathingFractalZoom	2.00	0	0
-BreathingPinwheels	1.30	0	0
-BreathingSquares	1.30	0	0
+BreathingPinwheels	1.30	0	0	1
+BreathingSquares	1.30	0	0	1
 BrightnessCartogram	0.78	0	0
 BrokenMirrorKaleido	2.03	0	0
 BrushedMetalGlint	0.78	0	0
 Bubble	0.60	0	0
 BubbleChamberTracks	1.00	1	0
-BubbleRaftGlide	1.30	0	0
+BubbleRaftGlide	1.30	0	0	1
 BubbleWrapRefraction	0.78	0	0
-BucklingHoles	1.30	0	0
+BucklingHoles	1.30	0	0	1
 BuddhabrotCosmicGhost	0.42	0	0
 BuildUpFunnelRelease	0.78	0	0
 BullseyeMirrorRings	1.00	0	0
@@ -90,11 +93,12 @@ ByobuScreenCorridor	0.60	0	0
 CadenceGravity	0.60	0	0
 CafeWallPhoto	0.78	0	0
 CahnHilliardQuench	0.70	0	0
-CairoPentagonDrift	1.30	0	0
+CairoPentagonDrift	1.30	0	0	1
 CalciteDoubleImage	0.60	0	0
 CamshaftStripWave	0.78	0	0
 CapillaryGravityCrossover	0.80	1	0
 CarbonTwillSheenSweep	0.85	0	0
+CarouselOfBowls	1.30	0	0	1
 CatatumboRelightningTower	1.00	1	0
 CatsPawWindRipplePatches	0.85	0	0
 CauliflowerJuliaBreath	0.78	0	0
@@ -137,9 +141,11 @@ CircleSquaringCollage	0.80	0	0
 ClaveSpiralArms	0.78	0	0
 CliffordTorusKleinBottle	1.00	1	0
 ClingFilmCreases	0.85	0	0
+ClockworkBuds	1.30	0	0	1
 CloisonneEnamelCells	1.00	1	0
 ClothDrape	1.00	1	0
 CloudStreetRolls	0.60	1	0
+CloudVolutes	1.30	0	0	1
 CnoidalWaveLattice	2.03	0	0
 CoffeeRingStains	0.62	0	0
 CoherenceDiffusionRepaint	0.78	0	0
@@ -147,7 +153,7 @@ CoherentSpeckleBloom	1.82	0	0
 ColorFilterWheelSequential	0.70	0	0
 ColorSolidSliceCycle	0.85	0	0
 ColorTransferTide	0.50	0	1
-ColourLamellae	1.30	0	0
+ColourLamellae	1.30	0	0	1
 ComaFlareField	0.85	0	0
 CombFilterNotchSweep	0.85	0	0
 CometTailStriaeFan	0.85	0	0
@@ -155,6 +161,7 @@ ConcentricPhoto	0.60	0	0
 ConchoidalRipples	0.85	0	0
 ConcreteFormworkPoreTexture	2.20	0	0
 ConeDeficitSeams	1.00	0	0
+ConeScales	1.30	0	0	1
 ConformalLogPolarDive	0.70	0	0
 ConformalPowerMapSheets	1.30	0	0
 ContinuedFractionStripes	0.80	1	0
@@ -191,6 +198,7 @@ DandelionClock	1.00	0	0
 DarkNebulaBokGlobules	0.50	1	0
 DctBlockBasisMosaic	0.78	0	0
 DeJongNebula	0.70	0	0
+DecoSunrise	1.30	0	0	1
 DefectLab	0.70	0	0
 DeltaCodingResiduals	0.85	0	0
 DendriteJuliaNerves	0.78	0	0
@@ -210,7 +218,7 @@ DifferenceGlowDuet	2.20	0	1
 DiffractionLab	2.20	0	0
 DiffusionDenoiseReveal	1.00	1	0
 DinRectangleBisection	1.30	0	0
-DipolePartners	1.30	0	0
+DipolePartners	1.30	0	0	1
 DispersivePrismField	1.82	0	0
 DispersiveWaveTrain	0.78	0	0
 DissonanceRoughnessTerrain	0.50	0	0
@@ -234,14 +242,15 @@ ElasticTurbulenceRibbons	0.85	0	0
 ElectrohydroDropletRain	0.50	0	0
 ElectrowettingDropletArray	0.85	0	0
 EllipseOrbitBlur	0.78	0	0
-EllipticJulia	1.30	0	0
-EndlessStretch	1.30	0	0
+EllipticJulia	1.30	0	0	1
+EndlessStretch	1.30	0	0	1
 EngravingLab	0.78	0	0
 EnigmaRingsPhoto	0.78	0	0
 EntropyHeatContours	0.85	0	0
 EuclidAlgorithmSquares	2.20	0	0
 EuclideanPhotoRings	0.78	0	0
 EvanescentFrustratedReflectionRings	0.85	0	0
+EvertingRings	1.30	0	0	1
 ExcitablePhotoRefraction	0.78	0	0
 ExemplarInpaintFrontSpread	0.85	0	0
 ExplodedViewDiagram	1.00	0	0
@@ -252,6 +261,7 @@ FaradayQuasipattern	0.78	0	0
 FareyIdealTriangles	0.50	0	0
 FatouParabolicFlowers	0.78	0	0
 FeatherBarbuleComb	2.20	0	0
+FeatherCoat	1.30	0	0	1
 FeigenbaumCascadeLines	0.80	1	0
 FenceCorridorMoire	0.85	0	0
 FerroSpikes	1.00	1	0
@@ -269,15 +279,16 @@ FireWhirlTornado	0.50	0	0
 FishSchoolFlowField	0.85	0	0
 FlangerSweepFringes	0.85	0	0
 FlareGhostTrain	0.78	0	0
-FlasherFold	1.30	0	0
+FlasherFold	1.30	0	0	1
 FlatTextureSplit	0.78	0	0
 FlatTorusUnfold	0.80	0	0
 FlexuralIceSheetWaves	0.78	0	0
 FlipbookPageCascade	0.85	0	0
-FloatingPlanes	1.30	0	0
+FloatingPlanes	1.30	0	0	1
 FlockingPhaseTransition	2.00	0	0
 FlowPaintLab	0.50	1	0
 FluidInkMarble	1.00	1	0
+FlutedMedallions	1.30	0	0	1
 FoamCoarsening	0.60	0	0
 FocusBreathingPull	0.78	0	0
 FocusStackFringes	0.78	0	0
@@ -302,17 +313,21 @@ GaborNoiseOrientationField	0.85	0	0
 GalacticAccretionStreamFlight	0.42	0	0
 GalaxyCollision	1.00	1	0
 GalleryHall	1.00	1	0
-GerotorNest	1.30	0	0
+GerotorNest	1.30	0	0	1
+GillCaps	1.30	0	0	1
+GimbalField	1.30	0	0	1
 GirihStrapwork	0.70	0	0
+GlassBlisters	1.30	0	0	1
 GlassGyroidRefraction	1.30	0	0
 GlassLab	0.70	0	0
+GlassMarquise	1.30	0	0	1
 GlassMetaballRefraction	0.60	0	0
 GlassNaveFlight	1.00	0	0
 GlasshouseIronRibs	0.50	0	0
 GlitchMatrixHypercube	1.00	1	0
 GlowwormCaveThreads	1.00	0	0
 GongShimmerBloom	0.85	0	0
-GosperRiver	1.30	0	0
+GosperRiver	1.30	0	0	1
 GradientPushPullPhoto	0.78	0	0
 GradientRefractionDuet	0.78	0	1
 GrainPaperPressure	0.78	0	0
@@ -324,6 +339,7 @@ GravityLensingZoom	0.50	0	0
 GreenbergHastingsWaves	0.35	0	0
 GrinLensDrift	0.70	0	0
 GrinPhotoMirage	2.03	0	0
+GrowingWhorls	1.30	0	0	1
 GuillocheEngraving	2.20	1	0
 HTreeBranchField	0.70	0	0
 HaarPyramidTiling	2.00	1	0
@@ -340,44 +356,48 @@ HeightfieldDuet	2.03	0	1
 HeliosSwirlBokeh	0.92	0	0
 HemiolaRotors	0.60	0	0
 HenonHeilesEscape	0.70	0	0
-HermanRing	1.30	0	0
+HermanRing	1.30	0	0	1
 HermannGridPhoto	0.70	0	0
 HerringboneWrinkles	0.70	0	0
 HexLatticeBreathWarp	0.85	0	0
-HexaflexagonField	1.30	0	0
+HexaflexagonField	1.30	0	0	1
 HexagonDissectionRotor	0.70	0	0
 HilbertTraceSingleLine	0.85	0	0
 HistogramFlowMatch	0.50	0	1
 HitomezashiStitch	0.62	0	0
 HoarfrostFeatherGarden	0.85	0	0
 HocketCheckerboardLight	0.85	0	0
+HoleDive	1.30	0	0	1
 HolmboeCuspWaves	0.78	0	0
 HolographicReconstruction	2.00	0	0
-HornGearBraid	1.30	0	0
+HoneyWells	1.30	0	0	1
+HornGearBraid	1.30	0	0	1
 HuygensWavefrontBuild	0.85	0	0
 HybridImageBreath	0.78	0	1
 HybridSequenceFractal	0.85	0	0
-HyparPleats	1.30	0	0
-HyperCellDrift	1.20	0	0
+HyparPleats	1.30	0	0	1
+HyperCellDrift	1.20	0	0	1
 HyperbolaSqueezeExposure	0.85	0	0
 HyperbolicMetamaterialSpacetime	1.00	1	0
+HyperbolicPlait	1.30	0	0	1
 HyperbolicVoronoiPhoto	0.78	0	0
 IceCrack	1.00	0	0
-IceRayLattice	1.30	0	0
+IceRayLattice	1.30	0	0	1
 IkatFeather	0.78	0	0
 ImageQuiltingSeamDrift	0.78	0	0
 ImpingingJetSpread	0.78	0	0
-ImpossibleBeams	1.30	0	0
+ImpossibleBeams	1.30	0	0	1
 ImpressionistDabs	0.60	0	0
 InfinityMirrorRoom	0.50	0	0
 InkDropsFalling	0.62	0	0
 InternalWaveAttractor	0.78	0	0
 InterstellarNebulaWarpCruise	0.35	0	0
 InverseCausticPlate	2.03	0	0
+IrisWells	1.30	0	0	1
 IsingCriticalField	0.70	0	0
 IsophoteSilkStreaks	0.92	0	0
 IsorhythmCycleGrid	0.78	0	0
-JacobsLadderCascade	1.30	0	0
+JacobsLadderCascade	1.30	0	0	1
 JacquardPunchcardLoop	0.62	0	0
 JpegGenerationLoss	0.78	0	0
 KMeansPaletteVoronoi	0.85	0	0
@@ -404,7 +424,7 @@ KleinianLimitSetAbyss	0.60	0	0
 KleinianQuasiFuchsian	0.70	0	0
 KlimtGoldMosaic	1.00	1	0
 KlineBlackStrokes	0.50	0	0
-KnitAndRavel	1.30	0	0
+KnitAndRavel	1.30	0	0	1
 KolmogorovCascadePhoto	0.78	0	0
 KotekanInterlockLattice	0.85	0	0
 KrillSwarmPulse	0.85	0	0
@@ -435,7 +455,7 @@ LifeRuleMorph	1.30	0	0
 LightFieldParallaxLattice	0.70	0	0
 LightLeakChoreography	0.70	0	0
 LightPaintingTrails	1.00	1	0
-LightPlanes	1.30	0	0
+LightPlanes	1.30	0	0	1
 LightningStorm	1.00	1	0
 LimpetShellGrowthLines	0.85	0	0
 LinocutGougeFlow	1.60	0	0
@@ -452,7 +472,9 @@ LogisticRainCascade	0.85	0	0
 LogisticVeils	0.70	0	0
 LoneStarQuilt	0.50	0	0
 LoopLayerAccumulation	0.78	0	0
+LoopedBraids	1.30	0	0	1
 LorenzAttractorHyperLoom	0.50	0	0
+LoxodromeBasket	1.30	0	0	1
 LuciferinBioluminescentWavefront	0.60	0	0
 LumaFrequencyBeat	2.03	0	1
 LumaMaskInterleave	2.03	0	1
@@ -479,7 +501,7 @@ MedialAxisSkeletonBloom	0.85	0	0
 MelodyConstellation	0.50	0	0
 MelodyGeodesics	0.50	0	0
 MemoryLab	0.90	1	1
-MengerStars	1.30	0	0
+MengerStars	1.30	0	0	1
 MercuryPuddleMirror	0.78	0	0
 MeshKaleidoscope	1.00	0	0
 MeshSandSculpture	1.00	0	0
@@ -500,11 +522,12 @@ MirrorBilliardLab	0.60	0	0
 MirrorDrumFacets	0.70	0	0
 MirrorLabyrinthPanels	0.85	0	1
 MirrorTileAnamorphosis	1.82	0	0
+MirroredRegalia	1.30	0	0	1
 MitchellStrokes	0.62	0	0
 MoireMagnifierArrays	0.60	0	0
 MoireReveal	0.78	0	0
 MonotypePressPull	0.85	0	0
-MorphingMetricCells	1.30	0	0
+MorphingMetricCells	1.30	0	0	1
 MorphologicalBreath	0.50	0	0
 MorseDashScreen	0.70	0	0
 MosaicWave	1.00	1	0
@@ -540,12 +563,13 @@ OrbitTrapStalks	0.70	0	0
 OrganPipeFormantStack	0.90	1	0
 OrszagTangPlasma	0.78	0	0
 OuchiFloat	0.78	0	0
-OuterBilliardNecklaces	1.30	0	0
+OuterBilliardNecklaces	1.30	0	0	1
 PaintCollisionSlowMo	0.50	0	0
 PaisleyBotehDrift	0.85	0	0
 PanTrackStreak	0.85	0	0
 PanoramaLightWaves	0.35	0	0
 PantographCopyField	0.78	0	0
+PaperLanterns	1.30	0	0	1
 PaperStripBasketWeave	0.85	0	0
 PapercutShadowBox	0.90	1	0
 ParallaxDollyStreaks	0.85	0	0
@@ -553,14 +577,16 @@ ParallaxOcclusionDive	0.78	0	0
 ParallelCoordinateBundles	0.92	0	0
 ParametricResonanceTongues	0.70	0	0
 ParityVoronoiDuet	0.78	0	1
-ParquetDeformation	1.30	0	0
+ParquetDeformation	1.30	0	0	1
 ParticleFlow	1.00	0	0
 PartitionLab	0.50	0	0
+PassementerieKnots	1.30	0	0	1
 PastelDustBloom	0.62	0	0
 PatchMatchNearestFieldMorph	1.30	0	0
 PeanoCurveWeaveTiles	0.85	0	0
 PearlescentFlipFlopPaint	0.85	0	0
-PeelingGlobes	1.30	0	0
+PearlingSteel	1.30	0	0	1
+PeelingGlobes	1.30	0	0	1
 PegboardPotentialFlow	0.78	0	0
 PenTileDiamondLattice	0.70	0	0
 PendellosungBeatFringes	0.85	0	0
@@ -609,13 +635,14 @@ PinchPointNet	0.92	0	0
 PinnaTwistRings	0.78	0	0
 PinwheelRotationFold	2.00	0	0
 PivotChordModulationBridge	0.85	0	0
-PivotFields	1.30	0	0
+PivotFields	1.30	0	0	1
 PixelBinningMosaic	0.78	0	0
 PixelMelt	1.00	1	0
 PixelSortCascade	0.50	0	0
 PlanetaryGearMosaic	0.60	0	0
 PlasmonicMetamaterialBlackHole	1.00	0	0
 PlexiScratchScatter	0.78	0	0
+PliqueAJour	1.30	0	0	1
 PlumeCapRollups	0.78	0	0
 PngFilterScanlines	2.20	0	0
 PointillistDots	0.62	0	0
@@ -631,8 +658,8 @@ PolygonBokehBlades	0.78	0	0
 PolyominoFlow	1.00	0	0
 PraxinoscopeMirrorPrism	0.50	0	0
 PrecessionStarRosette	0.85	0	0
-PrintRollers	1.30	0	0
-PrismTriangles	1.30	0	0
+PrintRollers	1.30	0	0	1
+PrismTriangles	1.30	0	0	1
 ProgressiveLensZones	2.03	0	0
 ProjectileArcExposure	0.85	0	0
 ProjectionMappedFacade	1.12	0	0
@@ -645,10 +672,11 @@ QuantumChromodynamicFluxTube	0.42	0	0
 QuantumHallFractionalAnyonBraiding	1.00	1	0
 QuantumWalkCones	0.42	0	0
 QuarterNoteDelaySpiral	0.78	0	0
+QuartzBurst	1.30	0	0	1
 RabinovichFabrikantFilaments	0.85	0	0
 RadarAmbiguityRidgeLattice	0.92	0	0
 RadarChartPolygonBreath	0.85	0	0
-RakedSand	1.30	0	0
+RakedSand	1.30	0	0	1
 RangoliPowderMandala	1.00	1	0
 RauzyFractalTiles	0.70	0	0
 RawSilkSlubShimmer	2.20	0	0
@@ -660,9 +688,10 @@ ReactionFrontsOnPhotoRelief	0.78	0	0
 RecursiveRectSubdivision	0.50	0	0
 RecursiveTesseractWireframeZoom	0.42	0	0
 ReedAndCaneLattice	0.78	0	0
+RejoiningLanes	1.30	0	0	1
 RelativisticPlasmaZpinchInstability	1.00	1	0
 RelativisticSynchrotronPulsarWind	1.00	1	0
-ReschTucks	1.30	0	0
+ReschTucks	1.30	0	0	1
 RetinexIlluminantShiftRecovery	0.85	0	0
 RetrogradePalindromeMirror	0.78	0	0
 ReuleauxRotorRows	0.50	0	0
@@ -672,15 +701,16 @@ RhythmLoomWeave	0.60	0	0
 RichtmyerMeshkovSpikes	0.78	0	0
 RiemannSphereInfinityFlight	0.60	0	0
 RileyFallVerticals	0.78	0	0
+RingMail	1.30	0	0	1
 RisoSpotLayers	0.78	0	0
 RissetRhythmAccelWeave	0.85	0	0
 RivalryWavesDuet	0.85	0	1
 RocheTidalStretch	0.92	0	0
 RockPaperScissorsSpirals	1.56	0	0
-RollingCubes	1.30	0	0
+RollingCubes	1.30	0	0	1
 RollingShutterPropeller	0.60	0	0
 RonchiRingMoire	0.85	0	0
-RootsRotors	1.30	0	0
+RootsRotors	1.30	0	0	1
 Rorschach	1.00	1	0
 RossbyJetMeanders	0.78	0	0
 RosslerAttractorHyperRibbon	0.50	0	0
@@ -692,11 +722,13 @@ RotorRouterAggregate	0.70	0	0
 RotoreliefIllusion	0.50	0	0
 RotoscopeLineBoil	0.85	0	0
 RubensTubeFlameRow	0.85	0	0
-RuinMarble	1.30	0	0
+RuinMarble	1.30	0	0	1
 RuleHundredTenGliders	0.60	0	0
 RuleThirtyCurtain	0.60	0	0
 RulkovNeuronMapBursts	0.70	0	0
 RunLengthStreaks	0.78	0	0
+RunningMouldings	1.30	0	0	1
+RunningSpirals	1.30	0	0	1
 RustBloomRoughness	1.00	1	0
 SL2RFlowField	0.60	1	0
 SPHVortexDance	2.00	0	0
@@ -713,14 +745,14 @@ SchellingSegregationPhoto	0.50	0	0
 SchenkerNestedSlurArcs	0.85	0	0
 ScherkMinimalSurfaceTower	1.00	1	0
 SchillerOverTexture	0.92	0	0
-SchmidtArrangement	1.30	0	0
+SchmidtArrangement	1.30	0	0	1
 SchroedingerPhotoPotential	0.78	0	0
 ScissorLatticeBloom	0.50	0	0
 ScotchYokeSlats	0.85	0	0
 ScreenDoorMoire	0.78	0	0
 ScreentoneBands	0.78	0	0
 ScriabinColourOrgan	0.50	0	0
-ScrollPockets	1.20	0	0
+ScrollPockets	1.20	0	0	1
 SeaSpectrumPhoto	0.85	0	0
 SeamCarvingBreath	0.50	0	0
 SecantBasinsPhoto	0.70	0	0
@@ -741,7 +773,7 @@ ShearExposureSlants	0.85	0	0
 ShearingMosaic	1.30	0	0
 ShepardPitchHelix	1.00	1	0
 ShipShadowPlay	1.00	0	0
-ShiveWaveRods	1.30	0	0
+ShiveWaveRods	1.30	0	0	1
 ShutterWavePhase	0.78	0	0
 SiegelDiskRotation	0.78	0	0
 SierpinskiCarpetBreathe	0.50	0	0
@@ -753,7 +785,7 @@ SirEpidemicWaveFronts	0.60	0	0
 SkeletonOffsetBands	0.78	0	0
 SkyrmionChiralSpinLattice	1.00	0	0
 SliceShuffleGlide	0.85	0	0
-SlippedRings	1.30	0	0
+SlippedRings	1.30	0	0	1
 SmecticFocalConicMosaic	0.70	0	0
 SmithChartInversion	0.85	0	0
 SmockingDiamonds	0.78	0	0
@@ -774,22 +806,23 @@ SongFormRings	0.50	0	0
 SonoluminescenceBubble	1.00	1	0
 SotoVibrationLayers	0.78	0	0
 SourceSinkLattice	0.78	0	0
-SpaceFillingBearing	1.20	0	0
+SpaceFillingBearing	1.20	0	0	1
 SparseConvolutionFoamField	0.85	0	0
 SpectralLocusRibbon	0.85	0	0
 SpectralSynthesisGlow	0.70	0	0
 SpectrumFilter	1.00	1	0
 SpectrumRadial	1.00	1	0
 SpectrumStalactiteCave	1.00	1	0
-SpeedMakesDepth	1.30	0	0
+SpeedMakesDepth	1.30	0	0	1
 SphereEversionLoop	0.35	0	0
 SphericalHarmonicBloom	0.70	0	0
 SphericalWaveCrossStitch	0.85	0	0
 SpiderOrbWebDew	1.00	1	0
 SpiderwebTessellation	1.30	0	0
-SpidronSwirl	1.30	0	0
+SpidronSwirl	1.30	0	0	1
 SpiralHalftoneLine	0.62	0	0
 SpiralPhoto	0.70	0	0
+SpiralPress	1.30	0	0	1
 SpiralStairWell	0.78	0	0
 SpokeShadowWheel	0.78	0	0
 SpokeWheelAliasing	0.85	0	0
@@ -797,13 +830,14 @@ SporeCloudBloom	0.35	0	0
 SpotNoiseFlowSmear	0.85	0	0
 SpringLatticeWarp	0.85	0	0
 SprottSimplestFlowDensity	0.85	0	0
-SquareLimitTide	1.30	0	0
-SquareWheelRoads	1.30	0	0
+SquareLimitTide	1.30	0	0	1
+SquareWheelRoads	1.30	0	0	1
 SquaredSquareCollage	1.82	0	0
 StageRigMovingHeads	0.50	0	0
 StandardMapIslands	0.70	0	0
 StandingWaveBeatingNodes	0.85	0	0
 StarPolygonCascade	0.50	0	0
+StarStraps	1.30	0	0	1
 StarStreakTunnel	0.50	0	0
 Starfield	1.56	0	0
 StarlingMurmuration	1.00	0	0
@@ -820,7 +854,7 @@ StokesletTapRipples	0.78	0	0
 StommelGyreBasin	0.85	0	0
 StormLighthouse	0.70	0	0
 StraightSkeletonRoofLines	0.85	0	0
-StrataByways	1.30	0	0
+StrataByways	1.30	0	0	1
 StreamgraphLayersFlow	0.85	0	0
 StringArtChords	1.00	1	0
 StripLab	0.50	0	0
@@ -836,7 +870,7 @@ SumiEnsoField	0.60	0	0
 SunspotPenumbraFilaments	0.85	0	0
 SuperbloomOpening	0.50	0	0
 SuperfluidQuantumTurbulence	0.50	0	0
-SupergraphicRoads	1.30	0	0
+SupergraphicRoads	1.30	0	0	1
 SuperheatedCoronalLoop	0.35	0	0
 SuperpixelMosaicFlow	0.50	0	0
 SurfaceAcousticWaveIdtFans	0.85	0	0
@@ -927,10 +961,11 @@ ThomasAttractorCosmicLabyrinth	0.85	0	0
 ThreeAgainstFourVeil	0.78	0	0
 ThreeBodyFigureEight	1.00	1	0
 ThreeGratingTriples	0.70	0	0
-ThreeProngStripes	1.30	0	0
+ThreeProngStripes	1.30	0	0	1
 ThresholdSeesawSpin	0.85	0	0
 ThrustFaultSlip	0.78	0	0
 TidalRaceEddies	0.78	0	0
+TileAmphitheatre	1.30	0	0	1
 TilingSubstitutionAutomaton	0.60	0	0
 TiltShiftBandSweep	0.78	0	0
 TimeChainLab	0.60	0	0
@@ -940,7 +975,7 @@ TonalRangeOrrery	0.85	0	0
 ToneMappingTide	0.50	0	0
 TornPaperDeckleEdges	0.78	0	0
 TransmissionLineStandingWave	0.92	0	0
-TrencadisWaves	1.30	0	0
+TrencadisWaves	1.30	0	0	1
 TresilloStripes	0.78	0	0
 TriHalftoneTiles	0.78	0	0
 TriboluminescentCrackTrails	0.85	0	0
@@ -949,11 +984,14 @@ TrilobiteEyeLattice	2.00	0	0
 TriplanarBlendBandsFlow	0.85	0	0
 TrivisionSlats	0.80	1	0
 TsunamiShoalingPhoto	0.78	0	0
+TumblingCupolas	1.30	0	0	1
 TuningForkBeatMoire	0.85	0	0
-TurntableNest	1.30	0	0
+TurkeyTailTiers	1.30	0	0	1
+TurntableNest	1.30	0	0	1
 TurrellGanzfeld	0.62	0	0
-TusiCouples	1.30	0	0
+TusiCouples	1.30	0	0	1
 TwinPhotoLab	0.50	0	1
+TwinRamps	1.30	0	0	1
 TwistLab	0.50	0	1
 TwistedDiskStack	0.50	0	0
 TwomblyScribble	0.62	0	0
@@ -965,7 +1003,7 @@ VegaBulgeGrid	0.85	0	0
 VelvetNapSweep	0.78	0	0
 VenetianTwistShadows	0.85	0	0
 VenusYShapedCloudBands	0.85	0	0
-VicinalSteps	1.30	0	0
+VicinalSteps	1.30	0	0	1
 ViewMasterReelCarousel	0.50	0	0
 ViolinBowStickSlip	0.85	0	0
 VocoderBandBank	0.85	0	0
@@ -977,10 +1015,11 @@ VortexWindowDuet	2.03	0	1
 VoterBoundaryFronts	1.56	0	0
 VoxelizedModel	1.00	0	0
 WalkingDropletPilotWaves	0.85	0	0
-WallArcs	1.30	0	0
+WallArcs	1.30	0	0	1
 WallStreakCombs	0.78	0	0
 WallpaperGroupMorph	2.00	0	0
-WalshCarpet	1.30	0	0
+WalshCarpet	1.30	0	0	1
+WanderingCoffers	1.30	0	0	1
 WangTileStochasticFloor	0.70	0	0
 WashiFibreBacklitGlow	0.85	0	0
 WaterDropCurtainRefract	0.78	0	0
@@ -995,12 +1034,14 @@ WaveguideBundleFaces	0.78	0	0
 WaveletNoiseBandCascade	2.20	0	0
 WeatherRadarSweep	0.50	0	0
 WhipPanSmear	0.85	0	0
+WhiplashVines	1.30	0	0	1
 WhisperingGalleryMicrocavity	1.00	1	0
-WignerCats	1.30	0	0
+WignerCats	1.30	0	0	1
 WilliamsDomainsElectroconvection	0.70	0	0
-WindingRings	1.30	0	0
+WindingRings	1.30	0	0	1
+WindingTerraces	1.30	0	0	1
 WindowGrilleGlide	0.78	0	0
-WiperFields	1.30	0	0
+WiperFields	1.30	0	0	1
 WireworldCircuitry	0.50	0	0
 WomersleyPulseSheet	0.78	0	0
 WoodblockBokashi	0.62	0	0
@@ -1010,7 +1051,7 @@ XenakisSieveWeave	0.85	0	0
 XerographyTonerCascade	0.62	0	0
 XylemVesselSpirals	0.70	0	0
 YardangWindRidges	0.62	0	0
-ZipperSeams	1.30	0	0
+ZipperSeams	1.30	0	0	1
 ZodiacalLightBandGlow	0.92	0	0
 ZonePlateBloom	0.78	0	0
 ZoomBurstRose	0.70	0	0

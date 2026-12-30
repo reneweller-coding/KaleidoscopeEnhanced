@@ -70,7 +70,7 @@ def film(tag, args):
     io.open(path, "w", encoding="utf-8", newline="\n").write(
         '<?xml version="1.0" encoding="utf-8" ?>\n' + head + "\n" + "\n".join(bare(known[x]) for x in [names[0]] + names)
         + "\n" + fx + "</configuration>\n")
-    env = dict(os.environ, KALEIDO_NO_ACTIVATE="1", KALEIDO_NO_MIDI="1", KALEIDO_SEED="7", KALEIDO_FIXED_PHOTO=args.photo,
+    env = dict(os.environ, KALEIDO_NO_ACTIVATE="1", KALEIDO_NO_MIDI="1", KALEIDO_SEED=os.environ.get("KALEIDO_LOOK_SEED", "7"), KALEIDO_FIXED_PHOTO=args.photo,
                KALEIDO_SCENE_SWEEP=str(args.secs), KALEIDO_LIVE_CHAMBER="0", KALEIDO_SONG_MEMORY="0",
                KALEIDO_PHOTO_WORLDS="1" if args.show else "0", KALEIDO_MUSIC_CLOCK="1" if args.show else "0",
                KALEIDO_SETTINGS=os.path.join(OUT, tag + ".ini"))
@@ -228,6 +228,11 @@ def tables(tags, args):
             c = l.rstrip("\n").split("\t")
             look[c[0]] = [float(x) for x in c[1:]]
     worlds, pace, own = [], [], set()
+    quiet = set()  # the scenes that wear the world as the skin of their things keep their mark (the fifth column)
+    for l in io.open(os.path.join(ROOT, "Engine", "photo_worlds.tsv"), encoding="utf-8"):
+        c = l.rstrip("\n").split("\t")
+        if len(c) > 4 and c[4].strip() == "1":
+            quiet.add(c[0])
     eye = {}  # picked by eye: the photo stands behind something, in tiles or in other colours
     for l in io.open(os.path.join(ROOT, "Tools", "photo_worlds_by_eye.tsv"), encoding="utf-8"):
         if l.strip() and l[0] != "#":
@@ -271,12 +276,13 @@ def tables(tags, args):
             worlds.append("%s\t%.2f\t%d\t%d\n" % (name, size[0], size[1], "texPhotoB0" in src))
             own.add(name)
     print("picked by eye but not found:", sorted(set(eye) - own))
-    worlds.sort()
+    worlds = sorted(l.rstrip("\n") + "\t1\n" if l.split("\t")[0] in quiet else l for l in worlds)
     io.open(os.path.join(ROOT, "Engine", "photo_worlds.tsv"), "w", encoding="utf-8", newline="\n").write(
         "# The scenes that show the photo for the most part as it is: they get one of its worlds instead\n"
         "# (Source/LiveChamber.h, Engine/PhotoWorlds.frag).  Written by Tools/scene_look.py from their pictures and from\n"
         "# Tools/photo_worlds_by_eye.tsv.\n"
-        "# scene, how many of the photo's heights the screen shows, 1: stretched over the frame, 1: reads the second photo too, 2: a world only there\n"
+        "# scene, how many of the photo's heights the screen shows, 1: stretched over the frame, 1: reads the second photo too, 2: a world only there, 1: worn as the\n"
+        "# skin of things: no drum makes it swell or twist\n"
         + "".join(worlds))
     io.open(os.path.join(ROOT, "Engine", "pace.tsv"), "w", encoding="utf-8", newline="\n").write(
         "# How fast the music's clock runs for a 2D scene (EffectShader::setUniforms(), placeprobe::tempo()): one that hardly\n"

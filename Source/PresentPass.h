@@ -397,6 +397,10 @@ public:
         float gradeAmtA = 0.f;  ///< Its weight (texInterp while fading, 1 solo).
         float gradeModeB = 0.f; ///< Grade of the incoming scene during a fade.
         float gradeAmtB = 0.f;  ///< Its weight (1 - texInterp).
+        // How much of the picture comes from scenes that light bodies of their own (EffectShader::litMaterial()): the
+        // tone-down made for pale photos stays off it.  Carries the cross-fade like the grade's weights.
+        float clearTone = 0.f;     ///< Share of the picture without the tone-down, 0..1.
+        bool litMeasured = false; ///< The exposure measures such a scene (the incoming one in a fade): hardly darkened.
         // CinemaScope letterbox 0..1 (bars of ~11% of the frame height each at 1).
         float letterbox = 0.f; ///< CinemaScope letterbox amount 0..1 (bars ~11% of frame height at 1).
         // Bass shockwave: an expanding distortion ring.
@@ -640,6 +644,7 @@ private:
     GLint m_presentRewindUni = -1;     ///< Uniform location: rewind as vec2( mix, layer ) ("rewind").
     GLint m_presentEchoUni = -1;       ///< Uniform location: time-echo as vec2( amount, layer ) ("echo").
     GLint m_presentBreathUni = -1;     ///< Uniform location: "held breath" amount ("breath").
+    GLint m_presentClearUni = -1;      ///< Uniform location: share of the picture without the tone-down ("clearTone").
     GLint m_presentGradeUni = -1; ///< Uniform location: scene grade ("sceneGrade": mode A, weight A, mode B, weight B).
     GLint m_presentDropUni = -1;       ///< Uniform location: drop pulse ("audioDrop").
     GLint m_presentLetterUni = -1;     ///< Uniform location: letterbox amount ("letterbox").

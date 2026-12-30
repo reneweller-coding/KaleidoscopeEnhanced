@@ -114,6 +114,8 @@ uniform float          breath;     ///< build-up "hold your breath": desaturate 
 uniform vec4           sceneGrade; ///< scene grade: x/z the look (0 off, 1 faded, 2 grey, 3 sepia) of the
                                    ///< outgoing / incoming scene, y/w its weight (the cross-fade included)
 uniform float audioDrop;           ///< drop / slam pulse (streak boost, rewind seasoning)
+uniform float clearTone;           ///< share of the picture whose scene lights its own bodies (matFinish()), 0..1, the
+                                   ///< cross-fade included: the tone-down stays off it
 
 
 // ---- Wave 2 ----
@@ -765,7 +767,10 @@ void main()
     // Tone-down: the source frames are often very bright/pale, washing the whole
     // image out.  Cut the exposure and deepen the mid-tones for richer colour
     // (most effective on the near-white areas).
-    c = pow( max( c, 0.0 ) * 0.78, vec3( 1.25 ) );
+    // Not for scenes that light bodies of their own (Tools/scenegen/mat_lib.glsl): they have no pale photo to deepen,
+    // and a white bead came out at 164 of 255, the mean picture at 60 (29.12.2026; two blind jurors: "dim", "brown
+    // gloom").
+    c = pow( max( c, 0.0 ) * mix( 0.78, 0.98, clearTone ), vec3( mix( 1.25, 1.04, clearTone ) ) );
 
     // --- Cover palette: the grading pulls gently toward the colours of the
     // artist picture's cover (a duotone from the luminance: shadows -> second
@@ -1281,9 +1286,10 @@ void main()
     // so that the bars stay clean black (a real matte, no film picture).
     if ( letterbox > 0.001 )
     {
-        float bar = 0.11 * letterbox;
-        c *= smoothstep( bar - 0.012, bar + 0.004, uv.y )
-             * smoothstep( bar - 0.012, bar + 0.004, 1.0 - uv.y );
+        // A slight build-up shows none: a hundredth of the height with a soft edge looked like a fault, a dark smear along
+        // the border (29.12.2026).  The edge is as sharp as a matte's, two pixels.
+        float bar = 0.11 * smoothstep( 0.2, 1.0, letterbox ), soft = 2.0 / resolution.y;
+        c *= smoothstep( bar - soft, bar, uv.y ) * smoothstep( bar - soft, bar, 1.0 - uv.y );
     }
 
     // Ordered dither (interleaved gradient noise) to break up 8-bit banding in the

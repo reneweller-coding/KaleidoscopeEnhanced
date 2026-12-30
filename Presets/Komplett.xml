@@ -30684,4 +30684,400 @@
     <float name="hueP" minValue="0.0" maxValue="6.28"></float>
   </TextureShader>
 
+  <TextureShader file="..\\Scene2D\\AgateChambers.frag" type="normal" mood="dreamy,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="bandP" minValue="0" maxValue="1"></float>
+    <float name="bentP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\BismuthHoppers.frag" type="normal" mood="electronic,psychedelic" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="stairP" minValue="0" maxValue="1"></float>
+    <float name="filmP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\CarouselOfBowls.frag" type="normal" mood="playful,psychedelic" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="seatsP" minValue="0" maxValue="1"></float>
+    <float name="leanP" minValue="0" maxValue="1"></float>
+    <float name="jewelP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\ClockworkBuds.frag" type="normal" mood="dreamy,playful" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="waveP" minValue="0" maxValue="1"></float>
+    <float name="veinP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\CloudVolutes.frag" type="normal" mood="playful,dreamy" probability="0.45" complexity="6">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="bandP" minValue="0" maxValue="1"></float>
+    <float name="puffP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\ConeScales.frag" type="normal" mood="gallery,psychedelic" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="fineP" minValue="0" maxValue="1"></float>
+    <float name="waveP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\DecoSunrise.frag" type="normal" mood="bright,gallery" probability="0.45" complexity="6">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="raysP" minValue="0" maxValue="1"></float>
+    <float name="plainP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\EvertingRings.frag" type="normal" mood="playful,bright" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="bendP" minValue="0" maxValue="1"></float>
+    <float name="armsP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\FeatherCoat.frag" type="normal" mood="dreamy,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="swirlP" minValue="0" maxValue="1"></float>
+    <float name="sheenP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\FlutedMedallions.frag" type="normal" mood="gallery,playful" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="finesP" minValue="0" maxValue="1"></float>
+    <float name="slantP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\GillCaps.frag" type="normal" mood="playful,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="manyP" minValue="0" maxValue="1"></float>
+    <float name="waveP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\GimbalField.frag" type="normal" mood="gallery,electronic" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="beltP" minValue="0" maxValue="1"></float>
+    <float name="waveP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\GlassBlisters.frag" type="normal" mood="playful,psychedelic" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="stepP" minValue="0" maxValue="1"></float>
+    <float name="clearP" minValue="0" maxValue="1"></float>
+    <float name="ribsP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\GlassMarquise.frag" type="normal" mood="dreamy,gallery" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="leavesP" minValue="0" maxValue="1"></float>
+    <float name="leanP" minValue="0" maxValue="1"></float>
+    <float name="seatP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\GrowingWhorls.frag" type="normal" mood="dreamy,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="windP" minValue="0" maxValue="1"></float>
+    <float name="ribP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\HoleDive.frag" type="normal" mood="psychedelic,gallery" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="webP" minValue="0" maxValue="1"></float>
+    <float name="plyP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\HoneyWells.frag" type="normal" mood="calm,playful" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="manyP" minValue="0" maxValue="1"></float>
+    <float name="deepP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\HyperbolicPlait.frag" type="normal" mood="gallery,playful" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="wideP" minValue="0" maxValue="1"></float>
+    <float name="cordP" minValue="0" maxValue="1"></float>
+    <float name="bowlP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\IrisWells.frag" type="normal" mood="psychedelic,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="bladeP" minValue="0" maxValue="1"></float>
+    <float name="mixP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\LoopedBraids.frag" type="normal" mood="gallery,calm" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="tightP" minValue="0" maxValue="1"></float>
+    <float name="looseP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\LoxodromeBasket.frag" type="normal" mood="gallery,playful" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="bandsP" minValue="0" maxValue="1"></float>
+    <float name="plaitP" minValue="0" maxValue="1"></float>
+    <float name="caneP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\MirroredRegalia.frag" type="normal" mood="gallery,psychedelic" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="pathP" minValue="0" maxValue="1"></float>
+    <float name="stonesP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\PaperLanterns.frag" type="normal" mood="dreamy,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="leafP" minValue="0" maxValue="1"></float>
+    <float name="leanP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\PassementerieKnots.frag" type="normal" mood="gallery,playful" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="bightP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\PearlingSteel.frag" type="normal" mood="electronic,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="armsP" minValue="0" maxValue="1"></float>
+    <float name="tintP" minValue="0" maxValue="1"></float>
+    <float name="bellP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\PliqueAJour.frag" type="normal" mood="gallery,dreamy" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="tallP" minValue="0" maxValue="1"></float>
+    <float name="veinsP" minValue="0" maxValue="1"></float>
+    <float name="swayP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\QuartzBurst.frag" type="normal" mood="bright,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="manyP" minValue="0" maxValue="1"></float>
+    <float name="slimP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\RejoiningLanes.frag" type="normal" mood="gallery,playful" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="mixP" minValue="0" maxValue="1"></float>
+    <float name="waveP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\RingMail.frag" type="normal" mood="playful,psychedelic" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="bandP" minValue="0" maxValue="1"></float>
+    <float name="seatP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\RunningMouldings.frag" type="normal" mood="playful,energetic" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="windP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\RunningSpirals.frag" type="normal" mood="psychedelic,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="windP" minValue="0" maxValue="1"></float>
+    <float name="strapP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\SpiralPress.frag" type="normal" mood="playful,psychedelic" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="coilP" minValue="0" maxValue="1"></float>
+    <float name="ropeP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\StarStraps.frag" type="normal" mood="gallery,playful" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="openP" minValue="0" maxValue="1"></float>
+    <float name="strapP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\TileAmphitheatre.frag" type="normal" mood="calm,gallery" probability="0.45" complexity="7">
+    <rig preset="flat"/>
+    <float name="tilesP" minValue="0" maxValue="1"></float>
+    <float name="apartP" minValue="0" maxValue="1"></float>
+    <float name="stepP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\TumblingCupolas.frag" type="normal" mood="playful,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="waveP" minValue="0" maxValue="1"></float>
+    <float name="fluteP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\TurkeyTailTiers.frag" type="normal" mood="dreamy,psychedelic" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="ruffleP" minValue="0" maxValue="1"></float>
+    <float name="fineP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\TwinRamps.frag" type="normal" mood="gallery,psychedelic" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="storeyP" minValue="0" maxValue="1"></float>
+    <float name="bendP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\WanderingCoffers.frag" type="normal" mood="dreamy,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="cofferP" minValue="0" maxValue="1"></float>
+    <float name="slantP" minValue="0" maxValue="1"></float>
+    <float name="tallP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\WhiplashVines.frag" type="normal" mood="playful,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="curlP" minValue="0" maxValue="1"></float>
+    <float name="sizeP" minValue="0" maxValue="1"></float>
+    <float name="bandP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
+  <TextureShader file="..\\Scene2D\\WindingTerraces.frag" type="normal" mood="dreamy,gallery" probability="0.45" complexity="8">
+    <rig preset="flat"/>
+    <float name="windP" minValue="0" maxValue="1"></float>
+    <float name="rowP" minValue="0" maxValue="1"></float>
+    <float name="twinP" minValue="0" maxValue="1"></float>
+    <float name="schemeP" minValue="0" maxValue="1"></float>
+    <expr name="hueP" formula="chromaHue + seed1*6.28"/>
+    <float name="hueP" minValue="0.0" maxValue="6.28"></float>
+  </TextureShader>
+
 </configuration>

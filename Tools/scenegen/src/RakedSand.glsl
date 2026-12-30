@@ -79,7 +79,7 @@ void main()
     vec2  p = screenP(), drift = vec2(0.011, 0.008) * sceneTime, q = p + drift;
     float lane = 0.3 + 0.16 * clamp(laneP, 0.0, 1.0);
     float teeth = 7.0 - floor(2.99 * clamp(toothP, 0.0, 1.0));
-    float beat = 0.12 * sceneTime + 0.16 * audioAdvance + 0.06 * audioPhase;
+    float beat = 0.085 * sceneTime + 0.14 * audioAdvance + 0.06 * audioPhase;
     float px = 1.0 / resolution.y;
     float fh = famHue();
     float setNo = floor(beat);

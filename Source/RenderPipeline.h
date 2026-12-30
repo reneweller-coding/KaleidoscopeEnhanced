@@ -1792,6 +1792,8 @@ private:
                           ///< active scene's preset knob depthRaysP x "a photo's depth is up".
     float m_meshUp = 0.f; ///< slewed 0..1 "a loaded-model scene is up" — damps the time echo, whose scaled ghost reads
                           ///< as a fault on a solid object.
+    float m_solidUp = 0.f; ///< slewed 0..1 "a scene of solid bodies is up" (EffectShader::showsSolidBodies(): a loaded
+                           ///< model or things of a lit material) — damps the time echo.
     float m_meshHoldSecs = 0.f; ///< How long the current fade has been held waiting for an async mesh warm-up; releases
                                 ///< at 5 s so a stuck load can never wedge the show.
     // Spatial warp field (MilkDrop-style liquid feedback).

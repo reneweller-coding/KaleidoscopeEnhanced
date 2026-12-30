@@ -4020,6 +4020,8 @@ def assemble(name):
         out.append(FREQ_LIB)
     if re.search(r"\bfamHue\s*\(", src):
         out.append(family_lib(name))
+    if re.search(r"\b(palOf|mat(Grain|Normal|Round|Room|Gloss|Metal|Satin|Film|Finish))\s*\(", src):     # materials and palettes; palOf() wants the knob schemeP
+        out.append(io.open(os.path.join(SP, "mat_lib.glsl"), encoding="utf-8").read())
     if re.search(r"\bmirror(Ray|Solid|Chamber|Photo|Mean|Way|Play)\s*\(", src):               # exact mirror systems: the kaleidoscopes of 25.12.2026
         out.append((MIRROR_PAST if past else "") + (MIRROR_TAP_ON if acts or travels else MIRROR_TAP) + io.open(os.path.join(SP, "mirror_lib.glsl"), encoding="utf-8").read())
     if notes:

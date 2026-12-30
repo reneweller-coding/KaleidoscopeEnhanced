@@ -4586,6 +4586,10 @@ GLuint RenderPipeline::renderTrailsPass( const AudioFeatures &audio, const Audio
                                || ( m_scheduler.texState() != 0
                                     && m_effectTextures[m_scheduler.nextTexture()]->isMeshScene() );
                 m_meshUp = slewToward( m_meshUp, mesh_up ? 1.f : 0.f, 2.5f, dtWall );
+                const bool solid_up = m_effectTextures[m_scheduler.actTexture()]->showsSolidBodies()
+                                      || ( m_scheduler.texState() != 0
+                                           && m_effectTextures[m_scheduler.nextTexture()]->showsSolidBodies() );
+                m_solidUp = slewToward( m_solidUp, solid_up ? 1.f : 0.f, 2.5f, dtWall );
                 // Dev hook: KALEIDO_CALM=1 pins the damping to full on EVERY
                 // scene -- one switch that silences all beat-driven full-frame
                 // motion (camera punch/shake/sway, trail warp, time echo). Used
@@ -4747,14 +4751,15 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
         }
         pin.echoAmt = std::max( m_echoDrop, 0.20f * audio.ambientFactor * audio.musicPresence )
                       * ( 1.f - m_audioConditioner.rewindMix() );
-        // ...but barely, while a loaded model is on screen. The echo blends the
+        // ...but barely, while solid bodies are on screen (a loaded model, or since 29.12.2026 a flat scene of lit
+        // materials, over which two blind jurors took it for a grey film). The echo blends the
         // frame from 1.4 s ago at 4.5 % larger scale, which on an abstract
         // scene is a dreamy after-image and on a solid object is a bigger,
         // half-transparent twin -- a thing no physical object has, so it reads
         // as a rendering fault rather than as an effect. Slewed on the same
         // 2.5/s ramp as m_trailDepth3D so a cross-fade into or out of a mesh
         // scene eases the damping in rather than switching it.
-        pin.echoAmt *= ( 1.f - 0.85f * m_meshUp );
+        pin.echoAmt *= ( 1.f - 0.85f * std::max( m_meshUp, m_solidUp ) );
         if ( m_audioConditioner.echoOverride() >= 0.f )
             pin.echoAmt = m_audioConditioner.echoOverride();
         pin.echoDelay = 1.4f;
@@ -4766,11 +4771,16 @@ void RenderPipeline::runPresentPass( GLuint presentSource, const AudioFeatures &
             const float w = m_scheduler.texState() != 0 ? m_scheduler.texInterp() : 1.f;
             pin.gradeModeA = static_cast<float>( m_effectTextures[m_scheduler.actTexture()]->gradeMode() );
             pin.gradeAmtA = pin.gradeModeA > 0.f ? w : 0.f;
+            pin.clearTone = m_effectTextures[m_scheduler.actTexture()]->litMaterial() ? w : 0.f;
             if ( m_scheduler.texState() != 0 && m_scheduler.nextTexture() < m_effectTextures.size() )
             {
                 pin.gradeModeB = static_cast<float>( m_effectTextures[m_scheduler.nextTexture()]->gradeMode() );
                 pin.gradeAmtB = pin.gradeModeB > 0.f ? 1.f - w : 0.f;
+                pin.clearTone += m_effectTextures[m_scheduler.nextTexture()]->litMaterial() ? 1.f - w : 0.f;
+                pin.litMeasured = m_effectTextures[m_scheduler.nextTexture()]->litMaterial();
             }
+            else
+                pin.litMeasured = m_effectTextures[m_scheduler.actTexture()]->litMaterial();
         }
         // Wave 2: letterbox, shockwave, cover palette, line slam, 2.5D
         // parallax (depth of the ACTIVE scene; a 2D scene has its depth

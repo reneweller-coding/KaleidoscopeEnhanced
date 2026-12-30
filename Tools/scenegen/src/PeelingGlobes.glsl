@@ -44,7 +44,7 @@ void main()
     vec2  p = screenP();
     float R = 0.175 + 0.05 * clamp(sizeP, 0.0, 1.0);
     float turns = 3.0 + floor(2.99 * clamp(turnsP, 0.0, 1.0));
-    float run = 0.36 * sceneTime + 0.42 * audioAdvance + 6.28 * startSeed.x;
+    float run = 0.27 * sceneTime + 0.36 * audioAdvance + 6.28 * startSeed.x;
     float most = 0.75 + 0.25 * clamp(audioSwell, 0.0, 1.0);
     float core = R * (0.40 + 0.12 * clamp(coreP, 0.0, 1.0) + 0.10 * clamp(audioBassSlow, 0.0, 1.0));
     float apart = 2.02 * R;
@@ -72,7 +72,7 @@ void main()
             vec3  o = vec3(dot(q, u.xy) / b, dot(q, v.xy) / b, dot(q, n.xy) / a), d = vec3(u.z / b, v.z / b, n.z / a);
             float dd = dot(d, d), od = dot(o, d), disc = od * od - dd * (dot(o, o) - 1.0);
             float share = 1.0 - 0.58 * open1;
-            float spin = (h3 < 0.5 ? 1.0 : -1.0) * ((0.20 + 0.25 * h2) * sceneTime + 0.20 * audioPhase) + 2.4 * open1;
+            float spin = (h3 < 0.5 ? 1.0 : -1.0) * ((0.10 + 0.12 * h2) * sceneTime + 0.14 * audioPhase) + 2.4 * open1;
             if (disc > 0.0) {
                 float s = sqrt(disc);
                 for (int side = 0; side < 2; ++side) {         // the near wall, then the far one from inside
